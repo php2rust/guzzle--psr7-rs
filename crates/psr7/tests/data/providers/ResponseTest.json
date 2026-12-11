@@ -1,0 +1,348 @@
+{
+    "invalidHeaderProvider": [
+        {
+            "name": "0",
+            "args": [
+                "",
+                "",
+                "Invalid header name: "
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "foo",
+                {
+                    "__array": []
+                },
+                "Header value must be a non-empty array or string."
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "foo",
+                false,
+                "Header value must be a string or array of strings but bool provided."
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "foo",
+                {
+                    "__stdClass": {
+                        "__array": []
+                    }
+                },
+                "Header value must be a string or array of strings but stdClass provided."
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "foo",
+                1,
+                "Header value must be a string or array of strings but int provided."
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "foo",
+                null,
+                "Header value must be a string or array of strings but null provided."
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "foo",
+                {
+                    "__array": [
+                        [
+                            0,
+                            1
+                        ]
+                    ]
+                },
+                "Header value must be a string or array of strings but int provided."
+            ]
+        }
+    ],
+    "invalidProtocolVersionProvider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "with prefix",
+            "args": [
+                "HTTP/1.1"
+            ]
+        },
+        {
+            "name": "trailing space",
+            "args": [
+                "1.1 "
+            ]
+        },
+        {
+            "name": "text suffix",
+            "args": [
+                "1.1foo"
+            ]
+        },
+        {
+            "name": "line feed",
+            "args": [
+                "1.1\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "carriage return",
+            "args": [
+                "1.1\rX-Injected: yes"
+            ]
+        },
+        {
+            "name": "newline",
+            "args": [
+                "1.1\r\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "missing minor",
+            "args": [
+                "1."
+            ]
+        },
+        {
+            "name": "missing major",
+            "args": [
+                ".1"
+            ]
+        },
+        {
+            "name": "too many segments",
+            "args": [
+                "1.1.1"
+            ]
+        },
+        {
+            "name": "leading plus",
+            "args": [
+                "+1.1"
+            ]
+        }
+    ],
+    "invalidReasonPhraseProvider": [
+        {
+            "name": "newline",
+            "args": [
+                "OK\r\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "line feed",
+            "args": [
+                "OK\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "carriage return",
+            "args": [
+                "OK\rX-Injected: yes"
+            ]
+        },
+        {
+            "name": "nul",
+            "args": [
+                "OK\u0000"
+            ]
+        },
+        {
+            "name": "delete",
+            "args": [
+                "OK"
+            ]
+        }
+    ],
+    "invalidStatusCodeRangeProvider": [
+        {
+            "name": "0",
+            "args": [
+                600
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                99
+            ]
+        }
+    ],
+    "invalidWithHeaderProvider": [
+        {
+            "name": "0",
+            "args": [
+                "",
+                "",
+                "Invalid header name: "
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "foo",
+                {
+                    "__array": []
+                },
+                "Header value must be a non-empty array or string."
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "foo",
+                false,
+                "Header value must be a string or array of strings but bool provided."
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "foo",
+                {
+                    "__stdClass": {
+                        "__array": []
+                    }
+                },
+                "Header value must be a string or array of strings but stdClass provided."
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "foo",
+                1,
+                "Header value must be a string or array of strings but int provided."
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "foo",
+                null,
+                "Header value must be a string or array of strings but null provided."
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "foo",
+                {
+                    "__array": [
+                        [
+                            0,
+                            1
+                        ]
+                    ]
+                },
+                "Header value must be a string or array of strings but int provided."
+            ]
+        },
+        {
+            "name": "0",
+            "args": [
+                "",
+                "foo",
+                "Invalid header name: "
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "Content-Type\r\n\r\n",
+                "foo",
+                "Invalid header name: Content-Type\\x0D\\x0A\\x0D\\x0A"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "Content-Type\r\n",
+                "foo",
+                "Invalid header name: Content-Type\\x0D\\x0A"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "Content-Type\n",
+                "foo",
+                "Invalid header name: Content-Type\\x0A"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "\r\nContent-Type",
+                "foo",
+                "Invalid header name: \\x0D\\x0AContent-Type"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "\nContent-Type",
+                "foo",
+                "Invalid header name: \\x0AContent-Type"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "\n",
+                "foo",
+                "Invalid header name: \\x0A"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "\r\n",
+                "foo",
+                "Invalid header name: \\x0D\\x0A"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "\t",
+                "foo",
+                "Invalid header name: \\x09"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "\u009b",
+                "foo",
+                "Invalid header name: \\x9B"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                {
+                    "__hex": "ff"
+                },
+                "foo",
+                "Invalid header name: \\xFF"
+            ]
+        }
+    ]
+}

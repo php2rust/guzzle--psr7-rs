@@ -7,9 +7,11 @@
 // The test file is loaded against a stub PHPUnit TestCase, with the package
 // classes autoloaded from upstream/ (psr/http-message 2.0, 402d35bc, cloned
 // to upstream/psr/http-message for classes that extend Uri). Providers in
-// the recorded classes build only scalars and arrays. A string that is not valid UTF-8 is written as
-// {"__hex": "..."}, and a float that JSON cannot hold as
-// {"__float": "INF" | "-INF" | "NAN"}.
+// the recorded classes build only scalars, arrays and stdClass objects.
+// A string that is not valid UTF-8 is written as {"__hex": "..."}, a float
+// that JSON cannot hold as {"__float": "INF" | "-INF" | "NAN"}, an array as
+// {"__array": [[key, value], ...]} and a stdClass as {"__stdClass": <its
+// properties>}.
 
 namespace PHPUnit\Framework {
     abstract class TestCase
@@ -52,6 +54,9 @@ namespace {
                 $out[] = [encode($k), encode($v)];
             }
             return ['__array' => $out];
+        }
+        if ($value instanceof stdClass) {
+            return ['__stdClass' => encode((array) $value)];
         }
         if (is_object($value)) {
             throw new RuntimeException('objects are not recorded: ' . get_class($value));

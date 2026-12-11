@@ -14,17 +14,27 @@
 
 #![forbid(unsafe_code)]
 
+pub mod buffer_stream;
 pub mod diagnostic_value;
 pub mod exception;
 pub mod idna;
 pub mod integers;
+mod lock;
+pub mod message_trait;
+pub mod pump_stream;
+pub mod request;
+pub mod response;
 pub mod rfc3986;
 pub mod rfc9110;
 pub mod rfc9112;
+pub mod stream;
+pub mod stream_timeout;
 pub mod uri;
 pub mod uri_parser;
 pub mod uri_redactor;
 pub mod uri_resolver;
 pub mod utils;
 
+pub use request::Request;
+pub use response::Response;
 pub use uri::{Uri, UriRef};

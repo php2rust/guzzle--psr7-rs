@@ -25,13 +25,19 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 173 | 0 | 800 |
-| **Total** | 973 | 173 | 0 | 800 |
+| guzzlehttp/psr7 | 973 | 313 | 21 | 639 |
+| **Total** | 973 | 313 | 21 | 639 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
 symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
 `Uri` (with `UriParser`, `UriResolver`, `UriRedactor` and `Idna`), the
-RFC 3986, 9110 and 9112 checks, `DiagnosticValue` and `Integers`. A URI
+RFC 3986, 9110 and 9112 checks, `DiagnosticValue`, `Integers`, `Request`
+and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
+`BufferStream`, `StreamTimeout`, `TimeoutException` and the stream parts
+of `Utils` (`streamFor`, `tryFopen`, `tryGetContents`, `copyToString`). A
+message is a Rust value: a `with*()` call that changes nothing gives a
+copy that shares the URI and body. A stream is a `psr_http_message::Stream`
+over a `php_value::stream::Resource`. A URI
 is a `psr_http_message::Uri` (`Arc<dyn UriInterface>`); a PHP subclass of
 `Uri` that changes no behavior is `Uri::subclass()`. Errors are the
 exceptions upstream throws, as `php_value::Thrown`.
@@ -43,6 +49,10 @@ upstream tests are recorded with `oracle/recorders/providers.php` into
 `crates/psr7/tests/data/providers/`. The manifest does not list the
 tests that upstream inherits from php-http/psr7-integration-tests and
 http-interop/http-factory-tests (those packages are not checked out).
+
+Not applicable: stream tests that need `popen()`, `gzopen()`, a PHP user
+stream wrapper (`PhpStreamMock`, `StreamWrapper`) or `unserialize()`,
+since `php_value` streams have none of these.
 
 ## Checks
 

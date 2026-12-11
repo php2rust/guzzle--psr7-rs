@@ -1,0 +1,582 @@
+{
+    "fileModeCapabilityProvider": [
+        {
+            "name": "r",
+            "args": {
+                "mode": "r",
+                "readable": true,
+                "writable": false
+            }
+        },
+        {
+            "name": "rb",
+            "args": {
+                "mode": "rb",
+                "readable": true,
+                "writable": false
+            }
+        },
+        {
+            "name": "rt",
+            "args": {
+                "mode": "rt",
+                "readable": true,
+                "writable": false
+            }
+        },
+        {
+            "name": "rw",
+            "args": {
+                "mode": "rw",
+                "readable": true,
+                "writable": false
+            }
+        },
+        {
+            "name": "r+",
+            "args": {
+                "mode": "r+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "rb+",
+            "args": {
+                "mode": "rb+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "r+b",
+            "args": {
+                "mode": "r+b",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "rt+",
+            "args": {
+                "mode": "rt+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "r+t",
+            "args": {
+                "mode": "r+t",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "w",
+            "args": {
+                "mode": "w",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "wb",
+            "args": {
+                "mode": "wb",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "wt",
+            "args": {
+                "mode": "wt",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "w+",
+            "args": {
+                "mode": "w+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "wb+",
+            "args": {
+                "mode": "wb+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "w+b",
+            "args": {
+                "mode": "w+b",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "wt+",
+            "args": {
+                "mode": "wt+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "w+t",
+            "args": {
+                "mode": "w+t",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "a",
+            "args": {
+                "mode": "a",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "ab",
+            "args": {
+                "mode": "ab",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "at",
+            "args": {
+                "mode": "at",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "a+",
+            "args": {
+                "mode": "a+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "ab+",
+            "args": {
+                "mode": "ab+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "a+b",
+            "args": {
+                "mode": "a+b",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "at+",
+            "args": {
+                "mode": "at+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "a+t",
+            "args": {
+                "mode": "a+t",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "x",
+            "args": {
+                "mode": "x",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "xb",
+            "args": {
+                "mode": "xb",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "xt",
+            "args": {
+                "mode": "xt",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "x+",
+            "args": {
+                "mode": "x+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "xb+",
+            "args": {
+                "mode": "xb+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "x+b",
+            "args": {
+                "mode": "x+b",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "xt+",
+            "args": {
+                "mode": "xt+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "x+t",
+            "args": {
+                "mode": "x+t",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "c",
+            "args": {
+                "mode": "c",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "cb",
+            "args": {
+                "mode": "cb",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "ct",
+            "args": {
+                "mode": "ct",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "c+",
+            "args": {
+                "mode": "c+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "cb+",
+            "args": {
+                "mode": "cb+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "c+b",
+            "args": {
+                "mode": "c+b",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "ct+",
+            "args": {
+                "mode": "ct+",
+                "readable": true,
+                "writable": true
+            }
+        },
+        {
+            "name": "c+t",
+            "args": {
+                "mode": "c+t",
+                "readable": true,
+                "writable": true
+            }
+        }
+    ],
+    "gzipModeProvider": [
+        {
+            "name": "0",
+            "args": {
+                "mode": "rb9",
+                "readable": true,
+                "writable": false
+            }
+        },
+        {
+            "name": "1",
+            "args": {
+                "mode": "wb2",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "2",
+            "args": {
+                "mode": "wb6f",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "3",
+            "args": {
+                "mode": "wb1h",
+                "readable": false,
+                "writable": true
+            }
+        },
+        {
+            "name": "4",
+            "args": {
+                "mode": "ab9",
+                "readable": false,
+                "writable": true
+            }
+        }
+    ],
+    "readableModeProvider": [
+        {
+            "name": "0",
+            "args": [
+                "r"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "w+"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "r+"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "x+"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "c+"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "rb"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "w+b"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "r+b"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "x+b"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "c+b"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "rt"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "w+t"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "r+t"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "x+t"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "c+t"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "a+"
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "rb+"
+            ]
+        }
+    ],
+    "writableModeProvider": [
+        {
+            "name": "0",
+            "args": [
+                "w"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "w+"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "r+"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "x+"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "c+"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "wb"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "w+b"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "r+b"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "rb+"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "x+b"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "c+b"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "w+t"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "r+t"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "x+t"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "c+t"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "a"
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "a+"
+            ]
+        }
+    ]
+}

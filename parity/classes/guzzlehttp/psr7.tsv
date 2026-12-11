@@ -1,12 +1,12 @@
 # guzzlehttp/psr7 at 6f23394b2526b93712bd77d2036243304c90beaa: upstream file	classes	code lines	status	rust files
 src/AppendStream.php	AppendStream	165	pending	
-src/BufferStream.php	BufferStream	94	pending	
+src/BufferStream.php	BufferStream	94	ported	crates/psr7/src/buffer_stream.rs
 src/CachingStream.php	CachingStream	156	pending	
 src/DiagnosticValue.php	DiagnosticValue	34	ported	crates/psr7/src/diagnostic_value.rs
 src/DroppingStream.php	DroppingStream	26	pending	
 src/ErrorScope.php	ErrorScope	67	pending	
 src/Exception/MalformedUriException.php	MalformedUriException	6	ported	crates/psr7/src/exception.rs
-src/Exception/TimeoutException.php	TimeoutException	6	pending	
+src/Exception/TimeoutException.php	TimeoutException	6	ported	crates/psr7/src/exception.rs
 src/FnStream.php	FnStream	159	pending	
 src/Header.php	Header	109	pending	
 src/HttpFactory.php	HttpFactory	87	pending	
@@ -17,24 +17,24 @@ src/LazyOpenStream.php	LazyOpenStream	26	pending
 src/LimitStream.php	LimitStream	114	pending	
 src/Message.php	Message	145	pending	
 src/MessageParser.php	MessageParser	269	pending	
-src/MessageTrait.php	MessageTrait	163	pending	
+src/MessageTrait.php	MessageTrait	163	ported	crates/psr7/src/message_trait.rs
 src/MimeType.php	MimeType	1292	pending	
 src/MultipartStream.php	MultipartStream	177	pending	
 src/NoSeekStream.php	NoSeekStream	17	pending	
 src/NonSerializableStreamTrait.php	NonSerializableStreamTrait	13	pending	
-src/PumpStream.php	PumpStream	120	pending	
+src/PumpStream.php	PumpStream	120	ported	crates/psr7/src/pump_stream.rs
 src/Query.php	Query	108	pending	
 src/ReadFailureCapturingStream.php	ReadFailureCapturingStream	38	pending	
-src/Request.php	Request	154	pending	
-src/Response.php	Response	127	pending	
+src/Request.php	Request	154	ported	crates/psr7/src/request.rs
+src/Response.php	Response	127	ported	crates/psr7/src/response.rs
 src/Rfc3986.php	Rfc3986	187	ported	crates/psr7/src/rfc3986.rs
 src/Rfc9110.php	Rfc9110	18	ported	crates/psr7/src/rfc9110.rs
 src/Rfc9112.php	Rfc9112	79	ported	crates/psr7/src/rfc9112.rs
 src/ServerRequest.php	ServerRequest	143	pending	
 src/ServerRequestGlobalsFactory.php	ServerRequestGlobalsFactory	357	pending	
-src/Stream.php	Stream	239	pending	
+src/Stream.php	Stream	239	ported	crates/psr7/src/stream.rs
 src/StreamDecoratorTrait.php	StreamDecoratorTrait	94	pending	
-src/StreamTimeout.php	StreamTimeout	77	pending	
+src/StreamTimeout.php	StreamTimeout	77	ported	crates/psr7/src/stream_timeout.rs
 src/StreamWrapper.php	StreamWrapper	155	pending	
 src/UploadedFile.php	UploadedFile	133	pending	
 src/UploadedFileNormalizer.php	UploadedFileNormalizer	79	pending	

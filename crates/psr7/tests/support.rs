@@ -8,6 +8,7 @@ use std::path::Path;
 
 use guzzle_psr7::exception;
 use php_value::json::decode_assoc;
+use php_value::object::StdClass;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 
 /// One data set of a provider: its key and its arguments.
@@ -105,6 +106,12 @@ fn decode(value: &Value) -> Value {
             b"-INF" => f64::NEG_INFINITY,
             _ => f64::NAN,
         });
+    }
+    if let Some(properties) = object.get(&Key::from("__stdClass")) {
+        let Value::Array(properties) = decode(properties) else {
+            panic!("bad stdClass")
+        };
+        return StdClass::object(properties);
     }
     if let Some(Value::Array(pairs)) = object.get(&Key::from("__array")) {
         let mut array = PhpArray::new();
