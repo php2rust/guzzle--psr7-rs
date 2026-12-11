@@ -23,15 +23,15 @@ tests/AppendStreamTest.php	AppendStreamTest::testTriesToRewindOnSeek	pending
 tests/AppendStreamTest.php	AppendStreamTest::testValidatesSeekOffset	pending	
 tests/AppendStreamTest.php	AppendStreamTest::testValidatesSeekType	pending	
 tests/AppendStreamTest.php	AppendStreamTest::testValidatesStreamsAreReadable	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testCanCastToStringOrGetContents	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testCloseClearsBuffer	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testDetachClearsBuffer	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testExceedingHighwaterMarkReturnsFalseButStillBuffers	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testHasMetadata	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testReadRejectsNegativeLength	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testRejectsNegativeHighWaterMark	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testRemovesReadDataFromBuffer	pending	
-tests/BufferStreamTest.php	BufferStreamTest::testWriteReturnsZeroWhenBufferReachesHighWaterMark	pending	
+tests/BufferStreamTest.php	BufferStreamTest::testCanCastToStringOrGetContents	ported	crates/psr7/tests/buffer_stream_test.rs::test_can_cast_to_string_or_get_contents
+tests/BufferStreamTest.php	BufferStreamTest::testCloseClearsBuffer	ported	crates/psr7/tests/buffer_stream_test.rs::test_close_clears_buffer
+tests/BufferStreamTest.php	BufferStreamTest::testDetachClearsBuffer	ported	crates/psr7/tests/buffer_stream_test.rs::test_detach_clears_buffer
+tests/BufferStreamTest.php	BufferStreamTest::testExceedingHighwaterMarkReturnsFalseButStillBuffers	ported	crates/psr7/tests/buffer_stream_test.rs::test_exceeding_highwater_mark_returns_false_but_still_buffers
+tests/BufferStreamTest.php	BufferStreamTest::testHasMetadata	ported	crates/psr7/tests/buffer_stream_test.rs::test_has_metadata
+tests/BufferStreamTest.php	BufferStreamTest::testReadRejectsNegativeLength	ported	crates/psr7/tests/buffer_stream_test.rs::test_read_rejects_negative_length
+tests/BufferStreamTest.php	BufferStreamTest::testRejectsNegativeHighWaterMark	ported	crates/psr7/tests/buffer_stream_test.rs::test_rejects_negative_high_water_mark
+tests/BufferStreamTest.php	BufferStreamTest::testRemovesReadDataFromBuffer	ported	crates/psr7/tests/buffer_stream_test.rs::test_removes_read_data_from_buffer
+tests/BufferStreamTest.php	BufferStreamTest::testWriteReturnsZeroWhenBufferReachesHighWaterMark	ported	crates/psr7/tests/buffer_stream_test.rs::test_write_returns_zero_when_buffer_reaches_high_water_mark
 tests/CachingStreamTest.php	CachingStreamTest::testCanSeekNearEndWithSeekEnd	pending	
 tests/CachingStreamTest.php	CachingStreamTest::testCanSeekToEndWithSeekEnd	pending	
 tests/CachingStreamTest.php	CachingStreamTest::testCanSeekToReadBytes	pending	
@@ -344,25 +344,25 @@ tests/NoSeekStreamTest.php	NoSeekStreamTest::testReadRejectsNegativeLength	pendi
 tests/NoSeekStreamTest.php	NoSeekStreamTest::testToStringDoesNotSeek	pending	
 tests/NonSerializableStreamTraitTest.php	NonSerializableStreamTraitTest::testDoNotAllowSerialization	pending	
 tests/NonSerializableStreamTraitTest.php	NonSerializableStreamTraitTest::testDoNotAllowUnserialization	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromCallable	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromCallableArray	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromCallableString	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromInvokableObject	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testCloseClearsBufferedBytesAndResetsPosition	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testDescribesCapabilities	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testDetachClearsBufferedBytesAndResetsPosition	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testFalseAndNullStillMeanEof	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testHasMetadataAndSize	pending	
+tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromCallable	ported	crates/psr7/tests/pump_stream_test.rs::test_can_read_from_callable
+tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromCallableArray	ported	crates/psr7/tests/pump_stream_test.rs::test_can_read_from_callable_array
+tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromCallableString	ported	crates/psr7/tests/pump_stream_test.rs::test_can_read_from_callable_string
+tests/PumpStreamTest.php	PumpStreamTest::testCanReadFromInvokableObject	ported	crates/psr7/tests/pump_stream_test.rs::test_can_read_from_invokable_object
+tests/PumpStreamTest.php	PumpStreamTest::testCloseClearsBufferedBytesAndResetsPosition	ported	crates/psr7/tests/pump_stream_test.rs::test_close_clears_buffered_bytes_and_resets_position
+tests/PumpStreamTest.php	PumpStreamTest::testDescribesCapabilities	ported	crates/psr7/tests/pump_stream_test.rs::test_describes_capabilities
+tests/PumpStreamTest.php	PumpStreamTest::testDetachClearsBufferedBytesAndResetsPosition	ported	crates/psr7/tests/pump_stream_test.rs::test_detach_clears_buffered_bytes_and_resets_position
+tests/PumpStreamTest.php	PumpStreamTest::testFalseAndNullStillMeanEof	ported	crates/psr7/tests/pump_stream_test.rs::test_false_and_null_still_mean_eof
+tests/PumpStreamTest.php	PumpStreamTest::testHasMetadataAndSize	ported	crates/psr7/tests/pump_stream_test.rs::test_has_metadata_and_size
 tests/PumpStreamTest.php	PumpStreamTest::testInifiniteStreamWrappedInLimitStream	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testReadAcceptsStringZeroFromSource	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testReadFailureDoesNotDiscardBufferedBytes	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testReadFailureDoesNotDiscardBytesBufferedDuringSameRead	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testReadRejectsNegativeLengthWithoutCallingSource	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testReadThrowsWhenSourceReturnsEmptyString	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testRejectsInvalidSizeOption	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testStoresExcessDataInBuffer	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testThatConvertingStreamToStringWillThrowException	pending	
-tests/PumpStreamTest.php	PumpStreamTest::testUnserializationCannotInvokeSourceFromDestructor	pending	
+tests/PumpStreamTest.php	PumpStreamTest::testReadAcceptsStringZeroFromSource	ported	crates/psr7/tests/pump_stream_test.rs::test_read_accepts_string_zero_from_source
+tests/PumpStreamTest.php	PumpStreamTest::testReadFailureDoesNotDiscardBufferedBytes	ported	crates/psr7/tests/pump_stream_test.rs::test_read_failure_does_not_discard_buffered_bytes
+tests/PumpStreamTest.php	PumpStreamTest::testReadFailureDoesNotDiscardBytesBufferedDuringSameRead	ported	crates/psr7/tests/pump_stream_test.rs::test_read_failure_does_not_discard_bytes_buffered_during_same_read
+tests/PumpStreamTest.php	PumpStreamTest::testReadRejectsNegativeLengthWithoutCallingSource	ported	crates/psr7/tests/pump_stream_test.rs::test_read_rejects_negative_length_without_calling_source
+tests/PumpStreamTest.php	PumpStreamTest::testReadThrowsWhenSourceReturnsEmptyString	ported	crates/psr7/tests/pump_stream_test.rs::test_read_throws_when_source_returns_empty_string
+tests/PumpStreamTest.php	PumpStreamTest::testRejectsInvalidSizeOption	ported	crates/psr7/tests/pump_stream_test.rs::test_rejects_invalid_size_option
+tests/PumpStreamTest.php	PumpStreamTest::testStoresExcessDataInBuffer	ported	crates/psr7/tests/pump_stream_test.rs::test_stores_excess_data_in_buffer
+tests/PumpStreamTest.php	PumpStreamTest::testThatConvertingStreamToStringWillThrowException	ported	crates/psr7/tests/pump_stream_test.rs::test_that_converting_stream_to_string_will_throw_exception
+tests/PumpStreamTest.php	PumpStreamTest::testUnserializationCannotInvokeSourceFromDestructor	n/a: PHP unserialize() and destructors on unserialized objects; a Rust PumpStream cannot be unserialized	
 tests/QueryTest.php	QueryTest::testBuildAcceptsStringableObjectArrayValue	pending	
 tests/QueryTest.php	QueryTest::testBuildAcceptsStringableObjectValue	pending	
 tests/QueryTest.php	QueryTest::testBuildBooleans	pending	
@@ -379,99 +379,99 @@ tests/QueryTest.php	QueryTest::testEncodesWithRfc1738	pending
 tests/QueryTest.php	QueryTest::testEncodesWithRfc3986	pending	
 tests/QueryTest.php	QueryTest::testParsesAndBuildsQueries	pending	
 tests/QueryTest.php	QueryTest::testParsesQueries	pending	
-tests/RequestTest.php	RequestTest::testAcceptsValidCustomMethodTokens	pending	
-tests/RequestTest.php	RequestTest::testAddsCanonicalIpv6HostAndPortToHeader	pending	
-tests/RequestTest.php	RequestTest::testAddsPortToHeader	pending	
-tests/RequestTest.php	RequestTest::testAddsPortToHeaderAndReplacePreviousPort	pending	
-tests/RequestTest.php	RequestTest::testAggregatesHeaders	pending	
-tests/RequestTest.php	RequestTest::testBuildsRequestTarget	pending	
-tests/RequestTest.php	RequestTest::testBuildsRequestTargetWithFalseyQuery	pending	
-tests/RequestTest.php	RequestTest::testCanConstructWithBody	pending	
-tests/RequestTest.php	RequestTest::testCanGetHeaderAsCsv	pending	
-tests/RequestTest.php	RequestTest::testConstructorDoesNotReadStreamBody	pending	
-tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidMethod	pending	
-tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidProtocolVersion	pending	
-tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidRequestTargetFromUriPath	pending	
-tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidRequestTargetFromUriQuery	pending	
-tests/RequestTest.php	RequestTest::testContainsAllowedCharsOnHeaderField	pending	
-tests/RequestTest.php	RequestTest::testContainsNotAllowedCharsOnHeaderField	pending	
-tests/RequestTest.php	RequestTest::testContainsNotAllowedCharsOnHeaderValue	pending	
-tests/RequestTest.php	RequestTest::testEmptyListHeaderValueIsRejected	pending	
-tests/RequestTest.php	RequestTest::testFalseyBody	pending	
-tests/RequestTest.php	RequestTest::testGeneratedHostHeaderRejectsInvalidUriHostFromCustomUri	pending	
-tests/RequestTest.php	RequestTest::testGeneratedHostHeaderValidatesAssembledHostWithPort	pending	
-tests/RequestTest.php	RequestTest::testHeaderValueWithWhitespace	pending	
-tests/RequestTest.php	RequestTest::testHostIsAddedFirst	pending	
-tests/RequestTest.php	RequestTest::testHostIsNotOverwrittenWhenPreservingHost	pending	
-tests/RequestTest.php	RequestTest::testNullBody	pending	
-tests/RequestTest.php	RequestTest::testOverridesHostWithUri	pending	
-tests/RequestTest.php	RequestTest::testPreservesMethodCase	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetDefaultsToSlash	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetDoesNotAllowControlCharacters	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetDoesNotAllowEmptyString	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetDoesNotAllowSpaces	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetNormalizesMultipleLeadingSlashesForArbitraryUri	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetNormalizesMultipleLeadingSlashesForGuzzleUri	pending	
-tests/RequestTest.php	RequestTest::testRequestTargetPreservesInternalRepeatedSlashes	pending	
-tests/RequestTest.php	RequestTest::testRequestUriMayBeString	pending	
-tests/RequestTest.php	RequestTest::testRequestUriMayBeUri	pending	
-tests/RequestTest.php	RequestTest::testSameInstanceWhenSameUri	pending	
-tests/RequestTest.php	RequestTest::testSameInstanceWhenSameUriAndHostWithPortIsAlreadySynchronized	pending	
-tests/RequestTest.php	RequestTest::testValidateRequestUri	pending	
-tests/RequestTest.php	RequestTest::testWithMethodAcceptsValidCustomMethodTokens	pending	
-tests/RequestTest.php	RequestTest::testWithMethodPreservesMethodCase	pending	
-tests/RequestTest.php	RequestTest::testWithMethodRejectsInvalidMethod	pending	
-tests/RequestTest.php	RequestTest::testWithProtocolVersionRejectsInvalidProtocolVersion	pending	
-tests/RequestTest.php	RequestTest::testWithRequestTarget	pending	
-tests/RequestTest.php	RequestTest::testWithUri	pending	
-tests/RequestTest.php	RequestTest::testWithUriPreserveHostDoesNotReadUriHostWhenHostIsNonEmpty	pending	
-tests/RequestTest.php	RequestTest::testWithUriPreserveHostUpdatesEmptyHostHeaderForDifferentUri	pending	
-tests/RequestTest.php	RequestTest::testWithUriRejectsInvalidDerivedRequestTarget	pending	
-tests/RequestTest.php	RequestTest::testWithUriSameInstanceAddsMissingHostHeader	pending	
-tests/RequestTest.php	RequestTest::testWithUriSameInstanceOverridesStaleHostWhenNotPreservingHost	pending	
-tests/RequestTest.php	RequestTest::testWithUriSameInstancePreserveHostAddsMissingHostHeader	pending	
-tests/RequestTest.php	RequestTest::testWithUriSameInstancePreserveHostKeepsNonEmptyHost	pending	
-tests/RequestTest.php	RequestTest::testWithUriSameInstancePreserveHostUpdatesEmptyHostHeader	pending	
-tests/RequestTest.php	RequestTest::testWithUriSameInstanceRejectsInvalidUriHostWhenHostSynchronizationIsRequired	pending	
-tests/RequestTest.php	RequestTest::testWithUriSetsHostIfNotSet	pending	
-tests/ResponseTest.php	ResponseTest::testCanConstructWithBody	pending	
-tests/ResponseTest.php	ResponseTest::testCanConstructWithHeaders	pending	
-tests/ResponseTest.php	ResponseTest::testCanConstructWithHeadersAsArray	pending	
-tests/ResponseTest.php	ResponseTest::testCanConstructWithProtocolVersion	pending	
-tests/ResponseTest.php	ResponseTest::testCanConstructWithReason	pending	
-tests/ResponseTest.php	ResponseTest::testCanConstructWithStatusCode	pending	
-tests/ResponseTest.php	ResponseTest::testConstructResponseEmptyListHeaderValueIsRejected	pending	
-tests/ResponseTest.php	ResponseTest::testConstructResponseInvalidHeader	pending	
-tests/ResponseTest.php	ResponseTest::testConstructResponseWithInvalidRangeStatusCode	pending	
-tests/ResponseTest.php	ResponseTest::testConstructorDoesNotReadStreamBody	pending	
-tests/ResponseTest.php	ResponseTest::testConstructorRejectsInvalidProtocolVersion	pending	
-tests/ResponseTest.php	ResponseTest::testConstructorRejectsInvalidReasonPhrase	pending	
-tests/ResponseTest.php	ResponseTest::testDefaultConstructor	pending	
-tests/ResponseTest.php	ResponseTest::testFalseyBody	pending	
-tests/ResponseTest.php	ResponseTest::testHeaderValuesAreTrimmed	pending	
-tests/ResponseTest.php	ResponseTest::testNullBody	pending	
-tests/ResponseTest.php	ResponseTest::testPassNumericHeaderNameInConstructor	pending	
-tests/ResponseTest.php	ResponseTest::testResponseChangeStatusCodeWithWithInvalidRange	pending	
-tests/ResponseTest.php	ResponseTest::testSameInstanceWhenRemovingMissingHeader	pending	
-tests/ResponseTest.php	ResponseTest::testSameInstanceWhenSameBody	pending	
-tests/ResponseTest.php	ResponseTest::testSameInstanceWhenSameProtocol	pending	
-tests/ResponseTest.php	ResponseTest::testWithAddedHeader	pending	
-tests/ResponseTest.php	ResponseTest::testWithAddedHeaderArrayValueAndKeys	pending	
-tests/ResponseTest.php	ResponseTest::testWithAddedHeaderAsArray	pending	
-tests/ResponseTest.php	ResponseTest::testWithAddedHeaderThatDoesNotExist	pending	
-tests/ResponseTest.php	ResponseTest::testWithBody	pending	
-tests/ResponseTest.php	ResponseTest::testWithHeader	pending	
-tests/ResponseTest.php	ResponseTest::testWithHeaderAsArray	pending	
-tests/ResponseTest.php	ResponseTest::testWithHeaderReplacesDifferentCase	pending	
-tests/ResponseTest.php	ResponseTest::testWithInvalidAddedHeader	pending	
-tests/ResponseTest.php	ResponseTest::testWithInvalidHeader	pending	
-tests/ResponseTest.php	ResponseTest::testWithProtocolVersion	pending	
-tests/ResponseTest.php	ResponseTest::testWithProtocolVersionRejectsInvalidVersion	pending	
-tests/ResponseTest.php	ResponseTest::testWithStatusCodeAndNoReason	pending	
-tests/ResponseTest.php	ResponseTest::testWithStatusCodeAndReason	pending	
-tests/ResponseTest.php	ResponseTest::testWithStatusRejectsInvalidReasonPhrase	pending	
-tests/ResponseTest.php	ResponseTest::testWithoutHeaderThatDoesNotExist	pending	
-tests/ResponseTest.php	ResponseTest::testWithoutHeaderThatExists	pending	
+tests/RequestTest.php	RequestTest::testAcceptsValidCustomMethodTokens	ported	crates/psr7/tests/request_test.rs::test_accepts_valid_custom_method_tokens
+tests/RequestTest.php	RequestTest::testAddsCanonicalIpv6HostAndPortToHeader	ported	crates/psr7/tests/request_test.rs::test_adds_canonical_ipv6_host_and_port_to_header
+tests/RequestTest.php	RequestTest::testAddsPortToHeader	ported	crates/psr7/tests/request_test.rs::test_adds_port_to_header
+tests/RequestTest.php	RequestTest::testAddsPortToHeaderAndReplacePreviousPort	ported	crates/psr7/tests/request_test.rs::test_adds_port_to_header_and_replace_previous_port
+tests/RequestTest.php	RequestTest::testAggregatesHeaders	ported	crates/psr7/tests/request_test.rs::test_aggregates_headers
+tests/RequestTest.php	RequestTest::testBuildsRequestTarget	ported	crates/psr7/tests/request_test.rs::test_builds_request_target
+tests/RequestTest.php	RequestTest::testBuildsRequestTargetWithFalseyQuery	ported	crates/psr7/tests/request_test.rs::test_builds_request_target_with_falsey_query
+tests/RequestTest.php	RequestTest::testCanConstructWithBody	ported	crates/psr7/tests/request_test.rs::test_can_construct_with_body
+tests/RequestTest.php	RequestTest::testCanGetHeaderAsCsv	ported	crates/psr7/tests/request_test.rs::test_can_get_header_as_csv
+tests/RequestTest.php	RequestTest::testConstructorDoesNotReadStreamBody	ported	crates/psr7/tests/request_test.rs::test_constructor_does_not_read_stream_body
+tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidMethod	ported	crates/psr7/tests/request_test.rs::test_constructor_rejects_invalid_method
+tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidProtocolVersion	ported	crates/psr7/tests/request_test.rs::test_constructor_rejects_invalid_protocol_version
+tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidRequestTargetFromUriPath	ported	crates/psr7/tests/request_test.rs::test_constructor_rejects_invalid_request_target_from_uri_path
+tests/RequestTest.php	RequestTest::testConstructorRejectsInvalidRequestTargetFromUriQuery	ported	crates/psr7/tests/request_test.rs::test_constructor_rejects_invalid_request_target_from_uri_query
+tests/RequestTest.php	RequestTest::testContainsAllowedCharsOnHeaderField	ported	crates/psr7/tests/request_test.rs::test_contains_allowed_chars_on_header_field
+tests/RequestTest.php	RequestTest::testContainsNotAllowedCharsOnHeaderField	ported	crates/psr7/tests/request_test.rs::test_contains_not_allowed_chars_on_header_field
+tests/RequestTest.php	RequestTest::testContainsNotAllowedCharsOnHeaderValue	ported	crates/psr7/tests/request_test.rs::test_contains_not_allowed_chars_on_header_value
+tests/RequestTest.php	RequestTest::testEmptyListHeaderValueIsRejected	ported	crates/psr7/tests/request_test.rs::test_empty_list_header_value_is_rejected
+tests/RequestTest.php	RequestTest::testFalseyBody	ported	crates/psr7/tests/request_test.rs::test_falsey_body
+tests/RequestTest.php	RequestTest::testGeneratedHostHeaderRejectsInvalidUriHostFromCustomUri	ported	crates/psr7/tests/request_test.rs::test_generated_host_header_rejects_invalid_uri_host_from_custom_uri
+tests/RequestTest.php	RequestTest::testGeneratedHostHeaderValidatesAssembledHostWithPort	ported	crates/psr7/tests/request_test.rs::test_generated_host_header_validates_assembled_host_with_port
+tests/RequestTest.php	RequestTest::testHeaderValueWithWhitespace	ported	crates/psr7/tests/request_test.rs::test_header_value_with_whitespace
+tests/RequestTest.php	RequestTest::testHostIsAddedFirst	ported	crates/psr7/tests/request_test.rs::test_host_is_added_first
+tests/RequestTest.php	RequestTest::testHostIsNotOverwrittenWhenPreservingHost	ported	crates/psr7/tests/request_test.rs::test_host_is_not_overwritten_when_preserving_host
+tests/RequestTest.php	RequestTest::testNullBody	ported	crates/psr7/tests/request_test.rs::test_null_body
+tests/RequestTest.php	RequestTest::testOverridesHostWithUri	ported	crates/psr7/tests/request_test.rs::test_overrides_host_with_uri
+tests/RequestTest.php	RequestTest::testPreservesMethodCase	ported	crates/psr7/tests/request_test.rs::test_preserves_method_case
+tests/RequestTest.php	RequestTest::testRequestTargetDefaultsToSlash	ported	crates/psr7/tests/request_test.rs::test_request_target_defaults_to_slash
+tests/RequestTest.php	RequestTest::testRequestTargetDoesNotAllowControlCharacters	ported	crates/psr7/tests/request_test.rs::test_request_target_does_not_allow_control_characters
+tests/RequestTest.php	RequestTest::testRequestTargetDoesNotAllowEmptyString	ported	crates/psr7/tests/request_test.rs::test_request_target_does_not_allow_empty_string
+tests/RequestTest.php	RequestTest::testRequestTargetDoesNotAllowSpaces	ported	crates/psr7/tests/request_test.rs::test_request_target_does_not_allow_spaces
+tests/RequestTest.php	RequestTest::testRequestTargetNormalizesMultipleLeadingSlashesForArbitraryUri	ported	crates/psr7/tests/request_test.rs::test_request_target_normalizes_multiple_leading_slashes_for_arbitrary_uri
+tests/RequestTest.php	RequestTest::testRequestTargetNormalizesMultipleLeadingSlashesForGuzzleUri	ported	crates/psr7/tests/request_test.rs::test_request_target_normalizes_multiple_leading_slashes_for_guzzle_uri
+tests/RequestTest.php	RequestTest::testRequestTargetPreservesInternalRepeatedSlashes	ported	crates/psr7/tests/request_test.rs::test_request_target_preserves_internal_repeated_slashes
+tests/RequestTest.php	RequestTest::testRequestUriMayBeString	ported	crates/psr7/tests/request_test.rs::test_request_uri_may_be_string
+tests/RequestTest.php	RequestTest::testRequestUriMayBeUri	ported	crates/psr7/tests/request_test.rs::test_request_uri_may_be_uri
+tests/RequestTest.php	RequestTest::testSameInstanceWhenSameUri	ported	crates/psr7/tests/request_test.rs::test_same_instance_when_same_uri
+tests/RequestTest.php	RequestTest::testSameInstanceWhenSameUriAndHostWithPortIsAlreadySynchronized	ported	crates/psr7/tests/request_test.rs::test_same_instance_when_same_uri_and_host_with_port_is_already_synchronized
+tests/RequestTest.php	RequestTest::testValidateRequestUri	ported	crates/psr7/tests/request_test.rs::test_validate_request_uri
+tests/RequestTest.php	RequestTest::testWithMethodAcceptsValidCustomMethodTokens	ported	crates/psr7/tests/request_test.rs::test_with_method_accepts_valid_custom_method_tokens
+tests/RequestTest.php	RequestTest::testWithMethodPreservesMethodCase	ported	crates/psr7/tests/request_test.rs::test_with_method_preserves_method_case
+tests/RequestTest.php	RequestTest::testWithMethodRejectsInvalidMethod	ported	crates/psr7/tests/request_test.rs::test_with_method_rejects_invalid_method
+tests/RequestTest.php	RequestTest::testWithProtocolVersionRejectsInvalidProtocolVersion	ported	crates/psr7/tests/request_test.rs::test_with_protocol_version_rejects_invalid_protocol_version
+tests/RequestTest.php	RequestTest::testWithRequestTarget	ported	crates/psr7/tests/request_test.rs::test_with_request_target
+tests/RequestTest.php	RequestTest::testWithUri	ported	crates/psr7/tests/request_test.rs::test_with_uri
+tests/RequestTest.php	RequestTest::testWithUriPreserveHostDoesNotReadUriHostWhenHostIsNonEmpty	ported	crates/psr7/tests/request_test.rs::test_with_uri_preserve_host_does_not_read_uri_host_when_host_is_non_empty
+tests/RequestTest.php	RequestTest::testWithUriPreserveHostUpdatesEmptyHostHeaderForDifferentUri	ported	crates/psr7/tests/request_test.rs::test_with_uri_preserve_host_updates_empty_host_header_for_different_uri
+tests/RequestTest.php	RequestTest::testWithUriRejectsInvalidDerivedRequestTarget	ported	crates/psr7/tests/request_test.rs::test_with_uri_rejects_invalid_derived_request_target
+tests/RequestTest.php	RequestTest::testWithUriSameInstanceAddsMissingHostHeader	ported	crates/psr7/tests/request_test.rs::test_with_uri_same_instance_adds_missing_host_header
+tests/RequestTest.php	RequestTest::testWithUriSameInstanceOverridesStaleHostWhenNotPreservingHost	ported	crates/psr7/tests/request_test.rs::test_with_uri_same_instance_overrides_stale_host_when_not_preserving_host
+tests/RequestTest.php	RequestTest::testWithUriSameInstancePreserveHostAddsMissingHostHeader	ported	crates/psr7/tests/request_test.rs::test_with_uri_same_instance_preserve_host_adds_missing_host_header
+tests/RequestTest.php	RequestTest::testWithUriSameInstancePreserveHostKeepsNonEmptyHost	ported	crates/psr7/tests/request_test.rs::test_with_uri_same_instance_preserve_host_keeps_non_empty_host
+tests/RequestTest.php	RequestTest::testWithUriSameInstancePreserveHostUpdatesEmptyHostHeader	ported	crates/psr7/tests/request_test.rs::test_with_uri_same_instance_preserve_host_updates_empty_host_header
+tests/RequestTest.php	RequestTest::testWithUriSameInstanceRejectsInvalidUriHostWhenHostSynchronizationIsRequired	ported	crates/psr7/tests/request_test.rs::test_with_uri_same_instance_rejects_invalid_uri_host_when_host_synchronization_is_required
+tests/RequestTest.php	RequestTest::testWithUriSetsHostIfNotSet	ported	crates/psr7/tests/request_test.rs::test_with_uri_sets_host_if_not_set
+tests/ResponseTest.php	ResponseTest::testCanConstructWithBody	ported	crates/psr7/tests/response_test.rs::test_can_construct_with_body
+tests/ResponseTest.php	ResponseTest::testCanConstructWithHeaders	ported	crates/psr7/tests/response_test.rs::test_can_construct_with_headers
+tests/ResponseTest.php	ResponseTest::testCanConstructWithHeadersAsArray	ported	crates/psr7/tests/response_test.rs::test_can_construct_with_headers_as_array
+tests/ResponseTest.php	ResponseTest::testCanConstructWithProtocolVersion	ported	crates/psr7/tests/response_test.rs::test_can_construct_with_protocol_version
+tests/ResponseTest.php	ResponseTest::testCanConstructWithReason	ported	crates/psr7/tests/response_test.rs::test_can_construct_with_reason
+tests/ResponseTest.php	ResponseTest::testCanConstructWithStatusCode	ported	crates/psr7/tests/response_test.rs::test_can_construct_with_status_code
+tests/ResponseTest.php	ResponseTest::testConstructResponseEmptyListHeaderValueIsRejected	ported	crates/psr7/tests/response_test.rs::test_construct_response_empty_list_header_value_is_rejected
+tests/ResponseTest.php	ResponseTest::testConstructResponseInvalidHeader	ported	crates/psr7/tests/response_test.rs::test_construct_response_invalid_header
+tests/ResponseTest.php	ResponseTest::testConstructResponseWithInvalidRangeStatusCode	ported	crates/psr7/tests/response_test.rs::test_construct_response_with_invalid_range_status_code
+tests/ResponseTest.php	ResponseTest::testConstructorDoesNotReadStreamBody	ported	crates/psr7/tests/response_test.rs::test_constructor_does_not_read_stream_body
+tests/ResponseTest.php	ResponseTest::testConstructorRejectsInvalidProtocolVersion	ported	crates/psr7/tests/response_test.rs::test_constructor_rejects_invalid_protocol_version
+tests/ResponseTest.php	ResponseTest::testConstructorRejectsInvalidReasonPhrase	ported	crates/psr7/tests/response_test.rs::test_constructor_rejects_invalid_reason_phrase
+tests/ResponseTest.php	ResponseTest::testDefaultConstructor	ported	crates/psr7/tests/response_test.rs::test_default_constructor
+tests/ResponseTest.php	ResponseTest::testFalseyBody	ported	crates/psr7/tests/response_test.rs::test_falsey_body
+tests/ResponseTest.php	ResponseTest::testHeaderValuesAreTrimmed	ported	crates/psr7/tests/response_test.rs::test_header_values_are_trimmed
+tests/ResponseTest.php	ResponseTest::testNullBody	ported	crates/psr7/tests/response_test.rs::test_null_body
+tests/ResponseTest.php	ResponseTest::testPassNumericHeaderNameInConstructor	ported	crates/psr7/tests/response_test.rs::test_pass_numeric_header_name_in_constructor
+tests/ResponseTest.php	ResponseTest::testResponseChangeStatusCodeWithWithInvalidRange	ported	crates/psr7/tests/response_test.rs::test_response_change_status_code_with_with_invalid_range
+tests/ResponseTest.php	ResponseTest::testSameInstanceWhenRemovingMissingHeader	ported	crates/psr7/tests/response_test.rs::test_same_instance_when_removing_missing_header
+tests/ResponseTest.php	ResponseTest::testSameInstanceWhenSameBody	ported	crates/psr7/tests/response_test.rs::test_same_instance_when_same_body
+tests/ResponseTest.php	ResponseTest::testSameInstanceWhenSameProtocol	ported	crates/psr7/tests/response_test.rs::test_same_instance_when_same_protocol
+tests/ResponseTest.php	ResponseTest::testWithAddedHeader	ported	crates/psr7/tests/response_test.rs::test_with_added_header
+tests/ResponseTest.php	ResponseTest::testWithAddedHeaderArrayValueAndKeys	ported	crates/psr7/tests/response_test.rs::test_with_added_header_array_value_and_keys
+tests/ResponseTest.php	ResponseTest::testWithAddedHeaderAsArray	ported	crates/psr7/tests/response_test.rs::test_with_added_header_as_array
+tests/ResponseTest.php	ResponseTest::testWithAddedHeaderThatDoesNotExist	ported	crates/psr7/tests/response_test.rs::test_with_added_header_that_does_not_exist
+tests/ResponseTest.php	ResponseTest::testWithBody	ported	crates/psr7/tests/response_test.rs::test_with_body
+tests/ResponseTest.php	ResponseTest::testWithHeader	ported	crates/psr7/tests/response_test.rs::test_with_header
+tests/ResponseTest.php	ResponseTest::testWithHeaderAsArray	ported	crates/psr7/tests/response_test.rs::test_with_header_as_array
+tests/ResponseTest.php	ResponseTest::testWithHeaderReplacesDifferentCase	ported	crates/psr7/tests/response_test.rs::test_with_header_replaces_different_case
+tests/ResponseTest.php	ResponseTest::testWithInvalidAddedHeader	ported	crates/psr7/tests/response_test.rs::test_with_invalid_added_header
+tests/ResponseTest.php	ResponseTest::testWithInvalidHeader	ported	crates/psr7/tests/response_test.rs::test_with_invalid_header
+tests/ResponseTest.php	ResponseTest::testWithProtocolVersion	ported	crates/psr7/tests/response_test.rs::test_with_protocol_version
+tests/ResponseTest.php	ResponseTest::testWithProtocolVersionRejectsInvalidVersion	ported	crates/psr7/tests/response_test.rs::test_with_protocol_version_rejects_invalid_version
+tests/ResponseTest.php	ResponseTest::testWithStatusCodeAndNoReason	ported	crates/psr7/tests/response_test.rs::test_with_status_code_and_no_reason
+tests/ResponseTest.php	ResponseTest::testWithStatusCodeAndReason	ported	crates/psr7/tests/response_test.rs::test_with_status_code_and_reason
+tests/ResponseTest.php	ResponseTest::testWithStatusRejectsInvalidReasonPhrase	ported	crates/psr7/tests/response_test.rs::test_with_status_rejects_invalid_reason_phrase
+tests/ResponseTest.php	ResponseTest::testWithoutHeaderThatDoesNotExist	ported	crates/psr7/tests/response_test.rs::test_without_header_that_does_not_exist
+tests/ResponseTest.php	ResponseTest::testWithoutHeaderThatExists	ported	crates/psr7/tests/response_test.rs::test_without_header_that_exists
 tests/Rfc3986Test.php	Rfc3986Test::testCanonicalizeIpv6	ported	crates/psr7/tests/rfc3986_test.rs::test_canonicalize_ipv6
 tests/Rfc3986Test.php	Rfc3986Test::testCanonicalizeIpv6RejectsInvalidAddresses	ported	crates/psr7/tests/rfc3986_test.rs::test_canonicalize_ipv6_rejects_invalid_addresses
 tests/Rfc3986Test.php	Rfc3986Test::testIsValidHost	ported	crates/psr7/tests/rfc3986_test.rs::test_is_valid_host
@@ -555,47 +555,47 @@ tests/StreamDecoratorTraitTest.php	StreamDecoratorTraitTest::testThrowsWithInval
 tests/StreamDecoratorTraitTest.php	StreamDecoratorTraitTest::testToString	pending	
 tests/StreamDecoratorTraitTest.php	StreamDecoratorTraitTest::testWrapsMetadata	pending	
 tests/StreamDecoratorTraitTest.php	StreamDecoratorTraitTest::testWrapsWrites	pending	
-tests/StreamTest.php	StreamTest::testCannotReadUnreadableStream	pending	
-tests/StreamTest.php	StreamTest::testChecksEof	pending	
-tests/StreamTest.php	StreamTest::testCloseResourceAndClearProperties	pending	
-tests/StreamTest.php	StreamTest::testConstructorInitializesProperties	pending	
-tests/StreamTest.php	StreamTest::testConstructorInitializesPropertiesWithRbPlus	pending	
-tests/StreamTest.php	StreamTest::testConstructorThrowsExceptionOnInvalidArgument	pending	
-tests/StreamTest.php	StreamTest::testConvertsToString	pending	
-tests/StreamTest.php	StreamTest::testConvertsToStringNonSeekablePartiallyReadStream	pending	
-tests/StreamTest.php	StreamTest::testConvertsToStringNonSeekableStream	pending	
-tests/StreamTest.php	StreamTest::testDetachNonSeekableStreamAndClearProperties	pending	
-tests/StreamTest.php	StreamTest::testDetachStreamAndClearProperties	pending	
-tests/StreamTest.php	StreamTest::testEnsuresSizeIsConsistent	pending	
-tests/StreamTest.php	StreamTest::testFileStreamModeCapabilities	pending	
-tests/StreamTest.php	StreamTest::testGetSize	pending	
-tests/StreamTest.php	StreamTest::testGetsContents	pending	
-tests/StreamTest.php	StreamTest::testGzipStreamModes	pending	
-tests/StreamTest.php	StreamTest::testProvidesStreamPosition	pending	
-tests/StreamTest.php	StreamTest::testReadOnlyStreamIsNotWritable	pending	
-tests/StreamTest.php	StreamTest::testReadableStream	pending	
-tests/StreamTest.php	StreamTest::testStreamClosesHandleOnDestruct	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWhenTimedOutThrowsTimeoutException	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWithoutTimeoutReturnsEmptyString	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadException	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadFalse	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWhenTimedOutThrowsTimeoutException	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWithoutTimeoutThrowsRuntimeException	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingWithNegativeLength	pending	
-tests/StreamTest.php	StreamTest::testStreamReadingWithZeroLength	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringReturnsZeroWithoutWritingOrInvalidatingSize	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringStillRequiresWritableStream	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWithoutTimeoutThrowsRuntimeExceptionWithPrevious	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseThrowsRuntimeException	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenMetadataProbeFailsPreservesGenericRuntimeException	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenTimedOutThrowsTimeoutException	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingPositiveBytesIgnoresStaleTimeoutMetadata	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWhenTimedOutThrowsTimeoutException	pending	
-tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWithoutTimeoutReturnsZero	pending	
-tests/StreamTest.php	StreamTest::testWritableStream	pending	
-tests/StreamTest.php	StreamTest::testWriteOnlyStreamIsNotReadable	pending	
+tests/StreamTest.php	StreamTest::testCannotReadUnreadableStream	ported	crates/psr7/tests/stream_test.rs::test_cannot_read_unreadable_stream
+tests/StreamTest.php	StreamTest::testChecksEof	ported	crates/psr7/tests/stream_test.rs::test_checks_eof
+tests/StreamTest.php	StreamTest::testCloseResourceAndClearProperties	ported	crates/psr7/tests/stream_test.rs::test_close_resource_and_clear_properties
+tests/StreamTest.php	StreamTest::testConstructorInitializesProperties	ported	crates/psr7/tests/stream_test.rs::test_constructor_initializes_properties
+tests/StreamTest.php	StreamTest::testConstructorInitializesPropertiesWithRbPlus	ported	crates/psr7/tests/stream_test.rs::test_constructor_initializes_properties_with_rb_plus
+tests/StreamTest.php	StreamTest::testConstructorThrowsExceptionOnInvalidArgument	ported	crates/psr7/tests/stream_test.rs::test_constructor_throws_exception_on_invalid_argument
+tests/StreamTest.php	StreamTest::testConvertsToString	ported	crates/psr7/tests/stream_test.rs::test_converts_to_string
+tests/StreamTest.php	StreamTest::testConvertsToStringNonSeekablePartiallyReadStream	n/a: popen() process streams; php-value streams cannot open processes	
+tests/StreamTest.php	StreamTest::testConvertsToStringNonSeekableStream	n/a: popen() process streams; php-value streams cannot open processes	
+tests/StreamTest.php	StreamTest::testDetachNonSeekableStreamAndClearProperties	n/a: popen() process streams; php-value streams cannot open processes	
+tests/StreamTest.php	StreamTest::testDetachStreamAndClearProperties	ported	crates/psr7/tests/stream_test.rs::test_detach_stream_and_clear_properties
+tests/StreamTest.php	StreamTest::testEnsuresSizeIsConsistent	ported	crates/psr7/tests/stream_test.rs::test_ensures_size_is_consistent
+tests/StreamTest.php	StreamTest::testFileStreamModeCapabilities	ported	crates/psr7/tests/stream_test.rs::test_file_stream_mode_capabilities
+tests/StreamTest.php	StreamTest::testGetSize	ported	crates/psr7/tests/stream_test.rs::test_get_size
+tests/StreamTest.php	StreamTest::testGetsContents	ported	crates/psr7/tests/stream_test.rs::test_gets_contents
+tests/StreamTest.php	StreamTest::testGzipStreamModes	n/a: zlib gzopen() streams; php-value has no zlib stream	
+tests/StreamTest.php	StreamTest::testProvidesStreamPosition	ported	crates/psr7/tests/stream_test.rs::test_provides_stream_position
+tests/StreamTest.php	StreamTest::testReadOnlyStreamIsNotWritable	ported	crates/psr7/tests/stream_test.rs::test_read_only_stream_is_not_writable
+tests/StreamTest.php	StreamTest::testReadableStream	ported	crates/psr7/tests/stream_test.rs::test_readable_stream
+tests/StreamTest.php	StreamTest::testStreamClosesHandleOnDestruct	ported	crates/psr7/tests/stream_test.rs::test_stream_closes_handle_on_destruct
+tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWithoutTimeoutReturnsEmptyString	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingFreadException	n/a: StreamWrapper::getResource() makes a PHP user stream wrapper over an FnStream; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingFreadExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingFreadFalse	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWithoutTimeoutThrowsRuntimeException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingWithNegativeLength	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_with_negative_length
+tests/StreamTest.php	StreamTest::testStreamReadingWithZeroLength	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_with_zero_length
+tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringReturnsZeroWithoutWritingOrInvalidatingSize	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringStillRequiresWritableStream	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_empty_string_still_requires_writable_stream
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWithoutTimeoutThrowsRuntimeExceptionWithPrevious	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseThrowsRuntimeException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenMetadataProbeFailsPreservesGenericRuntimeException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingPositiveBytesIgnoresStaleTimeoutMetadata	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWithoutTimeoutReturnsZero	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testWritableStream	ported	crates/psr7/tests/stream_test.rs::test_writable_stream
+tests/StreamTest.php	StreamTest::testWriteOnlyStreamIsNotReadable	ported	crates/psr7/tests/stream_test.rs::test_write_only_stream_is_not_readable
 tests/StreamWrapperTest.php	StreamWrapperTest::testCanOpenReadonlyStream	pending	
 tests/StreamWrapperTest.php	StreamWrapperTest::testEofFailureReturnsTrue	pending	
 tests/StreamWrapperTest.php	StreamWrapperTest::testGetResourceThrowsWhenFopenFails	pending	

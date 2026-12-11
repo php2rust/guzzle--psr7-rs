@@ -1,0 +1,700 @@
+{
+    "invalidMethodProvider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "space",
+            "args": [
+                "GET POST"
+            ]
+        },
+        {
+            "name": "line feed",
+            "args": [
+                "GET\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "carriage return",
+            "args": [
+                "GET\rX-Injected: yes"
+            ]
+        },
+        {
+            "name": "newline",
+            "args": [
+                "GET\r\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "slash",
+            "args": [
+                "GET/"
+            ]
+        },
+        {
+            "name": "colon",
+            "args": [
+                "GET:"
+            ]
+        },
+        {
+            "name": "nul",
+            "args": [
+                "GET\u0000"
+            ]
+        }
+    ],
+    "invalidRequestTargetProvider": [
+        {
+            "name": "nul",
+            "args": [
+                "/foo\u0000bar"
+            ]
+        },
+        {
+            "name": "delete",
+            "args": [
+                "/foobar"
+            ]
+        },
+        {
+            "name": "newline",
+            "args": [
+                "/foo\r\nbar"
+            ]
+        },
+        {
+            "name": "tab",
+            "args": [
+                "/foo\tbar"
+            ]
+        }
+    ],
+    "protocolVersionWithLineSeparatorsProvider": [
+        {
+            "name": "line feed",
+            "args": [
+                "1.1\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "carriage return",
+            "args": [
+                "1.1\rX-Injected: yes"
+            ]
+        },
+        {
+            "name": "CRLF",
+            "args": [
+                "1.1\r\nX-Injected: yes"
+            ]
+        }
+    ],
+    "provideHeaderValuesContainingNotAllowedChars": [
+        {
+            "name": "0",
+            "args": [
+                "new\nline"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "new\r\nline"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "new\rline"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "new\r\n line"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "newline\n"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "\nnewline"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "newline\r\n"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "\r\nnewline"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "foo\u0000bar"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "foo\u0000"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "foo\u0001bar"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "foo\u0001"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "foo\u0002bar"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "foo\u0002"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "foo\u0003bar"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "foo\u0003"
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "foo\u0004bar"
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "foo\u0004"
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                "foo\u0005bar"
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                "foo\u0005"
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                "foo\u0006bar"
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                "foo\u0006"
+            ]
+        },
+        {
+            "name": "22",
+            "args": [
+                "foo\u0007bar"
+            ]
+        },
+        {
+            "name": "23",
+            "args": [
+                "foo\u0007"
+            ]
+        },
+        {
+            "name": "24",
+            "args": [
+                "foo\bbar"
+            ]
+        },
+        {
+            "name": "25",
+            "args": [
+                "foo\b"
+            ]
+        },
+        {
+            "name": "26",
+            "args": [
+                "foo\nbar"
+            ]
+        },
+        {
+            "name": "27",
+            "args": [
+                "foo\n"
+            ]
+        },
+        {
+            "name": "28",
+            "args": [
+                "foo\u000bbar"
+            ]
+        },
+        {
+            "name": "29",
+            "args": [
+                "foo\u000b"
+            ]
+        },
+        {
+            "name": "30",
+            "args": [
+                "foo\fbar"
+            ]
+        },
+        {
+            "name": "31",
+            "args": [
+                "foo\f"
+            ]
+        },
+        {
+            "name": "32",
+            "args": [
+                "foo\rbar"
+            ]
+        },
+        {
+            "name": "33",
+            "args": [
+                "foo\r"
+            ]
+        },
+        {
+            "name": "34",
+            "args": [
+                "foo\u000ebar"
+            ]
+        },
+        {
+            "name": "35",
+            "args": [
+                "foo\u000e"
+            ]
+        },
+        {
+            "name": "36",
+            "args": [
+                "foo\u000fbar"
+            ]
+        },
+        {
+            "name": "37",
+            "args": [
+                "foo\u000f"
+            ]
+        },
+        {
+            "name": "38",
+            "args": [
+                "foo\u0010bar"
+            ]
+        },
+        {
+            "name": "39",
+            "args": [
+                "foo\u0010"
+            ]
+        },
+        {
+            "name": "40",
+            "args": [
+                "foo\u0011bar"
+            ]
+        },
+        {
+            "name": "41",
+            "args": [
+                "foo\u0011"
+            ]
+        },
+        {
+            "name": "42",
+            "args": [
+                "foo\u0012bar"
+            ]
+        },
+        {
+            "name": "43",
+            "args": [
+                "foo\u0012"
+            ]
+        },
+        {
+            "name": "44",
+            "args": [
+                "foo\u0013bar"
+            ]
+        },
+        {
+            "name": "45",
+            "args": [
+                "foo\u0013"
+            ]
+        },
+        {
+            "name": "46",
+            "args": [
+                "foo\u0014bar"
+            ]
+        },
+        {
+            "name": "47",
+            "args": [
+                "foo\u0014"
+            ]
+        },
+        {
+            "name": "48",
+            "args": [
+                "foo\u0015bar"
+            ]
+        },
+        {
+            "name": "49",
+            "args": [
+                "foo\u0015"
+            ]
+        },
+        {
+            "name": "50",
+            "args": [
+                "foo\u0016bar"
+            ]
+        },
+        {
+            "name": "51",
+            "args": [
+                "foo\u0016"
+            ]
+        },
+        {
+            "name": "52",
+            "args": [
+                "foo\u0017bar"
+            ]
+        },
+        {
+            "name": "53",
+            "args": [
+                "foo\u0017"
+            ]
+        },
+        {
+            "name": "54",
+            "args": [
+                "foo\u0018bar"
+            ]
+        },
+        {
+            "name": "55",
+            "args": [
+                "foo\u0018"
+            ]
+        },
+        {
+            "name": "56",
+            "args": [
+                "foo\u0019bar"
+            ]
+        },
+        {
+            "name": "57",
+            "args": [
+                "foo\u0019"
+            ]
+        },
+        {
+            "name": "58",
+            "args": [
+                "foo\u001abar"
+            ]
+        },
+        {
+            "name": "59",
+            "args": [
+                "foo\u001a"
+            ]
+        },
+        {
+            "name": "60",
+            "args": [
+                "foo\u001bbar"
+            ]
+        },
+        {
+            "name": "61",
+            "args": [
+                "foo\u001b"
+            ]
+        },
+        {
+            "name": "62",
+            "args": [
+                "foo\u001cbar"
+            ]
+        },
+        {
+            "name": "63",
+            "args": [
+                "foo\u001c"
+            ]
+        },
+        {
+            "name": "64",
+            "args": [
+                "foo\u001dbar"
+            ]
+        },
+        {
+            "name": "65",
+            "args": [
+                "foo\u001d"
+            ]
+        },
+        {
+            "name": "66",
+            "args": [
+                "foo\u001ebar"
+            ]
+        },
+        {
+            "name": "67",
+            "args": [
+                "foo\u001e"
+            ]
+        },
+        {
+            "name": "68",
+            "args": [
+                "foo\u001fbar"
+            ]
+        },
+        {
+            "name": "69",
+            "args": [
+                "foo\u001f"
+            ]
+        },
+        {
+            "name": "70",
+            "args": [
+                "foobar"
+            ]
+        },
+        {
+            "name": "71",
+            "args": [
+                "foo"
+            ]
+        }
+    ],
+    "provideHeadersContainingNotAllowedChars": [
+        {
+            "name": "0",
+            "args": [
+                " key "
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "key "
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                " key"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "key/"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "key("
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "key\\"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                " "
+            ]
+        }
+    ],
+    "provideHeadersContainsAllowedChar": [
+        {
+            "name": "0",
+            "args": [
+                "key"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "key#"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "key$"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "key%"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "key&"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "key*"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "key+"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "key."
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "key^"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "key_"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "key|"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "key~"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "key!"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "key-"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "key'"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "key`"
+            ]
+        }
+    ],
+    "validCustomMethodProvider": [
+        {
+            "name": "hyphen",
+            "args": [
+                "M-SEARCH"
+            ]
+        },
+        {
+            "name": "underscore",
+            "args": [
+                "GET_DATA"
+            ]
+        },
+        {
+            "name": "dot",
+            "args": [
+                "custom.method"
+            ]
+        },
+        {
+            "name": "plus",
+            "args": [
+                "foo+bar"
+            ]
+        }
+    ]
+}

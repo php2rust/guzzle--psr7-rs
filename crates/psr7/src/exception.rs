@@ -1,10 +1,11 @@
 //! Port of the exceptions guzzlehttp/psr7 throws: its own
-//! `MalformedUriException`, and helpers for the SPL exceptions.
+//! `MalformedUriException` and `TimeoutException`, and helpers for the SPL
+//! exceptions.
 //!
 //! An exception is a php-value [`Thrown`]: its class name, message and
 //! code, with the previous exception chained.
 //!
-//! Upstream: guzzlehttp/psr7 src/Exception/MalformedUriException.php
+//! Upstream: guzzlehttp/psr7 src/Exception/MalformedUriException.php src/Exception/TimeoutException.php
 
 use php_value::{PhpString, Thrown};
 
@@ -12,10 +13,15 @@ use php_value::{PhpString, Thrown};
 /// `\InvalidArgumentException`.
 pub const MALFORMED_URI_EXCEPTION: &str = "GuzzleHttp\\Psr7\\Exception\\MalformedUriException";
 
+/// `GuzzleHttp\Psr7\Exception\TimeoutException`, a
+/// `\RuntimeException`.
+pub const TIMEOUT_EXCEPTION: &str = "GuzzleHttp\\Psr7\\Exception\\TimeoutException";
+
 /// The parents of the exception classes this package throws, for
 /// `instanceof` checks: each class with its parent class.
-pub const PARENTS: [(&str, &str); 9] = [
+pub const PARENTS: [(&str, &str); 10] = [
     (MALFORMED_URI_EXCEPTION, "InvalidArgumentException"),
+    (TIMEOUT_EXCEPTION, "RuntimeException"),
     ("InvalidArgumentException", "LogicException"),
     ("LogicException", "Exception"),
     ("RuntimeException", "Exception"),
@@ -64,6 +70,13 @@ pub fn malformed_uri(message: impl Into<PhpString>) -> Thrown {
 /// `new MalformedUriException($e->getMessage(), 0, $e)`.
 pub fn malformed_uri_from(previous: Thrown) -> Thrown {
     let mut e = malformed_uri(previous.message.clone());
+    e.previous = Some(Box::new(previous));
+    e
+}
+
+/// `new $class($message, 0, $previous)`.
+pub fn with_previous(class: &str, message: impl Into<PhpString>, previous: Thrown) -> Thrown {
+    let mut e = new(class, message);
     e.previous = Some(Box::new(previous));
     e
 }
