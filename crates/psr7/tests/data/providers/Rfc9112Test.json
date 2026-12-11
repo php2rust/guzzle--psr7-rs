@@ -1,0 +1,353 @@
+{
+    "absoluteFormProvider": [
+        {
+            "name": "http",
+            "args": [
+                "http://example.com/path",
+                true
+            ]
+        },
+        {
+            "name": "https",
+            "args": [
+                "https://example.com",
+                true
+            ]
+        },
+        {
+            "name": "uppercase scheme",
+            "args": [
+                "HTTP://example.com",
+                true
+            ]
+        },
+        {
+            "name": "scheme with allowed characters",
+            "args": [
+                "a+b.c-d://example.com",
+                true
+            ]
+        },
+        {
+            "name": "origin-form",
+            "args": [
+                "/path",
+                false
+            ]
+        },
+        {
+            "name": "asterisk-form",
+            "args": [
+                "*",
+                false
+            ]
+        },
+        {
+            "name": "authority-form",
+            "args": [
+                "example.com:80",
+                false
+            ]
+        },
+        {
+            "name": "scheme not starting with a letter",
+            "args": [
+                "1http://example.com",
+                false
+            ]
+        },
+        {
+            "name": "missing scheme",
+            "args": [
+                "://example.com",
+                false
+            ]
+        },
+        {
+            "name": "empty",
+            "args": [
+                "",
+                false
+            ]
+        }
+    ],
+    "asteriskFormProvider": [
+        {
+            "name": "options asterisk",
+            "args": [
+                "OPTIONS",
+                "*",
+                true
+            ]
+        },
+        {
+            "name": "wrong method",
+            "args": [
+                "GET",
+                "*",
+                false
+            ]
+        },
+        {
+            "name": "options non-asterisk",
+            "args": [
+                "OPTIONS",
+                "/",
+                false
+            ]
+        },
+        {
+            "name": "options empty",
+            "args": [
+                "OPTIONS",
+                "",
+                false
+            ]
+        }
+    ],
+    "connectAuthorityFormProvider": [
+        {
+            "name": "host and port",
+            "args": [
+                "CONNECT",
+                "example.com:443",
+                true
+            ]
+        },
+        {
+            "name": "ipv6 and port",
+            "args": [
+                "CONNECT",
+                "[::1]:443",
+                true
+            ]
+        },
+        {
+            "name": "wrong method",
+            "args": [
+                "GET",
+                "example.com:443",
+                false
+            ]
+        },
+        {
+            "name": "contains path",
+            "args": [
+                "CONNECT",
+                "example.com/path",
+                false
+            ]
+        },
+        {
+            "name": "contains query",
+            "args": [
+                "CONNECT",
+                "example.com?a=b",
+                false
+            ]
+        },
+        {
+            "name": "contains fragment",
+            "args": [
+                "CONNECT",
+                "example.com#a",
+                false
+            ]
+        }
+    ],
+    "portProvider": [
+        {
+            "name": "minimum",
+            "args": [
+                "1",
+                1
+            ]
+        },
+        {
+            "name": "http",
+            "args": [
+                "80",
+                80
+            ]
+        },
+        {
+            "name": "https",
+            "args": [
+                "443",
+                443
+            ]
+        },
+        {
+            "name": "maximum",
+            "args": [
+                "65535",
+                65535
+            ]
+        },
+        {
+            "name": "leading zero",
+            "args": [
+                "080",
+                80
+            ]
+        },
+        {
+            "name": "multiple leading zeros",
+            "args": [
+                "0080",
+                80
+            ]
+        },
+        {
+            "name": "leading zero, in range after trimming",
+            "args": [
+                "065535",
+                65535
+            ]
+        },
+        {
+            "name": "zero",
+            "args": [
+                "0",
+                null
+            ]
+        },
+        {
+            "name": "zeros",
+            "args": [
+                "00",
+                null
+            ]
+        },
+        {
+            "name": "padded zeros",
+            "args": [
+                "000000",
+                null
+            ]
+        },
+        {
+            "name": "empty",
+            "args": [
+                "",
+                null
+            ]
+        },
+        {
+            "name": "non-numeric",
+            "args": [
+                "abc",
+                null
+            ]
+        },
+        {
+            "name": "numeric suffix",
+            "args": [
+                "80x",
+                null
+            ]
+        },
+        {
+            "name": "plus sign",
+            "args": [
+                "+80",
+                null
+            ]
+        },
+        {
+            "name": "out of range",
+            "args": [
+                "65536",
+                null
+            ]
+        },
+        {
+            "name": "leading zero, out of range after trimming",
+            "args": [
+                "065536",
+                null
+            ]
+        },
+        {
+            "name": "too many digits",
+            "args": [
+                "999999",
+                null
+            ]
+        }
+    ],
+    "protocolVersionProvider": [
+        {
+            "name": "integer",
+            "args": [
+                "1",
+                true
+            ]
+        },
+        {
+            "name": "major and minor",
+            "args": [
+                "1.1",
+                true
+            ]
+        },
+        {
+            "name": "multiple digits",
+            "args": [
+                "100.200",
+                true
+            ]
+        },
+        {
+            "name": "empty",
+            "args": [
+                "",
+                false
+            ]
+        },
+        {
+            "name": "prefix",
+            "args": [
+                "HTTP/1.1",
+                false
+            ]
+        },
+        {
+            "name": "missing minor",
+            "args": [
+                "1.",
+                false
+            ]
+        },
+        {
+            "name": "missing major",
+            "args": [
+                ".1",
+                false
+            ]
+        },
+        {
+            "name": "multiple dots",
+            "args": [
+                "1.1.1",
+                false
+            ]
+        },
+        {
+            "name": "trailing newline",
+            "args": [
+                "1.1\n",
+                false
+            ]
+        },
+        {
+            "name": "high byte",
+            "args": [
+                {
+                    "__hex": "312eff"
+                },
+                false
+            ]
+        }
+    ]
+}

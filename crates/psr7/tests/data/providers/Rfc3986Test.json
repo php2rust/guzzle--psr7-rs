@@ -1,0 +1,1358 @@
+{
+    "canonicalIpv6Provider": [
+        {
+            "name": "leading zeros and uppercase hex",
+            "args": [
+                "::0:0A",
+                "::a"
+            ]
+        },
+        {
+            "name": "already canonical loopback",
+            "args": [
+                "::1",
+                "::1"
+            ]
+        },
+        {
+            "name": "unspecified address",
+            "args": [
+                "::",
+                "::"
+            ]
+        },
+        {
+            "name": "full form collapses to loopback",
+            "args": [
+                "0:0:0:0:0:0:0:1",
+                "::1"
+            ]
+        },
+        {
+            "name": "longest zero run wins",
+            "args": [
+                "1:0:0:1:0:0:0:1",
+                "1:0:0:1::1"
+            ]
+        },
+        {
+            "name": "leftmost zero run wins a tie",
+            "args": [
+                "1:0:0:1:0:0:1:1",
+                "1::1:0:0:1:1"
+            ]
+        },
+        {
+            "name": "single zero field is not collapsed",
+            "args": [
+                "1:0:1:1:1:1:1:1",
+                "1:0:1:1:1:1:1:1"
+            ]
+        },
+        {
+            "name": "v4-mapped from pure hex",
+            "args": [
+                "::ffff:7f00:1",
+                "::ffff:127.0.0.1"
+            ]
+        },
+        {
+            "name": "v4-mapped stays dotted",
+            "args": [
+                "::ffff:127.0.0.1",
+                "::ffff:127.0.0.1"
+            ]
+        },
+        {
+            "name": "v4-compatible from pure hex",
+            "args": [
+                "::102:304",
+                "::1.2.3.4"
+            ]
+        },
+        {
+            "name": "v4-compatible low bytes collapse",
+            "args": [
+                "::0.0.0.7",
+                "::7"
+            ]
+        },
+        {
+            "name": "embedded v4 after hextets becomes hex",
+            "args": [
+                "2001:db8:3:4::192.0.2.33",
+                "2001:db8:3:4::c000:221"
+            ]
+        },
+        {
+            "name": "full form with dotted tail becomes hex",
+            "args": [
+                "1:2:3:4:5:6:1.2.3.4",
+                "1:2:3:4:5:6:102:304"
+            ]
+        },
+        {
+            "name": "compression covering a single field",
+            "args": [
+                "1:2:3:4:5:6:7::",
+                "1:2:3:4:5:6:7:0"
+            ]
+        }
+    ],
+    "hostProvider": [
+        {
+            "name": "empty host",
+            "args": [
+                "",
+                true
+            ]
+        },
+        {
+            "name": "simple reg-name",
+            "args": [
+                "example.com",
+                true
+            ]
+        },
+        {
+            "name": "plain IPv4 address",
+            "args": [
+                "192.168.0.1",
+                true
+            ]
+        },
+        {
+            "name": "reg-name with all sub-delims",
+            "args": [
+                "a!$&'()*+,;=b",
+                true
+            ]
+        },
+        {
+            "name": "reg-name with tilde and unreserved",
+            "args": [
+                "foo~bar",
+                true
+            ]
+        },
+        {
+            "name": "reg-name with underscore",
+            "args": [
+                "foo_bar",
+                true
+            ]
+        },
+        {
+            "name": "high byte 0x80 in reg-name (lenient)",
+            "args": [
+                {
+                    "__hex": "618062"
+                },
+                true
+            ]
+        },
+        {
+            "name": "high byte 0xFF in reg-name (lenient)",
+            "args": [
+                {
+                    "__hex": "61ff62"
+                },
+                true
+            ]
+        },
+        {
+            "name": "raw UTF-8 e-acute in reg-name (lenient)",
+            "args": [
+                "h\u00e9llo",
+                true
+            ]
+        },
+        {
+            "name": "non-blocklisted ASCII punctuation in reg-name (lenient)",
+            "args": [
+                "a<b>{c}|^`\"",
+                true
+            ]
+        },
+        {
+            "name": "unencoded percent sign in reg-name",
+            "args": [
+                "ex%ample",
+                false
+            ]
+        },
+        {
+            "name": "malformed percent-encoding in reg-name",
+            "args": [
+                "ex%zz",
+                false
+            ]
+        },
+        {
+            "name": "truncated percent-encoding at end of reg-name",
+            "args": [
+                "example.com%4",
+                false
+            ]
+        },
+        {
+            "name": "double percent before valid octet",
+            "args": [
+                "ex%%41mple",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded NUL in reg-name",
+            "args": [
+                "ex%00ample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded LF in reg-name",
+            "args": [
+                "ex%0Aample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded lowercase LF in reg-name",
+            "args": [
+                "ex%0aample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded unit separator boundary in reg-name",
+            "args": [
+                "ex%1Fample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded SP in reg-name",
+            "args": [
+                "ex%20ample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded DEL in reg-name",
+            "args": [
+                "ex%7Fample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded slash in reg-name",
+            "args": [
+                "ex%2Fample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded lowercase slash in reg-name",
+            "args": [
+                "ex%2fample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded question mark in reg-name",
+            "args": [
+                "ex%3Fample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded hash in reg-name",
+            "args": [
+                "ex%23ample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded at sign in reg-name",
+            "args": [
+                "ex%40ample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded colon in reg-name",
+            "args": [
+                "ex%3Aample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded open bracket in reg-name",
+            "args": [
+                "ex%5Bample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded backslash in reg-name",
+            "args": [
+                "ex%5Cample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded close bracket in reg-name",
+            "args": [
+                "ex%5Dample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded percent in reg-name",
+            "args": [
+                "ex%25ample.com",
+                false
+            ]
+        },
+        {
+            "name": "percent-encoded unreserved letter in reg-name",
+            "args": [
+                "ex%61mple.com",
+                true
+            ]
+        },
+        {
+            "name": "percent-encoded sub-delim plus in reg-name",
+            "args": [
+                "ex%2Bample.com",
+                true
+            ]
+        },
+        {
+            "name": "percent-encoded exclamation boundary octet",
+            "args": [
+                "ex%21ample.com",
+                true
+            ]
+        },
+        {
+            "name": "percent-encoded tilde boundary octet",
+            "args": [
+                "ex%7Eample.com",
+                true
+            ]
+        },
+        {
+            "name": "percent-encoded UTF-8 pair in reg-name",
+            "args": [
+                "a%C3%A9b",
+                true
+            ]
+        },
+        {
+            "name": "percent-encoded lone high byte in reg-name",
+            "args": [
+                "ex%FFample.com",
+                true
+            ]
+        },
+        {
+            "name": "byte 0x21 boundary (bang, just above forbidden range)",
+            "args": [
+                "a!b",
+                true
+            ]
+        },
+        {
+            "name": "byte 0x7E boundary (tilde, just below DEL)",
+            "args": [
+                "a~b",
+                true
+            ]
+        },
+        {
+            "name": "byte 0x20 boundary (space, top of forbidden range)",
+            "args": [
+                "a b",
+                false
+            ]
+        },
+        {
+            "name": "DEL 0x7F",
+            "args": [
+                "ab",
+                false
+            ]
+        },
+        {
+            "name": "NUL byte",
+            "args": [
+                "a\u0000b",
+                false
+            ]
+        },
+        {
+            "name": "tab control byte",
+            "args": [
+                "a\tb",
+                false
+            ]
+        },
+        {
+            "name": "literal space character",
+            "args": [
+                "a b",
+                false
+            ]
+        },
+        {
+            "name": "trailing newline reg-name",
+            "args": [
+                "abc\n",
+                false
+            ]
+        },
+        {
+            "name": "embedded colon (port-like)",
+            "args": [
+                "example.com:80",
+                false
+            ]
+        },
+        {
+            "name": "forward slash delimiter",
+            "args": [
+                "a/b",
+                false
+            ]
+        },
+        {
+            "name": "question mark delimiter",
+            "args": [
+                "a?b",
+                false
+            ]
+        },
+        {
+            "name": "hash delimiter",
+            "args": [
+                "a#b",
+                false
+            ]
+        },
+        {
+            "name": "at-sign delimiter",
+            "args": [
+                "a@b",
+                false
+            ]
+        },
+        {
+            "name": "backslash",
+            "args": [
+                "a\\b",
+                false
+            ]
+        },
+        {
+            "name": "IPv6 literal lowercase",
+            "args": [
+                "[::1]",
+                true
+            ]
+        },
+        {
+            "name": "IPv6 literal uppercase",
+            "args": [
+                "[FE80::1]",
+                true
+            ]
+        },
+        {
+            "name": "IPv6 uncompressed",
+            "args": [
+                "[2001:db8:0:0:0:0:0:1]",
+                true
+            ]
+        },
+        {
+            "name": "IPv4-mapped IPv6 literal",
+            "args": [
+                "[::ffff:192.0.2.1]",
+                true
+            ]
+        },
+        {
+            "name": "IPv6 with general ls32 IPv4 form",
+            "args": [
+                "[2001:db8::192.168.0.1]",
+                true
+            ]
+        },
+        {
+            "name": "IPv6 v4-mapped tail with zero-padded octets",
+            "args": [
+                "[::ffff:192.168.001.001]",
+                false
+            ]
+        },
+        {
+            "name": "IPv6 with percent-encoded zone id",
+            "args": [
+                "[fe80::1%25eth0]",
+                false
+            ]
+        },
+        {
+            "name": "IPv6 with raw zone id",
+            "args": [
+                "[fe80::1%eth0]",
+                false
+            ]
+        },
+        {
+            "name": "IPv6 with trailing garbage inside brackets",
+            "args": [
+                "[::1extra]",
+                false
+            ]
+        },
+        {
+            "name": "unbracketed IPv6",
+            "args": [
+                "::1",
+                false
+            ]
+        },
+        {
+            "name": "bracketed IPv4 address",
+            "args": [
+                "[192.168.0.1]",
+                false
+            ]
+        },
+        {
+            "name": "bracketed reg-name",
+            "args": [
+                "[example]",
+                false
+            ]
+        },
+        {
+            "name": "only opening bracket",
+            "args": [
+                "[abc",
+                false
+            ]
+        },
+        {
+            "name": "only closing bracket",
+            "args": [
+                "abc]",
+                false
+            ]
+        },
+        {
+            "name": "bracket in middle (open)",
+            "args": [
+                "a[b",
+                false
+            ]
+        },
+        {
+            "name": "bracket in middle (close)",
+            "args": [
+                "a]b",
+                false
+            ]
+        },
+        {
+            "name": "wrong-order brackets",
+            "args": [
+                "]abc[",
+                false
+            ]
+        },
+        {
+            "name": "double brackets",
+            "args": [
+                "[[::1]]",
+                false
+            ]
+        },
+        {
+            "name": "empty brackets",
+            "args": [
+                "[]",
+                false
+            ]
+        },
+        {
+            "name": "bracket with bad inner (space)",
+            "args": [
+                "[a b]",
+                false
+            ]
+        },
+        {
+            "name": "bracketed IPv6 with trailing port colon",
+            "args": [
+                "[fe80::1]:80",
+                false
+            ]
+        },
+        {
+            "name": "trailing garbage after valid bracket",
+            "args": [
+                "[::1]extra",
+                false
+            ]
+        },
+        {
+            "name": "IPvFuture basic",
+            "args": [
+                "[v1.foo]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture version 0",
+            "args": [
+                "[v0.a]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture long hex version",
+            "args": [
+                "[vdeadbeef.a]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture mixed-case hex version",
+            "args": [
+                "[vAbC.foo]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture with colon in suffix",
+            "args": [
+                "[v1.a:b]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture with extra dot in suffix",
+            "args": [
+                "[v1..]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture uppercase V",
+            "args": [
+                "[V1.foo]",
+                true
+            ]
+        },
+        {
+            "name": "IPvFuture missing hex digits",
+            "args": [
+                "[v.foo]",
+                false
+            ]
+        },
+        {
+            "name": "IPvFuture missing dot/suffix",
+            "args": [
+                "[vF]",
+                false
+            ]
+        },
+        {
+            "name": "IPvFuture empty after dot",
+            "args": [
+                "[vF.]",
+                false
+            ]
+        },
+        {
+            "name": "IPvFuture non-hex version char",
+            "args": [
+                "[vg.foo]",
+                false
+            ]
+        },
+        {
+            "name": "IPvFuture with percent in suffix",
+            "args": [
+                "[v1.a%20b]",
+                false
+            ]
+        },
+        {
+            "name": "IPvFuture with embedded newline",
+            "args": [
+                "[v1.a\nb]",
+                false
+            ]
+        },
+        {
+            "name": "bracket containing just v",
+            "args": [
+                "[v]",
+                false
+            ]
+        }
+    ],
+    "invalidIpv6Provider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "colons only",
+            "args": [
+                ":::"
+            ]
+        },
+        {
+            "name": "plain IPv4 address",
+            "args": [
+                "1.2.3.4"
+            ]
+        },
+        {
+            "name": "bracketed address",
+            "args": [
+                "[::1]"
+            ]
+        },
+        {
+            "name": "reg-name",
+            "args": [
+                "example.com"
+            ]
+        },
+        {
+            "name": "percent-encoded zone id",
+            "args": [
+                "fe80::1%25eth0"
+            ]
+        },
+        {
+            "name": "raw zone id",
+            "args": [
+                "fe80::1%eth0"
+            ]
+        },
+        {
+            "name": "too many groups",
+            "args": [
+                "1:2:3:4:5:6:7:8:9"
+            ]
+        },
+        {
+            "name": "trailing space",
+            "args": [
+                "::1 "
+            ]
+        },
+        {
+            "name": "trailing newline",
+            "args": [
+                "::1\n"
+            ]
+        },
+        {
+            "name": "v4-mapped tail with zero-padded octets",
+            "args": [
+                "::ffff:192.168.001.001"
+            ]
+        },
+        {
+            "name": "v4-compatible tail with zero-padded octets",
+            "args": [
+                "::192.168.001.001"
+            ]
+        },
+        {
+            "name": "general dotted tail with zero-padded octet",
+            "args": [
+                "2001:db8::192.168.0.001"
+            ]
+        },
+        {
+            "name": "dotted tail with zero-padded first octet",
+            "args": [
+                "::01.2.3.4"
+            ]
+        },
+        {
+            "name": "dotted tail with zero-padded last octet",
+            "args": [
+                "::1.2.3.04"
+            ]
+        },
+        {
+            "name": "dotted tail not in final position",
+            "args": [
+                "::1.2.3.4:5"
+            ]
+        },
+        {
+            "name": "dotted tail overflowing eight fields",
+            "args": [
+                "1:2:3:4:5:6:7:1.2.3.4"
+            ]
+        },
+        {
+            "name": "compression covering zero fields",
+            "args": [
+                "1:2:3:4:5:6:7:8::"
+            ]
+        }
+    ],
+    "portProvider": [
+        {
+            "name": "minimum non-zero",
+            "args": [
+                "1",
+                true
+            ]
+        },
+        {
+            "name": "http",
+            "args": [
+                "80",
+                true
+            ]
+        },
+        {
+            "name": "https",
+            "args": [
+                "443",
+                true
+            ]
+        },
+        {
+            "name": "maximum",
+            "args": [
+                "65535",
+                true
+            ]
+        },
+        {
+            "name": "leading zero",
+            "args": [
+                "080",
+                true
+            ]
+        },
+        {
+            "name": "multiple leading zeros",
+            "args": [
+                "0080",
+                true
+            ]
+        },
+        {
+            "name": "all five digits used",
+            "args": [
+                "65000",
+                true
+            ]
+        },
+        {
+            "name": "zero",
+            "args": [
+                "0",
+                true
+            ]
+        },
+        {
+            "name": "zeros",
+            "args": [
+                "00",
+                true
+            ]
+        },
+        {
+            "name": "many zeros",
+            "args": [
+                "00000",
+                true
+            ]
+        },
+        {
+            "name": "padded zeros",
+            "args": [
+                "000000",
+                true
+            ]
+        },
+        {
+            "name": "empty",
+            "args": [
+                "",
+                false
+            ]
+        },
+        {
+            "name": "non-numeric",
+            "args": [
+                "abc",
+                false
+            ]
+        },
+        {
+            "name": "numeric suffix",
+            "args": [
+                "80x",
+                false
+            ]
+        },
+        {
+            "name": "numeric prefix",
+            "args": [
+                "x80",
+                false
+            ]
+        },
+        {
+            "name": "plus sign",
+            "args": [
+                "+80",
+                false
+            ]
+        },
+        {
+            "name": "minus sign",
+            "args": [
+                "-1",
+                false
+            ]
+        },
+        {
+            "name": "leading space",
+            "args": [
+                " 80",
+                false
+            ]
+        },
+        {
+            "name": "trailing space",
+            "args": [
+                "80 ",
+                false
+            ]
+        },
+        {
+            "name": "decimal",
+            "args": [
+                "80.5",
+                false
+            ]
+        },
+        {
+            "name": "just above range",
+            "args": [
+                "65536",
+                false
+            ]
+        },
+        {
+            "name": "leading zero, in range after trimming",
+            "args": [
+                "065535",
+                true
+            ]
+        },
+        {
+            "name": "leading zero, out of range after trimming",
+            "args": [
+                "065536",
+                false
+            ]
+        },
+        {
+            "name": "too many digits",
+            "args": [
+                "999999",
+                false
+            ]
+        },
+        {
+            "name": "far out of range",
+            "args": [
+                "4294967295",
+                false
+            ]
+        },
+        {
+            "name": "internal space",
+            "args": [
+                "8 0",
+                false
+            ]
+        },
+        {
+            "name": "tab prefix",
+            "args": [
+                "\t80",
+                false
+            ]
+        },
+        {
+            "name": "newline prefix",
+            "args": [
+                "\n80",
+                false
+            ]
+        },
+        {
+            "name": "trailing newline",
+            "args": [
+                "65535\n",
+                false
+            ]
+        },
+        {
+            "name": "embedded NUL byte",
+            "args": [
+                "8\u00000",
+                false
+            ]
+        },
+        {
+            "name": "lone NUL byte",
+            "args": [
+                "\u0000",
+                false
+            ]
+        },
+        {
+            "name": "DEL byte",
+            "args": [
+                "",
+                false
+            ]
+        },
+        {
+            "name": "utf8 e-acute",
+            "args": [
+                "\u00e9",
+                false
+            ]
+        },
+        {
+            "name": "arabic-indic digits",
+            "args": [
+                "\u0668\u0660",
+                false
+            ]
+        },
+        {
+            "name": "fullwidth digits",
+            "args": [
+                "\uff11\uff12\uff13",
+                false
+            ]
+        }
+    ],
+    "schemeProvider": [
+        {
+            "name": "empty (lenient: a URI reference may omit the scheme)",
+            "args": [
+                "",
+                true
+            ]
+        },
+        {
+            "name": "single letter lowercase",
+            "args": [
+                "a",
+                true
+            ]
+        },
+        {
+            "name": "single letter uppercase",
+            "args": [
+                "Z",
+                true
+            ]
+        },
+        {
+            "name": "http",
+            "args": [
+                "http",
+                true
+            ]
+        },
+        {
+            "name": "mixed case",
+            "args": [
+                "HtTp",
+                true
+            ]
+        },
+        {
+            "name": "digit immediately after leader",
+            "args": [
+                "a1",
+                true
+            ]
+        },
+        {
+            "name": "scheme with plus",
+            "args": [
+                "git+ssh",
+                true
+            ]
+        },
+        {
+            "name": "scheme with hyphen",
+            "args": [
+                "view-source",
+                true
+            ]
+        },
+        {
+            "name": "scheme with dot",
+            "args": [
+                "soap.beep",
+                true
+            ]
+        },
+        {
+            "name": "all allowed trailing specials after letter",
+            "args": [
+                "a+-.",
+                true
+            ]
+        },
+        {
+            "name": "letters digits and specials",
+            "args": [
+                "A0Z9.+-",
+                true
+            ]
+        },
+        {
+            "name": "leading digit",
+            "args": [
+                "1http",
+                false
+            ]
+        },
+        {
+            "name": "leading plus",
+            "args": [
+                "+http",
+                false
+            ]
+        },
+        {
+            "name": "leading hyphen",
+            "args": [
+                "-http",
+                false
+            ]
+        },
+        {
+            "name": "leading dot",
+            "args": [
+                ".http",
+                false
+            ]
+        },
+        {
+            "name": "only plus",
+            "args": [
+                "+",
+                false
+            ]
+        },
+        {
+            "name": "only dot",
+            "args": [
+                ".",
+                false
+            ]
+        },
+        {
+            "name": "underscore",
+            "args": [
+                "ht_tp",
+                false
+            ]
+        },
+        {
+            "name": "tilde",
+            "args": [
+                "ht~tp",
+                false
+            ]
+        },
+        {
+            "name": "percent sequence",
+            "args": [
+                "ht%20",
+                false
+            ]
+        },
+        {
+            "name": "embedded colon",
+            "args": [
+                "http:",
+                false
+            ]
+        },
+        {
+            "name": "embedded slash",
+            "args": [
+                "ht/tp",
+                false
+            ]
+        },
+        {
+            "name": "space inside",
+            "args": [
+                "ht tp",
+                false
+            ]
+        },
+        {
+            "name": "leading space",
+            "args": [
+                " http",
+                false
+            ]
+        },
+        {
+            "name": "trailing space",
+            "args": [
+                "http ",
+                false
+            ]
+        },
+        {
+            "name": "trailing newline",
+            "args": [
+                "http\n",
+                false
+            ]
+        },
+        {
+            "name": "double trailing newline",
+            "args": [
+                "http\n\n",
+                false
+            ]
+        },
+        {
+            "name": "embedded newline",
+            "args": [
+                "ht\ntp",
+                false
+            ]
+        },
+        {
+            "name": "leading newline",
+            "args": [
+                "\nhttp",
+                false
+            ]
+        },
+        {
+            "name": "only newline",
+            "args": [
+                "\n",
+                false
+            ]
+        },
+        {
+            "name": "carriage return only",
+            "args": [
+                "\r",
+                false
+            ]
+        },
+        {
+            "name": "CRLF after scheme",
+            "args": [
+                "http\r\n",
+                false
+            ]
+        },
+        {
+            "name": "tab inside",
+            "args": [
+                "ht\ttp",
+                false
+            ]
+        },
+        {
+            "name": "vertical tab inside",
+            "args": [
+                "ht\u000btp",
+                false
+            ]
+        },
+        {
+            "name": "form feed inside",
+            "args": [
+                "ht\ftp",
+                false
+            ]
+        },
+        {
+            "name": "NUL byte only",
+            "args": [
+                "\u0000",
+                false
+            ]
+        },
+        {
+            "name": "letter then NUL",
+            "args": [
+                "h\u0000",
+                false
+            ]
+        },
+        {
+            "name": "DEL byte after letter",
+            "args": [
+                "h",
+                false
+            ]
+        },
+        {
+            "name": "standalone high byte leader",
+            "args": [
+                {
+                    "__hex": "80616263"
+                },
+                false
+            ]
+        },
+        {
+            "name": "utf8 e-acute in middle",
+            "args": [
+                "caf\u00e9",
+                false
+            ]
+        },
+        {
+            "name": "leading utf8 e-acute",
+            "args": [
+                "\u00e9http",
+                false
+            ]
+        }
+    ]
+}
