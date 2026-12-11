@@ -1,0 +1,68 @@
+{
+    "invalidEngineIntegers": [
+        {
+            "name": "negative integer",
+            "args": [
+                -1
+            ]
+        },
+        {
+            "name": "string integer",
+            "args": [
+                "1"
+            ]
+        },
+        {
+            "name": "float",
+            "args": [
+                1.0
+            ]
+        }
+    ],
+    "invalidLimits": [
+        {
+            "name": "below minus one",
+            "args": [
+                -2
+            ]
+        },
+        {
+            "name": "string integer",
+            "args": [
+                "1"
+            ]
+        },
+        {
+            "name": "float",
+            "args": [
+                1.0
+            ]
+        }
+    ],
+    "invalidNonNegativeIntegers": [
+        {
+            "name": "negative integer",
+            "args": [
+                -1
+            ]
+        },
+        {
+            "name": "string integer",
+            "args": [
+                "1"
+            ]
+        },
+        {
+            "name": "float",
+            "args": [
+                1.0
+            ]
+        },
+        {
+            "name": "false",
+            "args": [
+                false
+            ]
+        }
+    ]
+}

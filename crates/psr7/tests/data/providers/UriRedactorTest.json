@@ -1,0 +1,389 @@
+{
+    "redactUriForMessageProvider": [
+        {
+            "name": "credentials and sensitive components",
+            "args": [
+                "https://***@example.com:8443/path",
+                "https://user:pass@example.com:8443/path?token=secret#private"
+            ]
+        },
+        {
+            "name": "username only",
+            "args": [
+                "https://***@0x7f000001/path",
+                "https://token@0x7f000001/path?secret"
+            ]
+        },
+        {
+            "name": "no credentials",
+            "args": [
+                "https://example.com/path",
+                "https://example.com/path?token=secret#private"
+            ]
+        }
+    ],
+    "redactUriStringForMessageProvider": [
+        {
+            "name": "malformed port and credentials",
+            "args": [
+                "https://***@example.com:bad/path",
+                "https://user:pass@example.com:bad/path?token=secret#private"
+            ]
+        },
+        {
+            "name": "malformed port and an at sign in the path",
+            "args": [
+                "https://***@example.org/path",
+                "https://example.com:bad/user@example.org/path?token=secret"
+            ]
+        },
+        {
+            "name": "malformed port and an at sign in the query",
+            "args": [
+                "https://***@",
+                "https://example.com:bad/path?mail=user@example.org&token=secret"
+            ]
+        },
+        {
+            "name": "malformed port and an at sign in the fragment",
+            "args": [
+                "https://***@",
+                "https://example.com:bad/path#token=secret&mail=user@example.org"
+            ]
+        },
+        {
+            "name": "network-path reference",
+            "args": [
+                "//***@localhost/path",
+                "//user:pass@localhost/path?next=http://example.com/#private"
+            ]
+        },
+        {
+            "name": "relative reference",
+            "args": [
+                "/path",
+                "/path?token=secret#private"
+            ]
+        },
+        {
+            "name": "relative reference with an at sign in its path",
+            "args": [
+                "/user@example.com/profile",
+                "/user@example.com/profile?token=secret"
+            ]
+        },
+        {
+            "name": "relative reference with an at sign in its query",
+            "args": [
+                "/path",
+                "/path?mail=user@example.com&token=secret"
+            ]
+        },
+        {
+            "name": "diagnostic control escaping",
+            "args": [
+                "http://[::1]\\x0A",
+                "http://[::1]\n"
+            ]
+        }
+    ],
+    "redactUserInfoInStringProvider": [
+        {
+            "name": "full uri embedded",
+            "args": [
+                "Failed to connect to 'http://***@localhost:8125'",
+                "Failed to connect to 'http://my_user:secretPass@localhost:8125'",
+                "http://my_user:secretPass@localhost:8125"
+            ]
+        },
+        {
+            "name": "embedded without scheme",
+            "args": [
+                "Could not resolve ***@localhost",
+                "Could not resolve ghp_TOKEN@localhost",
+                "http://ghp_TOKEN@localhost/"
+            ]
+        },
+        {
+            "name": "multiple occurrences",
+            "args": [
+                "via http://***@localhost and http://***@localhost",
+                "via http://user:pass@localhost and http://user:pass@localhost",
+                "http://user:pass@localhost"
+            ]
+        },
+        {
+            "name": "authority-form uri",
+            "args": [
+                "Unsupported proxy syntax in '***@localhost:8125'",
+                "Unsupported proxy syntax in 'user:pass@localhost:8125'",
+                "user:pass@localhost:8125"
+            ]
+        },
+        {
+            "name": "network-path reference",
+            "args": [
+                "via //***@localhost:8125/path",
+                "via //user:pass@localhost:8125/path",
+                "//user:pass@localhost:8125/path"
+            ]
+        },
+        {
+            "name": "query-only reference",
+            "args": [
+                "via ?mail=user@example.com",
+                "via ?mail=user@example.com",
+                "?mail=user@example.com"
+            ]
+        },
+        {
+            "name": "fragment-only reference",
+            "args": [
+                "via #user@example.com",
+                "via #user@example.com",
+                "#user@example.com"
+            ]
+        },
+        {
+            "name": "non-http scheme",
+            "args": [
+                "via socks5h://***@localhost:1080",
+                "via socks5h://user:pass@localhost:1080",
+                "socks5h://user:pass@localhost:1080"
+            ]
+        },
+        {
+            "name": "ipv6 host",
+            "args": [
+                "via http://***@[::1]:8080",
+                "via http://user:pass@[::1]:8080",
+                "http://user:pass@[::1]:8080"
+            ]
+        },
+        {
+            "name": "raw control bytes in credentials",
+            "args": [
+                "Failed to connect to http://***@localhost:8125",
+                "Failed to connect to http://user:se\u0001cret@localhost:8125",
+                "http://user:se\u0001cret@localhost:8125"
+            ]
+        },
+        {
+            "name": "raw at sign in credentials",
+            "args": [
+                "http://***@localhost",
+                "http://user:p@ss@localhost",
+                "http://user:p@ss@localhost"
+            ]
+        },
+        {
+            "name": "raw slash in credentials",
+            "args": [
+                "Unsupported proxy syntax in 'http://***@localhost:8125'",
+                "Unsupported proxy syntax in 'http://user:se/cret@localhost:8125'",
+                "http://user:se/cret@localhost:8125"
+            ]
+        },
+        {
+            "name": "raw question mark in credentials",
+            "args": [
+                "Unsupported proxy syntax in 'http://***@localhost:8125'",
+                "Unsupported proxy syntax in 'http://user:se?cret@localhost:8125'",
+                "http://user:se?cret@localhost:8125"
+            ]
+        },
+        {
+            "name": "raw hash in credentials",
+            "args": [
+                "Unsupported proxy syntax in 'http://***@localhost:8125'",
+                "Unsupported proxy syntax in 'http://user:se#cret@localhost:8125'",
+                "http://user:se#cret@localhost:8125"
+            ]
+        },
+        {
+            "name": "multiple raw at signs across a raw slash",
+            "args": [
+                "Unsupported proxy syntax in 'http://***@real.example'",
+                "Unsupported proxy syntax in 'http://user:old@localhost:99999999/se:cret@real.example'",
+                "http://user:old@localhost:99999999/se:cret@real.example"
+            ]
+        },
+        {
+            "name": "multiple raw at signs across a raw question mark",
+            "args": [
+                "Unsupported proxy syntax in 'http://***@real.example'",
+                "Unsupported proxy syntax in 'http://user:old@localhost:99999999?se:cret@real.example'",
+                "http://user:old@localhost:99999999?se:cret@real.example"
+            ]
+        },
+        {
+            "name": "multiple raw at signs across a raw hash",
+            "args": [
+                "Unsupported proxy syntax in 'http://***@real.example'",
+                "Unsupported proxy syntax in 'http://user:old@localhost:99999999#se:cret@real.example'",
+                "http://user:old@localhost:99999999#se:cret@real.example"
+            ]
+        },
+        {
+            "name": "multiple raw at signs in authority-form",
+            "args": [
+                "Unsupported proxy syntax in '***@real.example'",
+                "Unsupported proxy syntax in 'user:old@localhost:99999999/se:cret@real.example'",
+                "user:old@localhost:99999999/se:cret@real.example"
+            ]
+        },
+        {
+            "name": "at sign only in path",
+            "args": [
+                "Failed to connect to 'http://localhost:8125/health@check'",
+                "Failed to connect to 'http://localhost:8125/health@check'",
+                "http://localhost:8125/health@check"
+            ]
+        },
+        {
+            "name": "at sign only in query",
+            "args": [
+                "via http://localhost:8125?q=user@example.com",
+                "via http://localhost:8125?q=user@example.com",
+                "http://localhost:8125?q=user@example.com"
+            ]
+        },
+        {
+            "name": "at sign only in fragment",
+            "args": [
+                "via http://localhost:8125#frag@ment",
+                "via http://localhost:8125#frag@ment",
+                "http://localhost:8125#frag@ment"
+            ]
+        },
+        {
+            "name": "at sign only before the scheme",
+            "args": [
+                "via we@ird://host",
+                "via we@ird://host",
+                "we@ird://host"
+            ]
+        },
+        {
+            "name": "scheme separator only in path",
+            "args": [
+                "Unsupported proxy syntax in '***@localhost:8125/a://b'",
+                "Unsupported proxy syntax in 'user:pass@localhost:8125/a://b'",
+                "user:pass@localhost:8125/a://b"
+            ]
+        },
+        {
+            "name": "scheme separator only in query",
+            "args": [
+                "Unsupported proxy syntax in '***@localhost:8125?next=http://example.com'",
+                "Unsupported proxy syntax in 'user:pass@localhost:8125?next=http://example.com'",
+                "user:pass@localhost:8125?next=http://example.com"
+            ]
+        },
+        {
+            "name": "scheme separator only in fragment",
+            "args": [
+                "Unsupported proxy syntax in '***@localhost:8125#a://b'",
+                "Unsupported proxy syntax in 'user:pass@localhost:8125#a://b'",
+                "user:pass@localhost:8125#a://b"
+            ]
+        },
+        {
+            "name": "uri not embedded in subject",
+            "args": [
+                "Connection refused",
+                "Connection refused",
+                "http://user:pass@localhost"
+            ]
+        },
+        {
+            "name": "no userinfo",
+            "args": [
+                "error text",
+                "error text",
+                "http://localhost:8125"
+            ]
+        },
+        {
+            "name": "empty uri",
+            "args": [
+                "error text",
+                "error text",
+                ""
+            ]
+        },
+        {
+            "name": "empty userinfo",
+            "args": [
+                "http://@localhost",
+                "http://@localhost",
+                "http://@localhost"
+            ]
+        }
+    ],
+    "redactUserInfoProvider": [
+        {
+            "name": "username and password",
+            "args": [
+                "http://***@localhost/",
+                "http://my_user:secretPass@localhost/"
+            ]
+        },
+        {
+            "name": "username only",
+            "args": [
+                "http://***@localhost/",
+                "http://ghp_TOKEN@localhost/"
+            ]
+        },
+        {
+            "name": "empty password",
+            "args": [
+                "http://***@localhost/",
+                "http://user:@localhost/"
+            ]
+        },
+        {
+            "name": "percent-encoded userinfo",
+            "args": [
+                "http://***@localhost/",
+                "http://us%40er:p%23ss@localhost/"
+            ]
+        },
+        {
+            "name": "rest of the uri preserved",
+            "args": [
+                "https://***@example.com:8443/path?q=1#frag",
+                "https://user:pass@example.com:8443/path?q=1#frag"
+            ]
+        },
+        {
+            "name": "plus sign in scheme",
+            "args": [
+                "svn+ssh://***@example.com/path",
+                "svn+ssh://user:secret@example.com/path"
+            ]
+        },
+        {
+            "name": "ipv6 host",
+            "args": [
+                "http://***@[::1]:8080/",
+                "http://user:pass@[::1]:8080/"
+            ]
+        },
+        {
+            "name": "already redacted",
+            "args": [
+                "http://***@localhost/",
+                "http://***@localhost/"
+            ]
+        },
+        {
+            "name": "no userinfo",
+            "args": [
+                "http://localhost/",
+                "http://localhost/"
+            ]
+        }
+    ]
+}

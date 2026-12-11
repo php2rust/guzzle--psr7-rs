@@ -1,0 +1,2491 @@
+{
+    "composeComponentsProvider": [
+        {
+            "name": "all components",
+            "args": [
+                "http",
+                "user:pass@example.com:8080",
+                "/path",
+                "query",
+                "fragment",
+                "http://user:pass@example.com:8080/path?query#fragment"
+            ]
+        },
+        {
+            "name": "null components compose like empty strings",
+            "args": [
+                null,
+                null,
+                "",
+                null,
+                null,
+                ""
+            ]
+        },
+        {
+            "name": "relative path only",
+            "args": [
+                "",
+                "",
+                "foo",
+                "",
+                "",
+                "foo"
+            ]
+        },
+        {
+            "name": "rootless path is rooted under an authority",
+            "args": [
+                "http",
+                "example.com",
+                "foo",
+                "",
+                "",
+                "http://example.com/foo"
+            ]
+        },
+        {
+            "name": "file with authority",
+            "args": [
+                "file",
+                "localhost",
+                "/myfile",
+                "",
+                "",
+                "file://localhost/myfile"
+            ]
+        },
+        {
+            "name": "file separator added for authority-less rooted path",
+            "args": [
+                "file",
+                "",
+                "/myfile",
+                "",
+                "",
+                "file:///myfile"
+            ]
+        },
+        {
+            "name": "file separator omitted for authority-less rootless path",
+            "args": [
+                "file",
+                "",
+                "foo/bar",
+                "",
+                "",
+                "file:foo/bar"
+            ]
+        },
+        {
+            "name": "file separator omitted for authority-less empty path",
+            "args": [
+                "file",
+                "",
+                "",
+                "",
+                "",
+                "file:"
+            ]
+        },
+        {
+            "name": "file separator omitted for null authority and empty path",
+            "args": [
+                "file",
+                null,
+                "",
+                null,
+                null,
+                "file:"
+            ]
+        },
+        {
+            "name": "file separator omitted for authority-less empty path with query",
+            "args": [
+                "file",
+                "",
+                "",
+                "q",
+                "",
+                "file:?q"
+            ]
+        },
+        {
+            "name": "file separator omitted for authority-less empty path with fragment",
+            "args": [
+                "file",
+                "",
+                "",
+                "",
+                "f",
+                "file:#f"
+            ]
+        },
+        {
+            "name": "file separator omitted for authority-less empty path with query and fragment",
+            "args": [
+                "file",
+                "",
+                "",
+                "q",
+                "f",
+                "file:?q#f"
+            ]
+        }
+    ],
+    "getBracketedHostsForParseWithHostParity": [
+        {
+            "name": "ipv6 loopback",
+            "args": [
+                "[::1]",
+                "[::1]"
+            ]
+        },
+        {
+            "name": "ipvfuture with colon",
+            "args": [
+                "[v7.a:b]",
+                "[v7.a:b]"
+            ]
+        },
+        {
+            "name": "ipv6 documentation address",
+            "args": [
+                "[2001:db8::1]",
+                "[2001:db8::1]"
+            ]
+        },
+        {
+            "name": "ipvfuture with sub-delims",
+            "args": [
+                "[v1.a!$&()*,;=:]",
+                "[v1.a!$&()*,;=:]"
+            ]
+        }
+    ],
+    "getBracketedHostsWithDelimiters": [
+        {
+            "name": "userinfo delimiter",
+            "args": [
+                "http://[a@b]/"
+            ]
+        },
+        {
+            "name": "path delimiter",
+            "args": [
+                "http://[v1.a/b]/"
+            ]
+        }
+    ],
+    "getBracketedHostsWithPercentEncoding": [
+        {
+            "name": "encoded colons decode to IPv6",
+            "args": [
+                "http://[%3A%3A1]/"
+            ]
+        },
+        {
+            "name": "encoded colon in IPvFuture",
+            "args": [
+                "http://[v1.a%3Ab]/"
+            ]
+        },
+        {
+            "name": "encoded plus in IPvFuture",
+            "args": [
+                "http://[v1.fe80::a%2Ben1]/"
+            ]
+        },
+        {
+            "name": "encoded unreserved in IPvFuture",
+            "args": [
+                "http://[v1.a%61b]/"
+            ]
+        }
+    ],
+    "getBracketedIpLiteralUserinfoEncodingCases": [
+        {
+            "name": "NUL before IPv6",
+            "args": [
+                "http://u\u0000@[::1]/",
+                "u%00",
+                "http://u%00@[::1]/"
+            ]
+        },
+        {
+            "name": "space before IPv6",
+            "args": [
+                "http://u s@[::1]/",
+                "u%20s",
+                "http://u%20s@[::1]/"
+            ]
+        },
+        {
+            "name": "DEL before IPvFuture",
+            "args": [
+                "http://u@[v1.a]/",
+                "u%7F",
+                "http://u%7F@[v1.a]/"
+            ]
+        },
+        {
+            "name": "control in network-path userinfo",
+            "args": [
+                "//u\u0001@[::1]/",
+                "u%01",
+                "//u%01@[::1]/"
+            ]
+        },
+        {
+            "name": "space in password part",
+            "args": [
+                "http://user:pa ss@[::1]/",
+                "user:pa%20ss",
+                "http://user:pa%20ss@[::1]/"
+            ]
+        },
+        {
+            "name": "percent-sequence preserved",
+            "args": [
+                "http://u%41@[::1]/",
+                "u%41",
+                "http://u%41@[::1]/"
+            ]
+        },
+        {
+            "name": "double-encoded percent preserved",
+            "args": [
+                "http://%2561@[::1]/",
+                "%2561",
+                "http://%2561@[::1]/"
+            ]
+        },
+        {
+            "name": "plus preserved before IPv6",
+            "args": [
+                "http://user+name@[::1]/",
+                "user+name",
+                "http://user+name@[::1]/"
+            ]
+        },
+        {
+            "name": "plus preserved in password part",
+            "args": [
+                "http://user:p+ass@[::1]/",
+                "user:p+ass",
+                "http://user:p+ass@[::1]/"
+            ]
+        }
+    ],
+    "getHostlessHttpLikeConstructorUris": [
+        {
+            "name": "http scheme only",
+            "args": [
+                "http:",
+                "http",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "https scheme only",
+            "args": [
+                "https:",
+                "https",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "http absolute path",
+            "args": [
+                "http:/path",
+                "http",
+                "/path",
+                ""
+            ]
+        },
+        {
+            "name": "https query only",
+            "args": [
+                "https:?q",
+                "https",
+                "",
+                "q"
+            ]
+        }
+    ],
+    "getHostsWithInvalidPercentEncoding": [
+        {
+            "name": "malformed percent-encoding",
+            "args": [
+                "ex%zz"
+            ]
+        },
+        {
+            "name": "bare percent sign",
+            "args": [
+                "ex%ample.com"
+            ]
+        },
+        {
+            "name": "percent-encoded NUL",
+            "args": [
+                "ex%00ample.com"
+            ]
+        },
+        {
+            "name": "percent-encoded slash",
+            "args": [
+                "ex%2Fample.com"
+            ]
+        },
+        {
+            "name": "percent-encoded percent",
+            "args": [
+                "ex%25ample.com"
+            ]
+        }
+    ],
+    "getInvalidBracketedIpLiteralSuffixes": [
+        {
+            "name": "userinfo after port",
+            "args": [
+                "http://[::1]:80@evil/"
+            ]
+        },
+        {
+            "name": "userinfo after port with leading userinfo",
+            "args": [
+                "http://user@[::1]:80@evil/"
+            ]
+        },
+        {
+            "name": "userinfo after port on network path",
+            "args": [
+                "//[::1]:80@evil/"
+            ]
+        },
+        {
+            "name": "userinfo after empty port",
+            "args": [
+                "http://[::1]:@evil/"
+            ]
+        },
+        {
+            "name": "non-numeric port",
+            "args": [
+                "http://[::1]:80x/"
+            ]
+        },
+        {
+            "name": "trailing bytes without delimiter",
+            "args": [
+                "http://[::1]foo/"
+            ]
+        }
+    ],
+    "getInvalidDelimiterFreeBracketedHosts": [
+        {
+            "name": "scheme authority",
+            "args": [
+                "http://[gggg::1]/"
+            ]
+        },
+        {
+            "name": "network path",
+            "args": [
+                "//[gggg::1]/"
+            ]
+        },
+        {
+            "name": "userinfo authority",
+            "args": [
+                "http://user@[gggg::1]/"
+            ]
+        }
+    ],
+    "getInvalidHostParts": [
+        {
+            "name": "path delimiter",
+            "args": [
+                "example.com/path"
+            ]
+        },
+        {
+            "name": "query delimiter",
+            "args": [
+                "example.com?query"
+            ]
+        },
+        {
+            "name": "fragment delimiter",
+            "args": [
+                "example.com#fragment"
+            ]
+        },
+        {
+            "name": "userinfo delimiter",
+            "args": [
+                "user@example.com"
+            ]
+        },
+        {
+            "name": "backslash",
+            "args": [
+                "example\\com"
+            ]
+        },
+        {
+            "name": "invalid ip literal",
+            "args": [
+                "[bad]"
+            ]
+        }
+    ],
+    "getInvalidHosts": [
+        {
+            "name": "ascii 0x0",
+            "args": [
+                "example\u0000com"
+            ]
+        },
+        {
+            "name": "ascii 0x1",
+            "args": [
+                "example\u0001com"
+            ]
+        },
+        {
+            "name": "ascii 0x2",
+            "args": [
+                "example\u0002com"
+            ]
+        },
+        {
+            "name": "ascii 0x3",
+            "args": [
+                "example\u0003com"
+            ]
+        },
+        {
+            "name": "ascii 0x4",
+            "args": [
+                "example\u0004com"
+            ]
+        },
+        {
+            "name": "ascii 0x5",
+            "args": [
+                "example\u0005com"
+            ]
+        },
+        {
+            "name": "ascii 0x6",
+            "args": [
+                "example\u0006com"
+            ]
+        },
+        {
+            "name": "ascii 0x7",
+            "args": [
+                "example\u0007com"
+            ]
+        },
+        {
+            "name": "ascii 0x8",
+            "args": [
+                "example\bcom"
+            ]
+        },
+        {
+            "name": "ascii 0x9",
+            "args": [
+                "example\tcom"
+            ]
+        },
+        {
+            "name": "ascii 0xA",
+            "args": [
+                "example\ncom"
+            ]
+        },
+        {
+            "name": "ascii 0xB",
+            "args": [
+                "example\u000bcom"
+            ]
+        },
+        {
+            "name": "ascii 0xC",
+            "args": [
+                "example\fcom"
+            ]
+        },
+        {
+            "name": "ascii 0xD",
+            "args": [
+                "example\rcom"
+            ]
+        },
+        {
+            "name": "ascii 0xE",
+            "args": [
+                "example\u000ecom"
+            ]
+        },
+        {
+            "name": "ascii 0xF",
+            "args": [
+                "example\u000fcom"
+            ]
+        },
+        {
+            "name": "ascii 0x10",
+            "args": [
+                "example\u0010com"
+            ]
+        },
+        {
+            "name": "ascii 0x11",
+            "args": [
+                "example\u0011com"
+            ]
+        },
+        {
+            "name": "ascii 0x12",
+            "args": [
+                "example\u0012com"
+            ]
+        },
+        {
+            "name": "ascii 0x13",
+            "args": [
+                "example\u0013com"
+            ]
+        },
+        {
+            "name": "ascii 0x14",
+            "args": [
+                "example\u0014com"
+            ]
+        },
+        {
+            "name": "ascii 0x15",
+            "args": [
+                "example\u0015com"
+            ]
+        },
+        {
+            "name": "ascii 0x16",
+            "args": [
+                "example\u0016com"
+            ]
+        },
+        {
+            "name": "ascii 0x17",
+            "args": [
+                "example\u0017com"
+            ]
+        },
+        {
+            "name": "ascii 0x18",
+            "args": [
+                "example\u0018com"
+            ]
+        },
+        {
+            "name": "ascii 0x19",
+            "args": [
+                "example\u0019com"
+            ]
+        },
+        {
+            "name": "ascii 0x1A",
+            "args": [
+                "example\u001acom"
+            ]
+        },
+        {
+            "name": "ascii 0x1B",
+            "args": [
+                "example\u001bcom"
+            ]
+        },
+        {
+            "name": "ascii 0x1C",
+            "args": [
+                "example\u001ccom"
+            ]
+        },
+        {
+            "name": "ascii 0x1D",
+            "args": [
+                "example\u001dcom"
+            ]
+        },
+        {
+            "name": "ascii 0x1E",
+            "args": [
+                "example\u001ecom"
+            ]
+        },
+        {
+            "name": "ascii 0x1F",
+            "args": [
+                "example\u001fcom"
+            ]
+        },
+        {
+            "name": "ascii 0x20",
+            "args": [
+                "example com"
+            ]
+        },
+        {
+            "name": "ascii 0x7F",
+            "args": [
+                "examplecom"
+            ]
+        },
+        {
+            "name": "colon",
+            "args": [
+                "example.com:80"
+            ]
+        },
+        {
+            "name": "path delimiter",
+            "args": [
+                "example.com/path"
+            ]
+        },
+        {
+            "name": "query delimiter",
+            "args": [
+                "example.com?query"
+            ]
+        },
+        {
+            "name": "fragment delimiter",
+            "args": [
+                "example.com#fragment"
+            ]
+        },
+        {
+            "name": "userinfo delimiter",
+            "args": [
+                "user@example.com"
+            ]
+        },
+        {
+            "name": "backslash",
+            "args": [
+                "example\\com"
+            ]
+        },
+        {
+            "name": "unbracketed IPv6",
+            "args": [
+                "::1"
+            ]
+        },
+        {
+            "name": "bracketed IPv6 with port",
+            "args": [
+                "[::1]:80"
+            ]
+        },
+        {
+            "name": "unterminated bracketed IPv6",
+            "args": [
+                "[::1"
+            ]
+        },
+        {
+            "name": "unexpected bracket suffix",
+            "args": [
+                "[::1]x"
+            ]
+        },
+        {
+            "name": "empty ip literal",
+            "args": [
+                "[]"
+            ]
+        },
+        {
+            "name": "invalid ip literal",
+            "args": [
+                "[bad]"
+            ]
+        },
+        {
+            "name": "empty ipvfuture address",
+            "args": [
+                "[v7.]"
+            ]
+        },
+        {
+            "name": "invalid ipvfuture version",
+            "args": [
+                "[vg.foo]"
+            ]
+        },
+        {
+            "name": "unbalanced opening bracket",
+            "args": [
+                "example[com"
+            ]
+        },
+        {
+            "name": "unbalanced closing bracket",
+            "args": [
+                "example]com"
+            ]
+        }
+    ],
+    "getInvalidHostsWithControlCharacters": [
+        {
+            "name": "ascii 0x0",
+            "args": [
+                "example\u0000com"
+            ]
+        },
+        {
+            "name": "ascii 0x1",
+            "args": [
+                "example\u0001com"
+            ]
+        },
+        {
+            "name": "ascii 0x2",
+            "args": [
+                "example\u0002com"
+            ]
+        },
+        {
+            "name": "ascii 0x3",
+            "args": [
+                "example\u0003com"
+            ]
+        },
+        {
+            "name": "ascii 0x4",
+            "args": [
+                "example\u0004com"
+            ]
+        },
+        {
+            "name": "ascii 0x5",
+            "args": [
+                "example\u0005com"
+            ]
+        },
+        {
+            "name": "ascii 0x6",
+            "args": [
+                "example\u0006com"
+            ]
+        },
+        {
+            "name": "ascii 0x7",
+            "args": [
+                "example\u0007com"
+            ]
+        },
+        {
+            "name": "ascii 0x8",
+            "args": [
+                "example\bcom"
+            ]
+        },
+        {
+            "name": "ascii 0x9",
+            "args": [
+                "example\tcom"
+            ]
+        },
+        {
+            "name": "ascii 0xA",
+            "args": [
+                "example\ncom"
+            ]
+        },
+        {
+            "name": "ascii 0xB",
+            "args": [
+                "example\u000bcom"
+            ]
+        },
+        {
+            "name": "ascii 0xC",
+            "args": [
+                "example\fcom"
+            ]
+        },
+        {
+            "name": "ascii 0xD",
+            "args": [
+                "example\rcom"
+            ]
+        },
+        {
+            "name": "ascii 0xE",
+            "args": [
+                "example\u000ecom"
+            ]
+        },
+        {
+            "name": "ascii 0xF",
+            "args": [
+                "example\u000fcom"
+            ]
+        },
+        {
+            "name": "ascii 0x10",
+            "args": [
+                "example\u0010com"
+            ]
+        },
+        {
+            "name": "ascii 0x11",
+            "args": [
+                "example\u0011com"
+            ]
+        },
+        {
+            "name": "ascii 0x12",
+            "args": [
+                "example\u0012com"
+            ]
+        },
+        {
+            "name": "ascii 0x13",
+            "args": [
+                "example\u0013com"
+            ]
+        },
+        {
+            "name": "ascii 0x14",
+            "args": [
+                "example\u0014com"
+            ]
+        },
+        {
+            "name": "ascii 0x15",
+            "args": [
+                "example\u0015com"
+            ]
+        },
+        {
+            "name": "ascii 0x16",
+            "args": [
+                "example\u0016com"
+            ]
+        },
+        {
+            "name": "ascii 0x17",
+            "args": [
+                "example\u0017com"
+            ]
+        },
+        {
+            "name": "ascii 0x18",
+            "args": [
+                "example\u0018com"
+            ]
+        },
+        {
+            "name": "ascii 0x19",
+            "args": [
+                "example\u0019com"
+            ]
+        },
+        {
+            "name": "ascii 0x1A",
+            "args": [
+                "example\u001acom"
+            ]
+        },
+        {
+            "name": "ascii 0x1B",
+            "args": [
+                "example\u001bcom"
+            ]
+        },
+        {
+            "name": "ascii 0x1C",
+            "args": [
+                "example\u001ccom"
+            ]
+        },
+        {
+            "name": "ascii 0x1D",
+            "args": [
+                "example\u001dcom"
+            ]
+        },
+        {
+            "name": "ascii 0x1E",
+            "args": [
+                "example\u001ecom"
+            ]
+        },
+        {
+            "name": "ascii 0x1F",
+            "args": [
+                "example\u001fcom"
+            ]
+        },
+        {
+            "name": "ascii 0x20",
+            "args": [
+                "example com"
+            ]
+        },
+        {
+            "name": "ascii 0x7F",
+            "args": [
+                "examplecom"
+            ]
+        }
+    ],
+    "getInvalidSchemes": [
+        {
+            "name": "ascii 0x0",
+            "args": [
+                "ht\u0000tp"
+            ]
+        },
+        {
+            "name": "ascii 0x1",
+            "args": [
+                "ht\u0001tp"
+            ]
+        },
+        {
+            "name": "ascii 0x2",
+            "args": [
+                "ht\u0002tp"
+            ]
+        },
+        {
+            "name": "ascii 0x3",
+            "args": [
+                "ht\u0003tp"
+            ]
+        },
+        {
+            "name": "ascii 0x4",
+            "args": [
+                "ht\u0004tp"
+            ]
+        },
+        {
+            "name": "ascii 0x5",
+            "args": [
+                "ht\u0005tp"
+            ]
+        },
+        {
+            "name": "ascii 0x6",
+            "args": [
+                "ht\u0006tp"
+            ]
+        },
+        {
+            "name": "ascii 0x7",
+            "args": [
+                "ht\u0007tp"
+            ]
+        },
+        {
+            "name": "ascii 0x8",
+            "args": [
+                "ht\btp"
+            ]
+        },
+        {
+            "name": "ascii 0x9",
+            "args": [
+                "ht\ttp"
+            ]
+        },
+        {
+            "name": "ascii 0xA",
+            "args": [
+                "ht\ntp"
+            ]
+        },
+        {
+            "name": "ascii 0xB",
+            "args": [
+                "ht\u000btp"
+            ]
+        },
+        {
+            "name": "ascii 0xC",
+            "args": [
+                "ht\ftp"
+            ]
+        },
+        {
+            "name": "ascii 0xD",
+            "args": [
+                "ht\rtp"
+            ]
+        },
+        {
+            "name": "ascii 0xE",
+            "args": [
+                "ht\u000etp"
+            ]
+        },
+        {
+            "name": "ascii 0xF",
+            "args": [
+                "ht\u000ftp"
+            ]
+        },
+        {
+            "name": "ascii 0x10",
+            "args": [
+                "ht\u0010tp"
+            ]
+        },
+        {
+            "name": "ascii 0x11",
+            "args": [
+                "ht\u0011tp"
+            ]
+        },
+        {
+            "name": "ascii 0x12",
+            "args": [
+                "ht\u0012tp"
+            ]
+        },
+        {
+            "name": "ascii 0x13",
+            "args": [
+                "ht\u0013tp"
+            ]
+        },
+        {
+            "name": "ascii 0x14",
+            "args": [
+                "ht\u0014tp"
+            ]
+        },
+        {
+            "name": "ascii 0x15",
+            "args": [
+                "ht\u0015tp"
+            ]
+        },
+        {
+            "name": "ascii 0x16",
+            "args": [
+                "ht\u0016tp"
+            ]
+        },
+        {
+            "name": "ascii 0x17",
+            "args": [
+                "ht\u0017tp"
+            ]
+        },
+        {
+            "name": "ascii 0x18",
+            "args": [
+                "ht\u0018tp"
+            ]
+        },
+        {
+            "name": "ascii 0x19",
+            "args": [
+                "ht\u0019tp"
+            ]
+        },
+        {
+            "name": "ascii 0x1A",
+            "args": [
+                "ht\u001atp"
+            ]
+        },
+        {
+            "name": "ascii 0x1B",
+            "args": [
+                "ht\u001btp"
+            ]
+        },
+        {
+            "name": "ascii 0x1C",
+            "args": [
+                "ht\u001ctp"
+            ]
+        },
+        {
+            "name": "ascii 0x1D",
+            "args": [
+                "ht\u001dtp"
+            ]
+        },
+        {
+            "name": "ascii 0x1E",
+            "args": [
+                "ht\u001etp"
+            ]
+        },
+        {
+            "name": "ascii 0x1F",
+            "args": [
+                "ht\u001ftp"
+            ]
+        },
+        {
+            "name": "ascii 0x20",
+            "args": [
+                "ht tp"
+            ]
+        },
+        {
+            "name": "ascii 0x7F",
+            "args": [
+                "http"
+            ]
+        },
+        {
+            "name": "starts with digit",
+            "args": [
+                "0"
+            ]
+        },
+        {
+            "name": "starts with plus",
+            "args": [
+                "+http"
+            ]
+        },
+        {
+            "name": "starts with dot",
+            "args": [
+                ".http"
+            ]
+        },
+        {
+            "name": "starts with dash",
+            "args": [
+                "-http"
+            ]
+        },
+        {
+            "name": "contains underscore",
+            "args": [
+                "ht_tp"
+            ]
+        }
+    ],
+    "getInvalidUris": [
+        {
+            "name": "0",
+            "args": [
+                "http://"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "urn://host:with:colon"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "http://example.com\n.evil/"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "http://example.com:80:90/"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "http://user@example.com:80:90/path"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "http://[::1]:80:90/"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "http://[::1"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                " http://a.b/p?q#f"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "ht tp://example.com"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "//example.com:80:90"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "//example.com\n:80"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "//[::1]:80:90"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                {
+                    "__hex": "687474703a2f2f6578616d706c652e636f6d2fc3"
+                }
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                {
+                    "__hex": "2f2f6578616d706c652e636f6d2fc3"
+                }
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                {
+                    "__hex": "2fc3"
+                }
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                {
+                    "__hex": "3f713dc3"
+                }
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                {
+                    "__hex": "2366c3"
+                }
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                {
+                    "__hex": "75726e3a70617468c3"
+                }
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                {
+                    "__hex": "687474703a2f2f5b3a3a315d2fc3"
+                }
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                {
+                    "__hex": "687474703a2f2f5b3a3a666666663a3139322e302e322e3132385d2fc3"
+                }
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                {
+                    "__hex": "687474703a2f2f6578616d706c652e636f6d2fc33a2f2f5b3a3a666666663a3132372e302e302e315d2f"
+                }
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                {
+                    "__hex": "666f6f3ac33a2f2f5b3a3a666666663a3132372e302e302e315d2f"
+                }
+            ]
+        }
+    ],
+    "getIpv4HostSpellings": [
+        {
+            "name": "dotted quad",
+            "args": [
+                "127.0.0.1"
+            ]
+        },
+        {
+            "name": "two part",
+            "args": [
+                "127.1"
+            ]
+        },
+        {
+            "name": "decimal",
+            "args": [
+                "2130706433"
+            ]
+        },
+        {
+            "name": "hexadecimal",
+            "args": [
+                "0x7f000001"
+            ]
+        },
+        {
+            "name": "octal",
+            "args": [
+                "0177.0.0.1"
+            ]
+        },
+        {
+            "name": "zero padded octets",
+            "args": [
+                "127.000.000.001"
+            ]
+        },
+        {
+            "name": "zero padded final octet",
+            "args": [
+                "127.0.0.01"
+            ]
+        }
+    ],
+    "getIpv6CanonicalizationTestCases": [
+        {
+            "name": "leading zeros and case",
+            "args": [
+                "http://[::0:0A]/",
+                "[::a]",
+                "http://[::a]/"
+            ]
+        },
+        {
+            "name": "full form",
+            "args": [
+                "http://[0:0:0:0:0:0:0:1]/",
+                "[::1]",
+                "http://[::1]/"
+            ]
+        },
+        {
+            "name": "longest zero run wins",
+            "args": [
+                "http://[1:0:0:1:0:0:0:1]/",
+                "[1:0:0:1::1]",
+                "http://[1:0:0:1::1]/"
+            ]
+        },
+        {
+            "name": "leftmost zero run wins a tie",
+            "args": [
+                "http://[1:0:0:1:0:0:1:1]/",
+                "[1::1:0:0:1:1]",
+                "http://[1::1:0:0:1:1]/"
+            ]
+        },
+        {
+            "name": "single zero field is not collapsed",
+            "args": [
+                "http://[1:0:1:1:1:1:1:1]/",
+                "[1:0:1:1:1:1:1:1]",
+                "http://[1:0:1:1:1:1:1:1]/"
+            ]
+        },
+        {
+            "name": "unspecified address",
+            "args": [
+                "http://[::]/",
+                "[::]",
+                "http://[::]/"
+            ]
+        },
+        {
+            "name": "v4-mapped from pure hex",
+            "args": [
+                "http://[::FFFF:7F00:1]/",
+                "[::ffff:127.0.0.1]",
+                "http://[::ffff:127.0.0.1]/"
+            ]
+        },
+        {
+            "name": "v4-mapped stays dotted",
+            "args": [
+                "http://[::ffff:127.0.0.1]/",
+                "[::ffff:127.0.0.1]",
+                "http://[::ffff:127.0.0.1]/"
+            ]
+        },
+        {
+            "name": "v4-compatible from pure hex",
+            "args": [
+                "http://[::102:304]/",
+                "[::1.2.3.4]",
+                "http://[::1.2.3.4]/"
+            ]
+        },
+        {
+            "name": "embedded v4 after hextets becomes hex",
+            "args": [
+                "http://[2001:db8:3:4::192.0.2.33]/",
+                "[2001:db8:3:4::c000:221]",
+                "http://[2001:db8:3:4::c000:221]/"
+            ]
+        },
+        {
+            "name": "ipvfuture untouched",
+            "args": [
+                "http://[v1.fe]/",
+                "[v1.fe]",
+                "http://[v1.fe]/"
+            ]
+        },
+        {
+            "name": "with port",
+            "args": [
+                "http://[::0:1]:8080/",
+                "[::1]",
+                "http://[::1]:8080/"
+            ]
+        }
+    ],
+    "getMalformedIpv6LiteralsWithEmbeddedIpv4": [
+        {
+            "name": "out of range ipv4 octet",
+            "args": [
+                "http://[::ffff:999.0.2.128]/"
+            ]
+        },
+        {
+            "name": "incomplete embedded ipv4 address",
+            "args": [
+                "http://[1:2.3]/"
+            ]
+        }
+    ],
+    "getNonPathNoSchemeReferencesWithColon": [
+        {
+            "name": "0",
+            "args": [
+                "foo:bar/baz",
+                "foo",
+                "",
+                "",
+                null,
+                "bar/baz",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "svn+ssh://host/foo",
+                "svn+ssh",
+                "host",
+                "host",
+                null,
+                "/foo",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "svn+ssh://[::1]/foo",
+                "svn+ssh",
+                "[::1]",
+                "[::1]",
+                null,
+                "/foo",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "C++:intro",
+                "c++",
+                "",
+                "",
+                null,
+                "intro",
+                "",
+                "",
+                "c++:intro"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "a+b:123?x",
+                "a+b",
+                "",
+                "",
+                null,
+                "123",
+                "x",
+                ""
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "a+b:123456",
+                "a+b",
+                "",
+                "",
+                null,
+                "123456",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "host:123/foo:0",
+                "",
+                "host:123",
+                "host",
+                123,
+                "/foo:0",
+                "",
+                "",
+                "//host:123/foo:0"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "a+b:123",
+                "",
+                "a+b:123",
+                "a+b",
+                123,
+                "",
+                "",
+                "",
+                "//a+b:123"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "a+b:12345/path",
+                "",
+                "a+b:12345",
+                "a+b",
+                12345,
+                "/path",
+                "",
+                "",
+                "//a+b:12345/path"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "//host:123/foo:0",
+                "",
+                "host:123",
+                "host",
+                123,
+                "/foo:0",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "//host/foo:0",
+                "",
+                "host",
+                "host",
+                null,
+                "/foo:0",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "/foo:0",
+                "",
+                "",
+                "",
+                null,
+                "/foo:0",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "/foo:0/bar",
+                "",
+                "",
+                "",
+                null,
+                "/foo:0/bar",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "?q=foo:0",
+                "",
+                "",
+                "",
+                null,
+                "",
+                "q=foo:0",
+                ""
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "#foo:0",
+                "",
+                "",
+                "",
+                null,
+                "",
+                "",
+                "foo:0"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "https://example.com/foo:0",
+                "https",
+                "example.com",
+                "example.com",
+                null,
+                "/foo:0",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "//host/foo:bar",
+                "",
+                "host",
+                "host",
+                null,
+                "/foo:bar",
+                "",
+                ""
+            ]
+        }
+    ],
+    "getPathNoSchemeReferencesWithColonInLaterSegment": [
+        {
+            "name": "0",
+            "args": [
+                "model/amazon.titan-image-generator-v2:0/invoke",
+                "model/amazon.titan-image-generator-v2:0/invoke"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "foo/bar:0",
+                "foo/bar:0"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "foo/bar:0?x=1#frag",
+                "foo/bar:0",
+                "x=1",
+                "frag"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "foo/bar:baz?x=y:z#frag:ment",
+                "foo/bar:baz",
+                "x=y:z",
+                "frag:ment"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "./foo:0",
+                "./foo:0"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "foo/bar:0/baz?q=a:b&r=c#h:i",
+                "foo/bar:0/baz",
+                "q=a:b&r=c",
+                "h:i"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "caf%C3%A9/foo:1",
+                "caf%C3%A9/foo:1"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "caf\u00e9/foo:1",
+                "caf%C3%A9/foo:1",
+                "",
+                "",
+                "caf%C3%A9/foo:1"
+            ]
+        }
+    ],
+    "getPortTestCases": [
+        {
+            "name": "0",
+            "args": [
+                "http",
+                null,
+                true
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "http",
+                80,
+                true
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "http",
+                8080,
+                false
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "https",
+                null,
+                true
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "https",
+                443,
+                true
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "https",
+                444,
+                false
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "ftp",
+                21,
+                true
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "gopher",
+                70,
+                true
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "nntp",
+                119,
+                true
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "news",
+                119,
+                true
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "telnet",
+                23,
+                true
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "tn3270",
+                23,
+                true
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "imap",
+                143,
+                true
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "pop",
+                110,
+                true
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "ldap",
+                389,
+                true
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "ws",
+                80,
+                true
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "ws",
+                8080,
+                false
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "wss",
+                443,
+                true
+            ]
+        }
+    ],
+    "getUrisWithIpv6EmbeddedIpv4Literals": [
+        {
+            "name": "ipv4 mapped",
+            "args": [
+                "http://[::ffff:192.0.2.128]/",
+                "http://[::ffff:192.0.2.128]/",
+                "[::ffff:192.0.2.128]",
+                null
+            ]
+        },
+        {
+            "name": "ipv4 compatible",
+            "args": [
+                "http://[::192.0.2.128]/path",
+                "http://[::192.0.2.128]/path",
+                "[::192.0.2.128]",
+                null
+            ]
+        },
+        {
+            "name": "embedded ipv4 after hextets",
+            "args": [
+                "http://[2001:db8:3:4::192.0.2.33]/",
+                "http://[2001:db8:3:4::c000:221]/",
+                "[2001:db8:3:4::c000:221]",
+                null
+            ]
+        },
+        {
+            "name": "uppercase hex is normalized",
+            "args": [
+                "http://[::FFFF:192.0.2.128]/",
+                "http://[::ffff:192.0.2.128]/",
+                "[::ffff:192.0.2.128]",
+                null
+            ]
+        },
+        {
+            "name": "non-default port",
+            "args": [
+                "http://[::ffff:192.0.2.128]:8080/path?x=1",
+                "http://[::ffff:192.0.2.128]:8080/path?x=1",
+                "[::ffff:192.0.2.128]",
+                8080
+            ]
+        },
+        {
+            "name": "default http port is removed",
+            "args": [
+                "http://[::ffff:192.0.2.128]:80/path",
+                "http://[::ffff:192.0.2.128]/path",
+                "[::ffff:192.0.2.128]",
+                null
+            ]
+        },
+        {
+            "name": "default https port is removed",
+            "args": [
+                "https://[::ffff:192.0.2.128]:443/path",
+                "https://[::ffff:192.0.2.128]/path",
+                "[::ffff:192.0.2.128]",
+                null
+            ]
+        }
+    ],
+    "getUrisWithoutNonAsciiHostData": [
+        {
+            "name": "reg-name",
+            "args": [
+                "https://example.com/"
+            ]
+        },
+        {
+            "name": "A-labels",
+            "args": [
+                "https://xn--d1acpjx3f.xn--p1ai/"
+            ]
+        },
+        {
+            "name": "percent-encoded ASCII octet",
+            "args": [
+                "https://ex%61mple.com/"
+            ]
+        },
+        {
+            "name": "IPv6 literal",
+            "args": [
+                "https://[::1]/"
+            ]
+        },
+        {
+            "name": "non-ASCII path",
+            "args": [
+                "https://example.com/\u043f\u0443\u0442\u044c"
+            ]
+        },
+        {
+            "name": "network-path reference",
+            "args": [
+                "//example.com:8080/path"
+            ]
+        },
+        {
+            "name": "absolute-path reference",
+            "args": [
+                "/path:8080"
+            ]
+        }
+    ],
+    "getValidBracketedIpLiteralSuffixes": [
+        {
+            "name": "no suffix",
+            "args": [
+                "x://[::1]"
+            ]
+        },
+        {
+            "name": "port",
+            "args": [
+                "x://[::1]:80"
+            ]
+        },
+        {
+            "name": "empty port",
+            "args": [
+                "x://[::1]:"
+            ]
+        },
+        {
+            "name": "path",
+            "args": [
+                "x://[::1]/path"
+            ]
+        },
+        {
+            "name": "query",
+            "args": [
+                "x://[::1]?q"
+            ]
+        },
+        {
+            "name": "fragment",
+            "args": [
+                "x://[::1]#f"
+            ]
+        },
+        {
+            "name": "port and path",
+            "args": [
+                "x://[::1]:80/path"
+            ]
+        },
+        {
+            "name": "port and query",
+            "args": [
+                "x://[::1]:80?q"
+            ]
+        },
+        {
+            "name": "port and fragment",
+            "args": [
+                "x://[::1]:80#f"
+            ]
+        },
+        {
+            "name": "port and path containing at sign",
+            "args": [
+                "x://[::1]:80/@evil"
+            ]
+        }
+    ],
+    "getValidHosts": [
+        {
+            "name": "empty",
+            "args": [
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "mixed case",
+            "args": [
+                "Example.COM",
+                "example.com"
+            ]
+        },
+        {
+            "name": "underscore",
+            "args": [
+                "foo_bar.example",
+                "foo_bar.example"
+            ]
+        },
+        {
+            "name": "sub-delims",
+            "args": [
+                "foo!$&'()*+,;=.example",
+                "foo!$&'()*+,;=.example"
+            ]
+        },
+        {
+            "name": "ipv6 literal",
+            "args": [
+                "[::1]",
+                "[::1]"
+            ]
+        },
+        {
+            "name": "ipv6 uncompressed",
+            "args": [
+                "[2001:db8:0:0:0:0:0:1]",
+                "[2001:db8::1]"
+            ]
+        },
+        {
+            "name": "ipvfuture literal",
+            "args": [
+                "[v7.a:b]",
+                "[v7.a:b]"
+            ]
+        }
+    ],
+    "getValidSchemes": [
+        {
+            "name": "single letter",
+            "args": [
+                "a",
+                "a"
+            ]
+        },
+        {
+            "name": "mixed case normalized",
+            "args": [
+                "HtTpS",
+                "https"
+            ]
+        },
+        {
+            "name": "plus dot dash digit",
+            "args": [
+                "a+b.c-1",
+                "a+b.c-1"
+            ]
+        }
+    ],
+    "getValidUris": [
+        {
+            "name": "0",
+            "args": [
+                "urn:path-rootless"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "urn:path:with:colon"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "urn:/path-absolute"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "urn:/"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "urn:"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "/"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "relative/"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "0"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "//example.org"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "//example.org/"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "//example.org?q#h"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "?q"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "?q=abc&foo=bar"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "#fragment"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "./foo/../bar"
+            ]
+        }
+    ],
+    "invalidFromPartsPorts": [
+        {
+            "name": "string with trailing text",
+            "args": [
+                "8080abc"
+            ]
+        },
+        {
+            "name": "out of range",
+            "args": [
+                "65536"
+            ]
+        },
+        {
+            "name": "leading zero, out of range after trimming",
+            "args": [
+                "065536"
+            ]
+        },
+        {
+            "name": "decimal float",
+            "args": [
+                1.9
+            ]
+        },
+        {
+            "name": "true",
+            "args": [
+                true
+            ]
+        },
+        {
+            "name": "false",
+            "args": [
+                false
+            ]
+        },
+        {
+            "name": "empty string",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "infinity",
+            "args": [
+                {
+                    "__float": "INF"
+                }
+            ]
+        },
+        {
+            "name": "negative infinity",
+            "args": [
+                {
+                    "__float": "-INF"
+                }
+            ]
+        },
+        {
+            "name": "not a number",
+            "args": [
+                {
+                    "__float": "NAN"
+                }
+            ]
+        },
+        {
+            "name": "int max float boundary",
+            "args": [
+                9.223372036854776e+18
+            ]
+        },
+        {
+            "name": "huge finite float",
+            "args": [
+                1.0e+100
+            ]
+        }
+    ],
+    "nonStringQueryValueProvider": [
+        {
+            "name": "int",
+            "args": [
+                2
+            ]
+        },
+        {
+            "name": "bool",
+            "args": [
+                true
+            ]
+        },
+        {
+            "name": "float",
+            "args": [
+                3.1
+            ]
+        },
+        {
+            "name": "NAN",
+            "args": [
+                {
+                    "__float": "NAN"
+                }
+            ]
+        },
+        {
+            "name": "INF",
+            "args": [
+                {
+                    "__float": "INF"
+                }
+            ]
+        }
+    ],
+    "uriComponentsEncodingProvider": [
+        {
+            "name": "0",
+            "args": [
+                "/pa th?q=va lue#frag ment",
+                "/pa%20th",
+                "q=va%20lue",
+                "frag%20ment",
+                "/pa%20th?q=va%20lue#frag%20ment"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "/\u20ac?\u20ac#\u20ac",
+                "/%E2%82%AC",
+                "%E2%82%AC",
+                "%E2%82%AC",
+                "/%E2%82%AC?%E2%82%AC#%E2%82%AC"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "/pa%20th?q=va%20lue#frag%20ment",
+                "/pa%20th",
+                "q=va%20lue",
+                "frag%20ment",
+                "/pa%20th?q=va%20lue#frag%20ment"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "/pa%2-th?q=va%2-lue#frag%2-ment",
+                "/pa%252-th",
+                "q=va%252-lue",
+                "frag%252-ment",
+                "/pa%252-th?q=va%252-lue#frag%252-ment"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "/pa/th//two?q=va/lue#frag/ment",
+                "/pa/th//two",
+                "q=va/lue",
+                "frag/ment",
+                "/pa/th//two?q=va/lue#frag/ment"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "/a-zA-Z0-9.-_~!$&'()*+,;=:@?a-zA-Z0-9.-_~!$&'()*+,;=:@#a-zA-Z0-9.-_~!$&'()*+,;=:@",
+                "/a-zA-Z0-9.-_~!$&'()*+,;=:@",
+                "a-zA-Z0-9.-_~!$&'()*+,;=:@",
+                "a-zA-Z0-9.-_~!$&'()*+,;=:@",
+                "/a-zA-Z0-9.-_~!$&'()*+,;=:@?a-zA-Z0-9.-_~!$&'()*+,;=:@#a-zA-Z0-9.-_~!$&'()*+,;=:@"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "/p%61th?q=v%61lue#fr%61gment",
+                "/p%61th",
+                "q=v%61lue",
+                "fr%61gment",
+                "/p%61th?q=v%61lue#fr%61gment"
+            ]
+        }
+    ],
+    "zeroStringPortProvider": [
+        {
+            "name": "zero",
+            "args": [
+                "0"
+            ]
+        },
+        {
+            "name": "zeros",
+            "args": [
+                "00"
+            ]
+        },
+        {
+            "name": "leading zeros",
+            "args": [
+                "0000"
+            ]
+        }
+    ]
+}

@@ -21,6 +21,29 @@ documented scope.
 
 An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6.1, the PSR-7 message, stream and URI implementation. The upstream revision is pinned in `parity/packages.tsv`; `parity/classes/` lists every upstream file and whether it is ported yet.
 
+## Status
+
+| Package | Tests | Ported | n/a | Pending |
+|---|---:|---:|---:|---:|
+| guzzlehttp/psr7 | 973 | 173 | 0 | 800 |
+| **Total** | 973 | 173 | 0 | 800 |
+
+The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
+symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
+`Uri` (with `UriParser`, `UriResolver`, `UriRedactor` and `Idna`), the
+RFC 3986, 9110 and 9112 checks, `DiagnosticValue` and `Integers`. A URI
+is a `psr_http_message::Uri` (`Arc<dyn UriInterface>`); a PHP subclass of
+`Uri` that changes no behavior is `Uri::subclass()`. Errors are the
+exceptions upstream throws, as `php_value::Thrown`.
+
+`Idna` behaves as upstream does without ext-intl (the oracle PHP has no
+intl): converting a non-ASCII host throws `RuntimeException`. The 12
+`IdnaTest` tests that require intl stay pending. Data providers of the
+upstream tests are recorded with `oracle/recorders/providers.php` into
+`crates/psr7/tests/data/providers/`. The manifest does not list the
+tests that upstream inherits from php-http/psr7-integration-tests and
+http-interop/http-factory-tests (those packages are not checked out).
+
 ## Checks
 
 There is no hosted CI. Run every gate locally, from any directory:

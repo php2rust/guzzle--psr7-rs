@@ -1,0 +1,22 @@
+[package]
+name = "guzzle-psr7"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+autotests = false
+description = "Port of guzzlehttp/psr7: PSR-7 HTTP message, URI and stream implementations"
+
+[dependencies]
+php-value = { workspace = true }
+psr-http-message = { workspace = true }
+# Uri and Idna trigger symfony/deprecation-contracts deprecations, as
+# upstream requires that package.
+symfony-deprecation-contracts = { workspace = true }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "main"
+path = "tests/main.rs"

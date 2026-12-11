@@ -1,0 +1,74 @@
+//! Port of the exceptions guzzlehttp/psr7 throws: its own
+//! `MalformedUriException`, and helpers for the SPL exceptions.
+//!
+//! An exception is a php-value [`Thrown`]: its class name, message and
+//! code, with the previous exception chained.
+//!
+//! Upstream: guzzlehttp/psr7 src/Exception/MalformedUriException.php
+
+use php_value::{PhpString, Thrown};
+
+/// `GuzzleHttp\Psr7\Exception\MalformedUriException`, an
+/// `\InvalidArgumentException`.
+pub const MALFORMED_URI_EXCEPTION: &str = "GuzzleHttp\\Psr7\\Exception\\MalformedUriException";
+
+/// The parents of the exception classes this package throws, for
+/// `instanceof` checks: each class with its parent class.
+pub const PARENTS: [(&str, &str); 9] = [
+    (MALFORMED_URI_EXCEPTION, "InvalidArgumentException"),
+    ("InvalidArgumentException", "LogicException"),
+    ("LogicException", "Exception"),
+    ("RuntimeException", "Exception"),
+    ("OverflowException", "RuntimeException"),
+    ("UnexpectedValueException", "RuntimeException"),
+    ("TypeError", "Error"),
+    ("ValueError", "Error"),
+    ("Exception", ""),
+];
+
+/// `$e instanceof $class`, following [`PARENTS`].
+pub fn instance_of(thrown: &Thrown, class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    let mut current = thrown.class.as_str();
+    loop {
+        if current == class || (class == "Throwable" && !current.is_empty()) {
+            return true;
+        }
+        match PARENTS.iter().find(|(c, _)| *c == current) {
+            Some((_, parent)) if !parent.is_empty() => current = parent,
+            _ => return false,
+        }
+    }
+}
+
+/// `new $class($message)`.
+pub fn new(class: &str, message: impl Into<PhpString>) -> Thrown {
+    Thrown::new(class, message, 0)
+}
+
+/// `new \InvalidArgumentException($message)`.
+pub fn invalid_argument(message: impl Into<PhpString>) -> Thrown {
+    new("InvalidArgumentException", message)
+}
+
+/// `new \RuntimeException($message)`.
+pub fn runtime(message: impl Into<PhpString>) -> Thrown {
+    new("RuntimeException", message)
+}
+
+/// `new MalformedUriException($message)`.
+pub fn malformed_uri(message: impl Into<PhpString>) -> Thrown {
+    new(MALFORMED_URI_EXCEPTION, message)
+}
+
+/// `new MalformedUriException($e->getMessage(), 0, $e)`.
+pub fn malformed_uri_from(previous: Thrown) -> Thrown {
+    let mut e = malformed_uri(previous.message.clone());
+    e.previous = Some(Box::new(previous));
+    e
+}
+
+/// Concatenates byte strings, as PHP's `.` operator.
+pub fn concat(parts: &[&[u8]]) -> PhpString {
+    PhpString::from(parts.concat())
+}

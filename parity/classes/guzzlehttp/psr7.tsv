@@ -2,17 +2,17 @@
 src/AppendStream.php	AppendStream	165	pending	
 src/BufferStream.php	BufferStream	94	pending	
 src/CachingStream.php	CachingStream	156	pending	
-src/DiagnosticValue.php	DiagnosticValue	34	pending	
+src/DiagnosticValue.php	DiagnosticValue	34	ported	crates/psr7/src/diagnostic_value.rs
 src/DroppingStream.php	DroppingStream	26	pending	
 src/ErrorScope.php	ErrorScope	67	pending	
-src/Exception/MalformedUriException.php	MalformedUriException	6	pending	
+src/Exception/MalformedUriException.php	MalformedUriException	6	ported	crates/psr7/src/exception.rs
 src/Exception/TimeoutException.php	TimeoutException	6	pending	
 src/FnStream.php	FnStream	159	pending	
 src/Header.php	Header	109	pending	
 src/HttpFactory.php	HttpFactory	87	pending	
-src/Idna.php	Idna	97	pending	
+src/Idna.php	Idna	97	ported	crates/psr7/src/idna.rs
 src/InflateStream.php	InflateStream	100	pending	
-src/Integers.php	Integers	66	pending	
+src/Integers.php	Integers	66	ported	crates/psr7/src/integers.rs
 src/LazyOpenStream.php	LazyOpenStream	26	pending	
 src/LimitStream.php	LimitStream	114	pending	
 src/Message.php	Message	145	pending	
@@ -27,9 +27,9 @@ src/Query.php	Query	108	pending
 src/ReadFailureCapturingStream.php	ReadFailureCapturingStream	38	pending	
 src/Request.php	Request	154	pending	
 src/Response.php	Response	127	pending	
-src/Rfc3986.php	Rfc3986	187	pending	
-src/Rfc9110.php	Rfc9110	18	pending	
-src/Rfc9112.php	Rfc9112	79	pending	
+src/Rfc3986.php	Rfc3986	187	ported	crates/psr7/src/rfc3986.rs
+src/Rfc9110.php	Rfc9110	18	ported	crates/psr7/src/rfc9110.rs
+src/Rfc9112.php	Rfc9112	79	ported	crates/psr7/src/rfc9112.rs
 src/ServerRequest.php	ServerRequest	143	pending	
 src/ServerRequestGlobalsFactory.php	ServerRequestGlobalsFactory	357	pending	
 src/Stream.php	Stream	239	pending	
@@ -38,10 +38,10 @@ src/StreamTimeout.php	StreamTimeout	77	pending
 src/StreamWrapper.php	StreamWrapper	155	pending	
 src/UploadedFile.php	UploadedFile	133	pending	
 src/UploadedFileNormalizer.php	UploadedFileNormalizer	79	pending	
-src/Uri.php	Uri	528	pending	
+src/Uri.php	Uri	528	ported	crates/psr7/src/uri.rs
 src/UriComparator.php	UriComparator	48	pending	
 src/UriNormalizer.php	UriNormalizer	180	pending	
-src/UriParser.php	UriParser	99	pending	
-src/UriRedactor.php	UriRedactor	79	pending	
-src/UriResolver.php	UriResolver	158	pending	
-src/Utils.php	Utils	477	pending	
+src/UriParser.php	UriParser	99	ported	crates/psr7/src/uri_parser.rs
+src/UriRedactor.php	UriRedactor	79	ported	crates/psr7/src/uri_redactor.rs
+src/UriResolver.php	UriResolver	158	ported	crates/psr7/src/uri_resolver.rs
+src/Utils.php	Utils	477	ported	crates/psr7/src/utils.rs

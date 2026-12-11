@@ -1,0 +1,1329 @@
+{
+    "getRelativizeTestCases": [
+        {
+            "name": "0",
+            "args": [
+                "a/b",
+                "b/c",
+                "b/c"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "a/b/c",
+                "../b/c",
+                "../b/c"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "a",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "a",
+                "./",
+                "./"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "a",
+                "a/..",
+                "a/.."
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "/a/b/?q",
+                "?q#h",
+                "?q#h"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "/a/b/?q",
+                "#h",
+                "#h"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "/a/b/?q",
+                "c#h",
+                "c#h"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "/a/b/?q",
+                "/a/b/#h",
+                "./#h"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "/",
+                "/#h",
+                "#h"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "/",
+                "/",
+                ""
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "http://a",
+                "http://a/",
+                "./"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "urn:a/b?q",
+                "urn:x/y?q",
+                "../x/y?q"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "urn:",
+                "urn:/",
+                ".//"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "urn:a/b?q",
+                "urn:",
+                "../"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "http://a/b/",
+                "//a/b/c",
+                "c"
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "http://a/b/",
+                "/b/c",
+                "c"
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "http://a/b/",
+                "/x/y",
+                "../x/y"
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                "http://a/b/",
+                "/",
+                "../"
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                "urn://a/b/",
+                "urn:/b/",
+                "urn:/b/"
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                "urn://h/path",
+                "urn://h",
+                "//h"
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                "urn://h/path",
+                "urn://h#f",
+                "//h#f"
+            ]
+        },
+        {
+            "name": "22",
+            "args": [
+                "urn://h/path?bq",
+                "urn://h",
+                "//h"
+            ]
+        },
+        {
+            "name": "23",
+            "args": [
+                "http://h/a/b/c",
+                "http://h",
+                "//h"
+            ]
+        },
+        {
+            "name": "24",
+            "args": [
+                "http://h:8080/path",
+                "http://h:8080",
+                "//h:8080"
+            ]
+        },
+        {
+            "name": "25",
+            "args": [
+                "http://u:p@h/path",
+                "http://u:p@h",
+                "//u:p@h"
+            ]
+        },
+        {
+            "name": "26",
+            "args": [
+                "http://h/",
+                "http://h",
+                "//h"
+            ]
+        },
+        {
+            "name": "27",
+            "args": [
+                "urn://h/path",
+                "urn://h/",
+                "./"
+            ]
+        },
+        {
+            "name": "28",
+            "args": [
+                "urn://h?bq",
+                "urn://h",
+                "//h"
+            ]
+        },
+        {
+            "name": "29",
+            "args": [
+                "urn://h?bq",
+                "urn://h?q",
+                "?q"
+            ]
+        },
+        {
+            "name": "30",
+            "args": [
+                "urn://h#bf",
+                "urn://h",
+                "//h"
+            ]
+        },
+        {
+            "name": "31",
+            "args": [
+                "urn://h?q#bf",
+                "urn://h?q",
+                "//h?q"
+            ]
+        },
+        {
+            "name": "32",
+            "args": [
+                "//h#bf",
+                "//h",
+                "//h"
+            ]
+        },
+        {
+            "name": "33",
+            "args": [
+                "urn://h#bf",
+                "urn://h#f",
+                "#f"
+            ]
+        },
+        {
+            "name": "34",
+            "args": [
+                "urn://h#bf",
+                "urn://h?q",
+                "?q"
+            ]
+        },
+        {
+            "name": "35",
+            "args": [
+                "http://h/p#old",
+                "http://h/p",
+                "p"
+            ]
+        },
+        {
+            "name": "36",
+            "args": [
+                "http://h/#old",
+                "http://h/",
+                "./"
+            ]
+        },
+        {
+            "name": "37",
+            "args": [
+                "http://h/p#old",
+                "http://h/p#f",
+                "#f"
+            ]
+        },
+        {
+            "name": "38",
+            "args": [
+                "http://h/p?q#old",
+                "http://h/p?q",
+                "?q"
+            ]
+        },
+        {
+            "name": "39",
+            "args": [
+                "http://h/a:b#old",
+                "http://h/a:b",
+                "./a:b"
+            ]
+        },
+        {
+            "name": "40",
+            "args": [
+                "http://h/a:b?bq",
+                "http://h/a:b",
+                "./a:b"
+            ]
+        },
+        {
+            "name": "41",
+            "args": [
+                "http://h/p?bq",
+                "http://h/p",
+                "p"
+            ]
+        },
+        {
+            "name": "42",
+            "args": [
+                "urn://h",
+                "urn://h",
+                ""
+            ]
+        },
+        {
+            "name": "43",
+            "args": [
+                "urn://h",
+                "urn://h#f",
+                "#f"
+            ]
+        },
+        {
+            "name": "44",
+            "args": [
+                "urn://h",
+                "urn://h?q",
+                "?q"
+            ]
+        },
+        {
+            "name": "45",
+            "args": [
+                "http://h/a/b",
+                "http://other",
+                "//other"
+            ]
+        }
+    ],
+    "getRemoveDotSegmentsTestCases": [
+        {
+            "name": "0",
+            "args": [
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "/",
+                "/"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "/a/b/c/./../../g",
+                "/a/g"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "mid/content=5/../6",
+                "mid/6"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "/..//a",
+                "//a"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "/..//..//b",
+                "//b"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "/a/../..//b",
+                "//b"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "/..//",
+                "//"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "/..",
+                "/"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "/../..",
+                "/"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "/a/..//b",
+                "//b"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "//a",
+                "//a"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "a/../",
+                ""
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "..//..",
+                ""
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "a/..//a/b",
+                "/a/b"
+            ]
+        }
+    ],
+    "getResolveTestCases": [
+        {
+            "name": "0",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g:h",
+                "g:h"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g",
+                "http://a/b/c/g"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "./g",
+                "http://a/b/c/g"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g/",
+                "http://a/b/c/g/"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "/g",
+                "http://a/g"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "//g",
+                "http://g"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "?y",
+                "http://a/b/c/d;p?y"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g?y",
+                "http://a/b/c/g?y"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "#s",
+                "http://a/b/c/d;p?q#s"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g#s",
+                "http://a/b/c/g#s"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g?y#s",
+                "http://a/b/c/g?y#s"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "http://a/b/c/d;p?q",
+                ";x",
+                "http://a/b/c/;x"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g;x",
+                "http://a/b/c/g;x"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g;x?y#s",
+                "http://a/b/c/g;x?y#s"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "",
+                "http://a/b/c/d;p?q"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "http://a/b/c/d;p?q",
+                ".",
+                "http://a/b/c/"
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "./",
+                "http://a/b/c/"
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "..",
+                "http://a/b/"
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../",
+                "http://a/b/"
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../g",
+                "http://a/b/g"
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../..",
+                "http://a/"
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../../",
+                "http://a/"
+            ]
+        },
+        {
+            "name": "22",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../../g",
+                "http://a/g"
+            ]
+        },
+        {
+            "name": "23",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../../../g",
+                "http://a/g"
+            ]
+        },
+        {
+            "name": "24",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "../../../../g",
+                "http://a/g"
+            ]
+        },
+        {
+            "name": "25",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "/./g",
+                "http://a/g"
+            ]
+        },
+        {
+            "name": "26",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "/../g",
+                "http://a/g"
+            ]
+        },
+        {
+            "name": "27",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g.",
+                "http://a/b/c/g."
+            ]
+        },
+        {
+            "name": "28",
+            "args": [
+                "http://a/b/c/d;p?q",
+                ".g",
+                "http://a/b/c/.g"
+            ]
+        },
+        {
+            "name": "29",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g..",
+                "http://a/b/c/g.."
+            ]
+        },
+        {
+            "name": "30",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "..g",
+                "http://a/b/c/..g"
+            ]
+        },
+        {
+            "name": "31",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "./../g",
+                "http://a/b/g"
+            ]
+        },
+        {
+            "name": "32",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "foo////g",
+                "http://a/b/c/foo////g"
+            ]
+        },
+        {
+            "name": "33",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "./g/.",
+                "http://a/b/c/g/"
+            ]
+        },
+        {
+            "name": "34",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g/./h",
+                "http://a/b/c/g/h"
+            ]
+        },
+        {
+            "name": "35",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g/../h",
+                "http://a/b/c/h"
+            ]
+        },
+        {
+            "name": "36",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g;x=1/./y",
+                "http://a/b/c/g;x=1/y"
+            ]
+        },
+        {
+            "name": "37",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g;x=1/../y",
+                "http://a/b/c/y"
+            ]
+        },
+        {
+            "name": "38",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g?y/./x",
+                "http://a/b/c/g?y/./x"
+            ]
+        },
+        {
+            "name": "39",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g?y/../x",
+                "http://a/b/c/g?y/../x"
+            ]
+        },
+        {
+            "name": "40",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g#s/./x",
+                "http://a/b/c/g#s/./x"
+            ]
+        },
+        {
+            "name": "41",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g#s/../x",
+                "http://a/b/c/g#s/../x"
+            ]
+        },
+        {
+            "name": "42",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "g#s/../x",
+                "http://a/b/c/g#s/../x"
+            ]
+        },
+        {
+            "name": "43",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "?y#s",
+                "http://a/b/c/d;p?y#s"
+            ]
+        },
+        {
+            "name": "44",
+            "args": [
+                "http://a/b/c?q#s",
+                "?y",
+                "http://a/b/c?y"
+            ]
+        },
+        {
+            "name": "45",
+            "args": [
+                "http://u@a/b/c/d;p?q",
+                ".",
+                "http://u@a/b/c/"
+            ]
+        },
+        {
+            "name": "46",
+            "args": [
+                "http://u:p@a/b/c/d;p?q",
+                ".",
+                "http://u:p@a/b/c/"
+            ]
+        },
+        {
+            "name": "47",
+            "args": [
+                "http://a/b/c/d/",
+                "e",
+                "http://a/b/c/d/e"
+            ]
+        },
+        {
+            "name": "48",
+            "args": [
+                "urn:no-slash",
+                "e",
+                "urn:e"
+            ]
+        },
+        {
+            "name": "49",
+            "args": [
+                "http://a/b/c",
+                "d/e",
+                "http://a/b/d/e"
+            ]
+        },
+        {
+            "name": "50",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "//0",
+                "http://0"
+            ]
+        },
+        {
+            "name": "51",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "0",
+                "http://a/b/c/0"
+            ]
+        },
+        {
+            "name": "52",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "?0",
+                "http://a/b/c/d;p?0"
+            ]
+        },
+        {
+            "name": "53",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "#0",
+                "http://a/b/c/d;p?q#0"
+            ]
+        },
+        {
+            "name": "54",
+            "args": [
+                "/a/b/",
+                "",
+                "/a/b/"
+            ]
+        },
+        {
+            "name": "55",
+            "args": [
+                "/a/b",
+                "",
+                "/a/b"
+            ]
+        },
+        {
+            "name": "56",
+            "args": [
+                "/",
+                "a",
+                "/a"
+            ]
+        },
+        {
+            "name": "57",
+            "args": [
+                "/",
+                "a/b",
+                "/a/b"
+            ]
+        },
+        {
+            "name": "58",
+            "args": [
+                "/a/b",
+                "g",
+                "/a/g"
+            ]
+        },
+        {
+            "name": "59",
+            "args": [
+                "/a/b/c",
+                "./",
+                "/a/b/"
+            ]
+        },
+        {
+            "name": "60",
+            "args": [
+                "/a/b/",
+                "../",
+                "/a/"
+            ]
+        },
+        {
+            "name": "61",
+            "args": [
+                "/a/b/c",
+                "../",
+                "/a/"
+            ]
+        },
+        {
+            "name": "62",
+            "args": [
+                "/a/b/",
+                "../../x/y/z/",
+                "/x/y/z/"
+            ]
+        },
+        {
+            "name": "63",
+            "args": [
+                "/a/b/c/d/e",
+                "../../../c/d",
+                "/a/c/d"
+            ]
+        },
+        {
+            "name": "64",
+            "args": [
+                "/a/b/c//",
+                "../",
+                "/a/b/c/"
+            ]
+        },
+        {
+            "name": "65",
+            "args": [
+                "/a/b/c/",
+                ".//",
+                "/a/b/c//"
+            ]
+        },
+        {
+            "name": "66",
+            "args": [
+                "/a/b/c",
+                "../../../../a",
+                "/a"
+            ]
+        },
+        {
+            "name": "67",
+            "args": [
+                "/a/b/c",
+                "../../../..",
+                "/"
+            ]
+        },
+        {
+            "name": "68",
+            "args": [
+                "/a/b/c",
+                "..a/b..",
+                "/a/b/..a/b.."
+            ]
+        },
+        {
+            "name": "69",
+            "args": [
+                "/a/b?q",
+                "b",
+                "/a/b"
+            ]
+        },
+        {
+            "name": "70",
+            "args": [
+                "/a/b/?q",
+                "./",
+                "/a/b/"
+            ]
+        },
+        {
+            "name": "71",
+            "args": [
+                "/a/",
+                "./with:colon",
+                "/a/with:colon"
+            ]
+        },
+        {
+            "name": "72",
+            "args": [
+                "/a/",
+                "b/with:colon",
+                "/a/b/with:colon"
+            ]
+        },
+        {
+            "name": "73",
+            "args": [
+                "/a/",
+                "./:b/",
+                "/a/:b/"
+            ]
+        },
+        {
+            "name": "74",
+            "args": [
+                "",
+                "./b:",
+                "./b:"
+            ]
+        },
+        {
+            "name": "75",
+            "args": [
+                "a",
+                "../b:c",
+                "./b:c"
+            ]
+        },
+        {
+            "name": "76",
+            "args": [
+                "x",
+                "b%41:",
+                "./b%41:"
+            ]
+        },
+        {
+            "name": "77",
+            "args": [
+                "a",
+                "a/b",
+                "a/b"
+            ]
+        },
+        {
+            "name": "78",
+            "args": [
+                "",
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "79",
+            "args": [
+                "",
+                "..",
+                ""
+            ]
+        },
+        {
+            "name": "80",
+            "args": [
+                "/",
+                "..",
+                "/"
+            ]
+        },
+        {
+            "name": "81",
+            "args": [
+                "urn:a/b",
+                "..//a/b",
+                "urn:/a/b"
+            ]
+        },
+        {
+            "name": "82",
+            "args": [
+                "urn://h/path",
+                "//h",
+                "urn://h"
+            ]
+        },
+        {
+            "name": "83",
+            "args": [
+                "urn://h/path",
+                "//h?q",
+                "urn://h?q"
+            ]
+        },
+        {
+            "name": "84",
+            "args": [
+                "http://h/",
+                "//h",
+                "http://h"
+            ]
+        },
+        {
+            "name": "85",
+            "args": [
+                "urn://h#f",
+                "//h",
+                "urn://h"
+            ]
+        },
+        {
+            "name": "86",
+            "args": [
+                "//example.com",
+                "a",
+                "//example.com/a"
+            ]
+        },
+        {
+            "name": "87",
+            "args": [
+                "//example.com//two-slashes",
+                "./",
+                "//example.com//"
+            ]
+        },
+        {
+            "name": "88",
+            "args": [
+                "//example.com",
+                ".//",
+                "//example.com//"
+            ]
+        },
+        {
+            "name": "89",
+            "args": [
+                "//example.com/",
+                ".//",
+                "//example.com//"
+            ]
+        },
+        {
+            "name": "90",
+            "args": [
+                "http://a//b/c",
+                "#s",
+                "http://a//b/c#s"
+            ]
+        },
+        {
+            "name": "91",
+            "args": [
+                "http://a//b/c",
+                "?q",
+                "http://a//b/c?q"
+            ]
+        },
+        {
+            "name": "92",
+            "args": [
+                "http://a//b/c",
+                "x",
+                "http://a//b/x"
+            ]
+        },
+        {
+            "name": "93",
+            "args": [
+                "http://a/b/c",
+                "http://x//y/z",
+                "http://x//y/z"
+            ]
+        },
+        {
+            "name": "94",
+            "args": [
+                "http://a/b/c",
+                "//x//y/z",
+                "http://x//y/z"
+            ]
+        },
+        {
+            "name": "95",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "/..//g",
+                "http://a//g"
+            ]
+        },
+        {
+            "name": "96",
+            "args": [
+                "http://a/b/c/d;p?q",
+                "/..//..//g",
+                "http://a//g"
+            ]
+        },
+        {
+            "name": "97",
+            "args": [
+                "http://a/b",
+                "..//g",
+                "http://a//g"
+            ]
+        },
+        {
+            "name": "98",
+            "args": [
+                "http://a/b",
+                "http://x/..//y",
+                "http://x//y"
+            ]
+        },
+        {
+            "name": "99",
+            "args": [
+                "http://a/b/c",
+                "//h/..//z",
+                "http://h//z"
+            ]
+        },
+        {
+            "name": "100",
+            "args": [
+                "mailto:base",
+                "/..//e/x",
+                "mailto:/.//e/x"
+            ]
+        },
+        {
+            "name": "101",
+            "args": [
+                "mailto:base",
+                "b/..///x",
+                "mailto:/.//x"
+            ]
+        },
+        {
+            "name": "102",
+            "args": [
+                "urn:base/x",
+                "urn:a/..///x",
+                "urn:/.//x"
+            ]
+        },
+        {
+            "name": "103",
+            "args": [
+                "/",
+                "/..//g",
+                "/.//g"
+            ]
+        },
+        {
+            "name": "104",
+            "args": [
+                "/",
+                "//a/b?q#h",
+                "//a/b?q#h"
+            ]
+        },
+        {
+            "name": "105",
+            "args": [
+                "/",
+                "urn:/",
+                "urn:/"
+            ]
+        }
+    ]
+}
