@@ -249,13 +249,16 @@ fn test_generated_content_disposition_name_cannot_smuggle_additional_parts() {
         2,
         count_after_line_start(&serialized, "Content-Disposition: form-data; ", &[""])
     );
-    assert!(!serialized.contains(
-        "\r\n--BOUND\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nadmin"
-    ));
+    assert!(
+        !serialized
+            .contains("\r\n--BOUND\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nadmin")
+    );
     assert!(serialized.contains(&format!(
         "Content-Disposition: form-data; name=\"{escaped_name}\""
     )));
-    assert!(serialized.contains("Content-Disposition: form-data; name=\"realfield\"\r\n\r\nreal-value"));
+    assert!(
+        serialized.contains("Content-Disposition: form-data; name=\"realfield\"\r\n\r\nreal-value")
+    );
 }
 
 #[test]
@@ -453,10 +456,7 @@ fn test_expands_array_contents_with_mixed_scalar_types() {
 fn test_rejects_non_finite_float_contents() {
     for case in provider(CLASS, "nonFiniteFloatContentsProvider") {
         assert_thrown(
-            MultipartStream::new(
-                &elements(vec![field("field", case.args[0].clone())]),
-                None,
-            ),
+            MultipartStream::new(&elements(vec![field("field", case.args[0].clone())]), None),
             "InvalidArgumentException",
             "Cannot create a stream from a non-finite float.",
         );
@@ -579,7 +579,10 @@ fn test_throws_when_zero_filename_used_with_array_contents() {
 fn test_expands_array_contents_with_nested_empty_branches() {
     let b = multipart(vec![field(
         "data",
-        a(vec![("a", Value::Array(PhpArray::new())), ("b", s("value"))]),
+        a(vec![
+            ("a", Value::Array(PhpArray::new())),
+            ("b", s("value")),
+        ]),
     )]);
     let expected = [
         "--boundary\r\n",
@@ -790,7 +793,10 @@ fn test_serializes_files_with_custom_headers() {
     let b = multipart(vec![with_headers(
         "foo",
         file("foo", "/foo/bar.txt"),
-        a(vec![("x-foo", s("bar")), ("content-disposition", s("custom"))]),
+        a(vec![
+            ("x-foo", s("bar")),
+            ("content-disposition", s("custom")),
+        ]),
     )]);
     let expected = [
         "--boundary\r\n",
@@ -917,7 +923,10 @@ fn test_serializes_files_with_custom_headers_and_multiple_values() {
         with_headers(
             "foo",
             file("foo", "/foo/bar.txt"),
-            a(vec![("x-foo", s("bar")), ("content-disposition", s("custom"))]),
+            a(vec![
+                ("x-foo", s("bar")),
+                ("content-disposition", s("custom")),
+            ]),
         ),
         with_headers(
             "foo",

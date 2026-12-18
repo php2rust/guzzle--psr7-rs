@@ -297,9 +297,10 @@ fn closure_source(closure: Closure) -> PumpSource {
 }
 
 /// `Utils::streamFor($resource, $options)`: a stream for a string, a
-/// resource, a stream, an iterator, a callable or null. A PHP object
-/// value is a stream when it holds one ([`stream_to_value`]) and a
-/// callable when it is a `\Closure`.
+/// resource, a stream, an iterator, a callable or null.
+///
+/// A PHP object value is a stream when it holds one
+/// ([`stream_to_value`]) and a callable when it is a `\Closure`.
 pub fn stream_for(resource: StreamSource, options: &PhpArray) -> Result<PsrStream, Thrown> {
     if let StreamSource::Value(Value::Object(object)) = &resource {
         if let Some(stream) = object.downcast_ref::<StreamObject>() {

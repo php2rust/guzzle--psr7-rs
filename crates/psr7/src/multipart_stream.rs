@@ -261,9 +261,9 @@ fn create_element(
         disposition.push(b'"');
         if let Some(filename) = filename {
             disposition.extend_from_slice(b"; filename=\"");
-            disposition.extend_from_slice(&escape_content_disposition_parameter(
-                path::basename(filename),
-            ));
+            disposition.extend_from_slice(&escape_content_disposition_parameter(path::basename(
+                filename,
+            )));
             disposition.push(b'"');
         }
         set(&mut headers, b"Content-Disposition", disposition.into());

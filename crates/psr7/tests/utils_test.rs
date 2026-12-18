@@ -5,10 +5,9 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/UtilsTest.php
 
-use std::any;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::{env, fs, process};
+use std::{any, env, fs, process};
 
 use guzzle_psr7::buffer_stream::BufferStream;
 use guzzle_psr7::dropping_stream::DroppingStream;
@@ -1684,7 +1683,9 @@ fn test_converts_requests_to_strings() {
     .unwrap();
     assert_eq!(
         b"PUT /hi?123 HTTP/1.0\r\nHost: foo.com\r\nBaz: bar\r\nQux: ipsum\r\n\r\nhello",
-        psr7_message::to_string((&request).into()).unwrap().as_bytes()
+        psr7_message::to_string((&request).into())
+            .unwrap()
+            .as_bytes()
     );
 }
 
@@ -1694,7 +1695,9 @@ fn test_converts_responses_to_strings() {
         Response::new(200, &baz_qux(), Some("hello".into()), b"1.0", Some(b"FOO")).unwrap();
     assert_eq!(
         b"HTTP/1.0 200 FOO\r\nBaz: bar\r\nQux: ipsum\r\n\r\nhello",
-        psr7_message::to_string((&response).into()).unwrap().as_bytes()
+        psr7_message::to_string((&response).into())
+            .unwrap()
+            .as_bytes()
     );
 }
 
@@ -1708,7 +1711,9 @@ fn test_correctly_renders_set_cookie_headers_to_string() {
         Response::new(200, &headers, Some("hello".into()), b"1.0", Some(b"FOO")).unwrap();
     assert_eq!(
         b"HTTP/1.0 200 FOO\r\nSet-Cookie: bar\r\nSet-Cookie: baz\r\nSet-Cookie: qux\r\n\r\nhello",
-        psr7_message::to_string((&response).into()).unwrap().as_bytes()
+        psr7_message::to_string((&response).into())
+            .unwrap()
+            .as_bytes()
     );
 }
 
@@ -1735,12 +1740,7 @@ const fn assert_server_request(_: &impl ServerRequestInterface) {}
 
 #[test]
 fn test_modify_request_keep_instance_of_request() {
-    let remove = || {
-        changes().with(
-            "remove_headers",
-            PhpArray::list([s("non-existent")]),
-        )
-    };
+    let remove = || changes().with("remove_headers", PhpArray::list([s("non-existent")]));
     let r1 = get("http://foo.com");
     let r2: Request = utils::modify_request(&r1, remove()).unwrap();
     assert_eq!(b"GET", r2.get_method().as_bytes());
@@ -1898,7 +1898,10 @@ fn test_modify_request_preserves_concrete_request_subclass() {
         b"http://www.example.com/path?a=b",
         modified.get_uri().to_php_string().as_bytes()
     );
-    assert_eq!(b"www.example.com", modified.get_header_line(b"Host").as_bytes());
+    assert_eq!(
+        b"www.example.com",
+        modified.get_header_line(b"Host").as_bytes()
+    );
     assert_eq!(b"1", modified.get_header_line(b"X-Test").as_bytes());
     assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
     assert_eq!(b"2", modified.get_protocol_version().as_bytes());
@@ -1909,7 +1912,14 @@ fn test_modify_request_preserves_concrete_request_subclass() {
 
 /// `new UploadedFile('Test', 100, UPLOAD_ERR_OK)`.
 fn uploaded_test_file() -> PsrUploadedFile {
-    UploadedFile::new(StreamSource::from("Test"), Some(100), UPLOAD_ERR_OK, None, None).unwrap()
+    UploadedFile::new(
+        StreamSource::from("Test"),
+        Some(100),
+        UPLOAD_ERR_OK,
+        None,
+        None,
+    )
+    .unwrap()
 }
 
 #[test]
@@ -1932,22 +1942,25 @@ fn test_modify_request_preserves_concrete_server_request_subclass() {
         .with_query_params(pair("query", s("value")))
         .with_parsed_body(Value::Array(pair("body", s("value"))))
         .unwrap()
-        .with_uploaded_files(vec![(Key::from(0_i64), UploadedFileEntry::File(file.clone()))])
+        .with_uploaded_files(vec![(
+            Key::from(0_i64),
+            UploadedFileEntry::File(file.clone()),
+        )])
         .unwrap()
         .with_attribute(b"attribute", s("value"));
 
-    let modified =
-        utils::modify_request(&request, changes().with("set_headers", pair("X-Test", s("1"))))
-            .unwrap();
+    let modified = utils::modify_request(
+        &request,
+        changes().with("set_headers", pair("X-Test", s("1"))),
+    )
+    .unwrap();
 
     assert_eq!(class_of(&request), class_of(&modified));
     assert_eq!("ctx", modified.property);
     assert_eq!(pair("server", s("value")), modified.get_server_params());
     assert_eq!(pair("cookie", s("value")), modified.get_cookie_params());
     assert_eq!(pair("query", s("value")), modified.get_query_params());
-    assert!(
-        Value::Array(pair("body", s("value"))).identical(&modified.get_parsed_body())
-    );
+    assert!(Value::Array(pair("body", s("value"))).identical(&modified.get_parsed_body()));
     let files = modified.get_uploaded_files();
     assert_eq!(1, files.len());
     assert_eq!(Key::from(0_i64), files[0].0);
@@ -1964,7 +1977,10 @@ fn set_header(request: &ServerRequest, name: &str, value: &str) -> ServerRequest
 #[test]
 fn test_modify_server_request_with_uploaded_files() {
     let request = server_request("http://example.com/bla")
-        .with_uploaded_files(vec![(Key::from(0_i64), UploadedFileEntry::File(uploaded_test_file()))])
+        .with_uploaded_files(vec![(
+            Key::from(0_i64),
+            UploadedFileEntry::File(uploaded_test_file()),
+        )])
         .unwrap();
     let modified_request = set_header(&request, "foo", "bar");
 
@@ -1981,7 +1997,10 @@ fn test_modify_server_request_with_cookies() {
     let request =
         server_request("http://example.com/bla").with_cookie_params(pair("name", s("value")));
     let modified_request = set_header(&request, "foo", "bar");
-    assert_eq!(pair("name", s("value")), modified_request.get_cookie_params());
+    assert_eq!(
+        pair("name", s("value")),
+        modified_request.get_cookie_params()
+    );
 }
 
 #[test]
@@ -1990,9 +2009,7 @@ fn test_modify_server_request_parsed_body() {
         .with_parsed_body(Value::Array(pair("name", s("value"))))
         .unwrap();
     let modified_request = set_header(&request, "foo", "bar");
-    assert!(
-        Value::Array(pair("name", s("value"))).identical(&modified_request.get_parsed_body())
-    );
+    assert!(Value::Array(pair("name", s("value"))).identical(&modified_request.get_parsed_body()));
 }
 
 #[test]
@@ -2000,7 +2017,10 @@ fn test_modify_server_request_query_params() {
     let request =
         server_request("http://example.com/bla").with_query_params(pair("name", s("value")));
     let modified_request = set_header(&request, "foo", "bar");
-    assert_eq!(pair("name", s("value")), modified_request.get_query_params());
+    assert_eq!(
+        pair("name", s("value")),
+        modified_request.get_query_params()
+    );
 }
 
 #[test]
