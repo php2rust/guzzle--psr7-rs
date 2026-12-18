@@ -80,6 +80,10 @@ macro_rules! nullary_setters {
     };
 }
 
+#[expect(
+    clippy::wrong_self_convention,
+    reason = "the builder methods are named after the PHP methods they set"
+)]
 impl FnMethods {
     /// No callables: `[]`.
     pub fn new() -> Self {

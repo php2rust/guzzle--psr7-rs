@@ -257,7 +257,7 @@ fn test_read_throws_timeout_when_remote_exception_times_out() {
 
 #[test]
 fn test_read_throws_when_cache_target_does_not_persist_entire_write() {
-    let lossy_cache = FnStream::decorate(
+    let lossy_cache: PsrStream = FnStream::decorate(
         &stream_for(""),
         FnMethods::new().write(|string| Ok(i64::try_from(string.len()).unwrap().max(1) - 1)),
     );
@@ -461,7 +461,7 @@ fn test_closes_both_streams() {
 fn test_close_is_idempotent_and_closes_remote_and_cache_streams_once() {
     let (remote_closes, cache_closes) = (counter(), counter());
     let remote = FnStream::new(counting_close(FnMethods::new(), &remote_closes));
-    let cache = FnStream::new(counting_close(FnMethods::new(), &cache_closes));
+    let cache: PsrStream = FnStream::new(counting_close(FnMethods::new(), &cache_closes));
 
     let stream = CachingStream::new(remote, Some(cache)).unwrap();
 

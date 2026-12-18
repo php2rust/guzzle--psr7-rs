@@ -11,6 +11,11 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/ErrorScope.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "php-value's error handlers live on one thread: the scope shares its state with its handler"
+)]
+
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -23,6 +28,15 @@ use crate::exception;
 struct State {
     running: Cell<bool>,
     errors: RefCell<Vec<PhpString>>,
+}
+
+/// Clears `running` when the operation returns or panics.
+struct Running<'a>(&'a Cell<bool>);
+
+impl Drop for Running<'_> {
+    fn drop(&mut self) {
+        self.0.set(false);
+    }
 }
 
 /// `GuzzleHttp\Psr7\ErrorScope`.
@@ -70,13 +84,6 @@ impl ErrorScope {
             }
             Ok(false)
         };
-        /// Clears `running` when the operation returns or panics.
-        struct Running<'a>(&'a Cell<bool>);
-        impl Drop for Running<'_> {
-            fn drop(&mut self) {
-                self.0.set(false);
-            }
-        }
         self.state.running.set(true);
         let _running = Running(&self.state.running);
         Ok(error_handler::with_handler(E_ALL, handler, operation))

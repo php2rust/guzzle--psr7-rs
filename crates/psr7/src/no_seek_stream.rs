@@ -2,6 +2,11 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/NoSeekStream.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
+)]
+
 use std::sync::Arc;
 
 use php_value::stream::Resource;
@@ -22,10 +27,6 @@ impl NoSeekStream {
     pub const CLASS: &'static str = "GuzzleHttp\\Psr7\\NoSeekStream";
 
     /// `new NoSeekStream($stream)`.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
-    )]
     pub fn new(stream: PsrStream) -> Arc<Self> {
         Arc::new(Self { stream })
     }

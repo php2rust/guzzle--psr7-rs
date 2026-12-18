@@ -17,6 +17,11 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/InflateStream.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
+)]
+
 use std::mem;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -135,6 +140,7 @@ impl Filter {
     }
 }
 
+#[expect(clippy::struct_excessive_bools, reason = "the flags of PHP's stream")]
 struct InflatedState {
     attached: bool,
     /// PHP's read buffer: decoded bytes not yet read.
@@ -278,6 +284,10 @@ impl StreamInterface for Inflated {
     /// `fseek()`: within the buffer when the target is in it; otherwise
     /// the source is sought and the buffer dropped (the filter keeps its
     /// state, as in PHP).
+    #[expect(
+        clippy::significant_drop_tightening,
+        reason = "the state stays locked while the source moves"
+    )]
     fn seek(&self, offset: i64, whence: Whence) -> Result<(), Thrown> {
         let mut state = self.attached()?;
         let buffered = int(state.buffer.len());
@@ -306,17 +316,15 @@ impl StreamInterface for Inflated {
             .seek(target, whence_set)
             .and_then(|()| self.source.tell());
         state.buffer.clear();
-        match result {
-            Ok(position) => {
-                state.position = position;
-                state.eof = false;
-                Ok(())
-            }
-            Err(_) => Err(exception::runtime(format!(
+        let Ok(position) = result else {
+            return Err(exception::runtime(format!(
                 "Unable to seek to stream position {offset} with whence {}",
                 whence.as_int()
-            ))),
-        }
+            )));
+        };
+        state.position = position;
+        state.eof = false;
+        Ok(())
     }
 
     fn is_writable(&self) -> bool {
@@ -325,6 +333,10 @@ impl StreamInterface for Inflated {
 
     /// `fwrite()` through the wrapper's `stream_write()`: unread buffered
     /// bytes are dropped and the source sought to the position first.
+    #[expect(
+        clippy::significant_drop_tightening,
+        reason = "the state stays locked while the source moves"
+    )]
     fn write(&self, string: &[u8]) -> Result<i64, Thrown> {
         let mut state = self.attached()?;
         if !self.writable {
@@ -386,7 +398,7 @@ impl StreamInterface for Inflated {
     }
 
     fn get_contents(&self) -> Result<PhpString, Thrown> {
-        self.attached()?;
+        drop(self.attached()?);
         let mut contents = Vec::new();
         while !self.eof() {
             let chunk = self.read(int(CHUNK))?;

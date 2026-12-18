@@ -5,7 +5,7 @@
 //! ([`stream::take_warnings`]).
 //!
 //! `hash()` computes the algorithms `md5`, `sha1`, `sha224`, `sha256`,
-//! `sha384`, `sha512` and `crc32b` (with the RustCrypto and crc32fast
+//! `sha384`, `sha512` and `crc32b` (with the `RustCrypto` and `crc32fast`
 //! crates); any other name throws the `ValueError` PHP throws for an
 //! unknown algorithm.
 //!
@@ -58,7 +58,7 @@ pub fn caseless_contains(haystack: &[u8], needle: &[u8]) -> bool {
 }
 
 /// `Utils::caselessEquals($left, $right)`.
-pub fn caseless_equals(left: &[u8], right: &[u8]) -> bool {
+pub const fn caseless_equals(left: &[u8], right: &[u8]) -> bool {
     left.eq_ignore_ascii_case(right)
 }
 
@@ -577,11 +577,10 @@ impl Change {
     /// `get_debug_type($value)`.
     fn debug_type(&self) -> String {
         match self {
-            Self::Value(value) => value.debug_type(),
+            Self::Value(value) | Self::Body(StreamSource::Value(value)) => value.debug_type(),
             Self::Uri(uri) => uri::class_of(uri)
                 .unwrap_or("Psr\\Http\\Message\\UriInterface")
                 .to_owned(),
-            Self::Body(StreamSource::Value(value)) => value.debug_type(),
             Self::Body(StreamSource::Stream(_)) => "Psr\\Http\\Message\\StreamInterface".to_owned(),
             Self::Body(StreamSource::Iterator(_)) => "Iterator".to_owned(),
             Self::Body(StreamSource::Callable(_)) => "Closure".to_owned(),
@@ -830,9 +829,12 @@ fn check_host(uri: &PsrUri, host: &[u8]) -> Result<(), Thrown> {
 }
 
 /// `Utils::modifyRequest($request, $changes)`: a copy of the request with
-/// the changes applied, of the same type. A URI with a host sets the
+/// the changes applied, of the same type.
+///
+/// A URI with a host sets the
 /// `Host` header (with the port unless it is the scheme's standard one),
 /// and cannot be combined with a `Host` entry in `set_headers`.
+#[expect(clippy::too_many_lines, reason = "the steps of the PHP method, in order")]
 pub fn modify_request<R>(request: &R, mut changes: ModifyRequestChanges) -> Result<R, Thrown>
 where
     R: RequestInterface + Clone,

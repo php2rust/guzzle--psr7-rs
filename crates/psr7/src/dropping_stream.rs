@@ -3,6 +3,11 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/DroppingStream.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
+)]
+
 use std::sync::Arc;
 
 use php_value::stream::Resource;
@@ -25,10 +30,6 @@ impl DroppingStream {
 
     /// `new DroppingStream($stream, $maxLength)`: the maximum length must
     /// be a non-negative integer.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
-    )]
     pub fn new(stream: PsrStream, max_length: i64) -> Result<Arc<Self>, Thrown> {
         Ok(Arc::new(Self {
             max_length: integers::assert_non_negative_integer(

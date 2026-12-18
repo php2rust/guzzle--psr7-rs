@@ -301,7 +301,7 @@ fn test_read_returns_bytes_read_before_current_stream_times_out() {
     let timed_out = Arc::new(AtomicBool::new(false));
     let (eof_reads, read_timed_out, metadata_timed_out) =
         (reads.clone(), timed_out.clone(), timed_out);
-    let stream = FnStream::new(
+    let stream: PsrStream = FnStream::new(
         FnMethods::new()
             .is_readable(|| Ok(true))
             .is_seekable(|| Ok(false))
@@ -376,7 +376,7 @@ fn test_throws_exceptions_when_casting_to_string() {
     let (readable_calls, is_readable) = once(true);
     let reads = Arc::new(AtomicUsize::new(0));
     let count = reads.clone();
-    let s = FnStream::new(
+    let s: PsrStream = FnStream::new(
         FnMethods::new()
             .is_seekable(is_seekable)
             .is_readable(is_readable)

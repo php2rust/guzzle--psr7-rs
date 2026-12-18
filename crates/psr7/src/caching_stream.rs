@@ -21,6 +21,7 @@ use crate::stream_decorator_trait::StreamDecoratorTrait;
 use crate::{exception, integers, stream_timeout, utils};
 
 #[derive(Default)]
+#[expect(clippy::struct_excessive_bools, reason = "the flags of PHP's properties")]
 struct State {
     /// Bytes to skip on the remote stream, as a write replaced them.
     skip_read_bytes: i64,

@@ -78,6 +78,7 @@ impl AppendStream {
             state.seekable = false;
         }
         state.streams.push(stream);
+        drop(state);
         Ok(())
     }
 
