@@ -8,11 +8,23 @@ autotests = false
 description = "Port of guzzlehttp/psr7: PSR-7 HTTP message, URI and stream implementations"
 
 [dependencies]
+# Utils::hash(): crc32b.
+crc32fast = "1"
+# InflateStream: zlib with PHP's zlib behavior (zlib-rs, a port of zlib),
+# which can inflate gzip data.
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+# Utils::hash(): md5, sha1 and sha2.
+md-5 = "0.10"
 php-value = { workspace = true }
 psr-http-message = { workspace = true }
+sha1 = "0.10"
+sha2 = "0.10"
 # Uri and Idna trigger symfony/deprecation-contracts deprecations, as
 # upstream requires that package.
 symfony-deprecation-contracts = { workspace = true }
+
+[dev-dependencies]
+rstest = { version = "0.25", default-features = false }
 
 [lints]
 workspace = true
