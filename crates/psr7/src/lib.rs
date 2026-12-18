@@ -19,6 +19,7 @@ pub mod buffer_stream;
 pub mod caching_stream;
 pub mod diagnostic_value;
 pub mod dropping_stream;
+pub mod error_scope;
 pub mod exception;
 pub mod fn_stream;
 pub mod idna;
