@@ -15,6 +15,7 @@ use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::exception::{self, TIMEOUT_EXCEPTION};
 use crate::lock::lock;
+use crate::non_serializable_stream_trait::NonSerializableStreamTrait;
 use crate::{integers, stream_timeout, utils};
 
 /// What the stream's mode allows.
@@ -181,6 +182,10 @@ fn fstat_size(resource: &Resource) -> Option<i64> {
         let _ = stream::take_warnings();
     }
     size
+}
+
+impl NonSerializableStreamTrait for Stream {
+    const CLASS: &'static str = Self::CLASS;
 }
 
 impl StreamInterface for Stream {

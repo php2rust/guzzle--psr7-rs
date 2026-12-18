@@ -14,6 +14,7 @@ use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::buffer_stream::BufferStream;
 use crate::lock::lock;
+use crate::non_serializable_stream_trait::NonSerializableStreamTrait;
 use crate::{exception, integers, utils};
 
 /// The source callable: `function (int $length): string|false|null`.
@@ -89,6 +90,10 @@ impl PumpStream {
             }
         }
     }
+}
+
+impl NonSerializableStreamTrait for PumpStream {
+    const CLASS: &'static str = Self::CLASS;
 }
 
 impl StreamInterface for PumpStream {
