@@ -1,0 +1,856 @@
+{
+    "nonStringSplitListValueProvider": [
+        {
+            "name": "top-level integer",
+            "args": [
+                1
+            ]
+        },
+        {
+            "name": "integer element",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            0,
+                            1
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "mixed element list",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            0,
+                            "ok"
+                        ],
+                        [
+                            1,
+                            1
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "object element",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__stdClass": {
+                                    "__array": []
+                                }
+                            }
+                        ]
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalizeProvider": [
+        {
+            "name": "0",
+            "args": [
+                "",
+                {
+                    "__array": []
+                }
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            0,
+                            "a, b"
+                        ],
+                        [
+                            1,
+                            "c"
+                        ],
+                        [
+                            2,
+                            "d, e"
+                        ]
+                    ]
+                },
+                {
+                    "__array": [
+                        [
+                            0,
+                            "a"
+                        ],
+                        [
+                            1,
+                            "b"
+                        ],
+                        [
+                            2,
+                            "c"
+                        ],
+                        [
+                            3,
+                            "d"
+                        ],
+                        [
+                            4,
+                            "e"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "gzip, br",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "gzip"
+                        ],
+                        [
+                            1,
+                            "br"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "text/plain; q=0.5, text/html, text/x-dvi; q=0.8, text/x-c",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "text/plain; q=0.5"
+                        ],
+                        [
+                            1,
+                            "text/html"
+                        ],
+                        [
+                            2,
+                            "text/x-dvi; q=0.8"
+                        ],
+                        [
+                            3,
+                            "text/x-c"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "\"foo\", \"foo,bar\", \"bar\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "\"foo\""
+                        ],
+                        [
+                            1,
+                            "\"foo,bar\""
+                        ],
+                        [
+                            2,
+                            "\"bar\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "private, community=\"UCI\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"UCI\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "private, community=\"Guzzle,Psr7\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"Guzzle,Psr7\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "private, community=\"Guzzle\\ Psr7\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"Guzzle\\ Psr7\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "private, community=\"Guzzle\\\"Psr7\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"Guzzle\\\"Psr7\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "private, community=\"Guzzle\\\",Psr7\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"Guzzle\\\",Psr7\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "private, community=\"Guzzle\\\\Psr7\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"Guzzle\\\\Psr7\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "private, community=\"Guzzle\\\\\", Psr7",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "private"
+                        ],
+                        [
+                            1,
+                            "community=\"Guzzle\\\\\""
+                        ],
+                        [
+                            2,
+                            "Psr7"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "foo ,bar,",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "foo"
+                        ],
+                        [
+                            1,
+                            "bar"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "foo , ,bar,charlie   ",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "foo"
+                        ],
+                        [
+                            1,
+                            "bar"
+                        ],
+                        [
+                            2,
+                            "charlie"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "<https://example.gitlab.com>; rel=\"first\",\n<https://example.gitlab.com>; rel=\"next\",\n<https://example.gitlab.com>; rel=\"prev\",\n<https://example.gitlab.com>; rel=\"last\",",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "<https://example.gitlab.com>; rel=\"first\""
+                        ],
+                        [
+                            1,
+                            "<https://example.gitlab.com>; rel=\"next\""
+                        ],
+                        [
+                            2,
+                            "<https://example.gitlab.com>; rel=\"prev\""
+                        ],
+                        [
+                            3,
+                            "<https://example.gitlab.com>; rel=\"last\""
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "foo\u000b, \u0000bar",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "foo\u000b"
+                        ],
+                        [
+                            1,
+                            "\u0000bar"
+                        ]
+                    ]
+                }
+            ]
+        }
+    ],
+    "parseParamsProvider": [
+        {
+            "name": "0",
+            "args": [
+                "<http:/.../front.jpeg>; rel=\"front\"; type=\"image/jpeg\", <http://.../back.jpeg>; rel=back; type=\"image/jpeg\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "<http:/.../front.jpeg>"
+                                    ],
+                                    [
+                                        "rel",
+                                        "front"
+                                    ],
+                                    [
+                                        "type",
+                                        "image/jpeg"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "<http://.../back.jpeg>"
+                                    ],
+                                    [
+                                        "rel",
+                                        "back"
+                                    ],
+                                    [
+                                        "type",
+                                        "image/jpeg"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "<http:/.../front.jpeg>; rel=\"front\"; type=\"image/jpeg\",<http://.../back.jpeg>; rel=back; type=\"image/jpeg\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "<http:/.../front.jpeg>"
+                                    ],
+                                    [
+                                        "rel",
+                                        "front"
+                                    ],
+                                    [
+                                        "type",
+                                        "image/jpeg"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "<http://.../back.jpeg>"
+                                    ],
+                                    [
+                                        "rel",
+                                        "back"
+                                    ],
+                                    [
+                                        "type",
+                                        "image/jpeg"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "foo=\"baz\"; bar=123, boo, test=\"123\", foobar=\"foo;bar\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "baz"
+                                    ],
+                                    [
+                                        "bar",
+                                        "123"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "boo"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "__array": [
+                                    [
+                                        "test",
+                                        "123"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            3,
+                            {
+                                "__array": [
+                                    [
+                                        "foobar",
+                                        "foo;bar"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "<http://.../side.jpeg?test=1>; rel=\"side\"; type=\"image/jpeg\",<http://.../side.jpeg?test=2>; rel=side; type=\"image/jpeg\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "<http://.../side.jpeg?test=1>"
+                                    ],
+                                    [
+                                        "rel",
+                                        "side"
+                                    ],
+                                    [
+                                        "type",
+                                        "image/jpeg"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "<http://.../side.jpeg?test=2>"
+                                    ],
+                                    [
+                                        "rel",
+                                        "side"
+                                    ],
+                                    [
+                                        "type",
+                                        "image/jpeg"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "",
+                {
+                    "__array": []
+                }
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "foo=\"a;b\"; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a;b"
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "foo=\"a;b\\\"c\"; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a;b\\\"c"
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "foo=\"a;b\\\"c\"",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a;b\\\"c"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "foo=\"a\\\";b\"; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a\\\";b"
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "foo=\"a\\\\;b\"; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a\\\\;b"
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "foo=\"a=b\"; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a=b"
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "foo=\"=\"; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "="
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "foo=a=b==; bar=baz",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "a=b=="
+                                    ],
+                                    [
+                                        "bar",
+                                        "baz"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "foo=bar;;baz=qux",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "bar"
+                                    ],
+                                    [
+                                        "baz",
+                                        "qux"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "foo=bar; ;baz=qux",
+                {
+                    "__array": [
+                        [
+                            0,
+                            {
+                                "__array": [
+                                    [
+                                        "foo",
+                                        "bar"
+                                    ],
+                                    [
+                                        0,
+                                        ""
+                                    ],
+                                    [
+                                        "baz",
+                                        "qux"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            ]
+        }
+    ]
+}
