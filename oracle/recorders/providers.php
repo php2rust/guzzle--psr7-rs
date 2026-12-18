@@ -3,6 +3,10 @@
 // Rust tests that run the same cases.
 //
 //   php oracle/recorders/providers.php UriTest > crates/psr7/tests/data/providers/UriTest.json
+//   php oracle/recorders/providers.php ServerRequestTest PROVIDER... > ...
+//
+// With provider names after the class, only those are recorded (for a
+// class whose other providers build objects).
 //
 // The test file is loaded against a stub PHPUnit TestCase, with the package
 // classes autoloaded from upstream/ (psr/http-message 2.0, 402d35bc, cloned
@@ -23,7 +27,7 @@ namespace {
     $class = $argv[1] ?? '';
     $file = __DIR__ . "/../../upstream/guzzlehttp/psr7/tests/$class.php";
     if ($class === '' || !is_file($file)) {
-        fwrite(STDERR, "usage: php providers.php TEST_CLASS\n");
+        fwrite(STDERR, "usage: php providers.php TEST_CLASS [PROVIDER...]\n");
         exit(2);
     }
     spl_autoload_register(function (string $name): void {
@@ -38,6 +42,9 @@ namespace {
     $source = file_get_contents($file);
     preg_match_all('/@dataProvider\s+(\w+)|#\[DataProvider\(\'(\w+)\'\)\]/', $source, $matches);
     $names = array_values(array_unique(array_filter(array_merge($matches[1], $matches[2]))));
+    if (count($argv) > 2) {
+        $names = array_values(array_intersect($names, array_slice($argv, 2)));
+    }
     sort($names);
 
     function encode(mixed $value): mixed
