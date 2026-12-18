@@ -1,0 +1,18 @@
+{
+    "deprecatedUriStringProvider": [
+        {
+            "name": "non-ASCII host",
+            "args": [
+                "https://\u044f\u043d\u0434\u0435\u043a\u0441.\u0440\u0444/",
+                "\u044f\u043d\u0434\u0435\u043a\u0441.\u0440\u0444"
+            ]
+        },
+        {
+            "name": "host and port",
+            "args": [
+                "example.com:8080/path",
+                "example.com"
+            ]
+        }
+    ]
+}

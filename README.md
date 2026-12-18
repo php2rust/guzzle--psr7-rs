@@ -25,8 +25,8 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 313 | 21 | 639 |
-| **Total** | 973 | 313 | 21 | 639 |
+| guzzlehttp/psr7 | 973 | 560 | 21 | 392 |
+| **Total** | 973 | 560 | 21 | 392 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
 symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
@@ -34,7 +34,11 @@ symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
 RFC 3986, 9110 and 9112 checks, `DiagnosticValue`, `Integers`, `Request`
 and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
 `BufferStream`, `StreamTimeout`, `TimeoutException` and the stream parts
-of `Utils` (`streamFor`, `tryFopen`, `tryGetContents`, `copyToString`). A
+of `Utils` (`streamFor`, `tryFopen`, `tryGetContents`, `copyToString`),
+`Message` (with `MessageParser`), `Header`, `Query`, `MimeType`,
+`UriNormalizer`, `UriComparator`, `ServerRequest` (with
+`ServerRequestGlobalsFactory` and `UploadedFileNormalizer`),
+`UploadedFile` and `HttpFactory`. A
 message is a Rust value: a `with*()` call that changes nothing gives a
 copy that shares the URI and body. A stream is a `psr_http_message::Stream`
 over a `php_value::stream::Resource`. A URI
@@ -49,6 +53,31 @@ upstream tests are recorded with `oracle/recorders/providers.php` into
 `crates/psr7/tests/data/providers/`. The manifest does not list the
 tests that upstream inherits from php-http/psr7-integration-tests and
 http-interop/http-factory-tests (those packages are not checked out).
+
+`ServerRequest::fromGlobals()` reads no process state: the caller passes
+the superglobals, the `php://input` body and what
+`apache_request_headers()` returns as a `server_request::Globals`. The
+body is a seekable `php://temp` stream over that input, where upstream
+has a `CachingStream` over a `LazyOpenStream`, and `UploadedFile` opens
+its file (`getStream()`) and the target of a stream-backed `moveTo()`
+when called, where upstream opens a `LazyOpenStream` on first use; those
+decorators are not ported yet. `moveTo()` of a file-backed upload renames
+the file, as upstream does under the CLI SAPI. `HttpFactory` implements
+the psr-http-factory request, server request, uploaded file and URI
+factory traits; `createResponse()`, `createStream()` and
+`createStreamFromResource()` can throw, which psr-http-factory's
+`ResponseFactoryInterface` and `StreamFactoryInterface` cannot express,
+so they are `HttpFactory` methods that return the error. The MIME type
+table is data (`crates/psr7/src/mime_types.tsv`, recorded from upstream
+with `oracle/recorders/mime_types.php`).
+
+Pending besides the classes not ported yet: `HeaderTest::testParseReportsPcreFailures`
+(`pcre.backtrack_limit` has no equivalent),
+`MessageTest::testMessageBodySummaryPropagatesOverflow` (psr-http-message's
+`StreamInterface::get_size()` cannot throw),
+`UploadedFileTest::testGetStreamReturnsStreamForFile` (reads a property of
+`LazyOpenStream`) and `ServerRequestFromGlobalsTest::testBodyExists`
+(needs PHP's built-in web server).
 
 Not applicable: stream tests that need `popen()`, `gzopen()`, a PHP user
 stream wrapper (`PhpStreamMock`, `StreamWrapper`) or `unserialize()`,
