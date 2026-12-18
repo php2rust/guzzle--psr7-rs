@@ -19,10 +19,12 @@ pub const TIMEOUT_EXCEPTION: &str = "GuzzleHttp\\Psr7\\Exception\\TimeoutExcepti
 
 /// The parents of the exception classes this package throws, for
 /// `instanceof` checks: each class with its parent class.
-pub const PARENTS: [(&str, &str); 10] = [
+pub const PARENTS: [(&str, &str); 12] = [
     (MALFORMED_URI_EXCEPTION, "InvalidArgumentException"),
     (TIMEOUT_EXCEPTION, "RuntimeException"),
     ("InvalidArgumentException", "LogicException"),
+    ("BadMethodCallException", "BadFunctionCallException"),
+    ("BadFunctionCallException", "LogicException"),
     ("LogicException", "Exception"),
     ("RuntimeException", "Exception"),
     ("OverflowException", "RuntimeException"),

@@ -14,20 +14,32 @@
 
 #![forbid(unsafe_code)]
 
+pub mod append_stream;
 pub mod buffer_stream;
+pub mod caching_stream;
 pub mod diagnostic_value;
+pub mod dropping_stream;
+pub mod error_scope;
 pub mod exception;
+pub mod fn_stream;
 pub mod idna;
+pub mod inflate_stream;
 pub mod integers;
+pub mod lazy_open_stream;
+pub mod limit_stream;
 mod lock;
 pub mod message_trait;
+pub mod no_seek_stream;
+pub mod non_serializable_stream_trait;
 pub mod pump_stream;
+pub mod read_failure_capturing_stream;
 pub mod request;
 pub mod response;
 pub mod rfc3986;
 pub mod rfc9110;
 pub mod rfc9112;
 pub mod stream;
+pub mod stream_decorator_trait;
 pub mod stream_timeout;
 pub mod uri;
 pub mod uri_parser;

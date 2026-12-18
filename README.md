@@ -25,16 +25,19 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 313 | 21 | 639 |
-| **Total** | 973 | 313 | 21 | 639 |
+| guzzlehttp/psr7 | 973 | 570 | 21 | 382 |
+| **Total** | 973 | 570 | 21 | 382 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
 symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
 `Uri` (with `UriParser`, `UriResolver`, `UriRedactor` and `Idna`), the
 RFC 3986, 9110 and 9112 checks, `DiagnosticValue`, `Integers`, `Request`
 and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
-`BufferStream`, `StreamTimeout`, `TimeoutException` and the stream parts
-of `Utils` (`streamFor`, `tryFopen`, `tryGetContents`, `copyToString`). A
+`BufferStream`, `StreamTimeout`, `TimeoutException`, the stream
+decorators (`AppendStream`, `CachingStream`, `DroppingStream`, `FnStream`,
+`InflateStream`, `LazyOpenStream`, `LimitStream`, `NoSeekStream`, with
+`StreamDecoratorTrait` and `NonSerializableStreamTrait`), `ErrorScope` and
+`Utils` but its `Message` and `ServerRequest` parts. A
 message is a Rust value: a `with*()` call that changes nothing gives a
 copy that shares the URI and body. A stream is a `psr_http_message::Stream`
 over a `php_value::stream::Resource`. A URI
@@ -49,6 +52,13 @@ upstream tests are recorded with `oracle/recorders/providers.php` into
 `crates/psr7/tests/data/providers/`. The manifest does not list the
 tests that upstream inherits from php-http/psr7-integration-tests and
 http-interop/http-factory-tests (those packages are not checked out).
+
+`InflateStream` inflates with flate2 (zlib-rs) as PHP's `zlib.inflate`
+filter does over a `StreamWrapper` resource, which php-value cannot make:
+`InflateStream::detach()` gives no resource. `StreamWrapper` itself is not
+ported. `ErrorScope` has php-value's `E_WARNING`, `E_NOTICE` and
+`E_DEPRECATED` errors only, and no `@`, `error_reporting()` or previous
+handler.
 
 Not applicable: stream tests that need `popen()`, `gzopen()`, a PHP user
 stream wrapper (`PhpStreamMock`, `StreamWrapper`) or `unserialize()`,
