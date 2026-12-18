@@ -1,7 +1,8 @@
 //! Port of tests/IdnaTest.php.
 //!
-//! The tests that require ext-intl stay pending: the oracle PHP has no
-//! intl, and this port behaves as upstream does without it.
+//! The tests that require ext-intl stay pending: the `idna` crate does not
+//! give what PHP with intl gives (see README), and this port behaves as
+//! upstream does without intl.
 //!
 //! Upstream: guzzlehttp/psr7 tests/IdnaTest.php
 

@@ -1,0 +1,260 @@
+{
+    "invalidCustomBoundaryProvider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "seventy one bytes",
+            "args": [
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+        },
+        {
+            "name": "trailing space",
+            "args": [
+                "abc "
+            ]
+        },
+        {
+            "name": "carriage return",
+            "args": [
+                "abc\rdef"
+            ]
+        },
+        {
+            "name": "line feed",
+            "args": [
+                "abc\ndef"
+            ]
+        },
+        {
+            "name": "nul",
+            "args": [
+                "abc\u0000def"
+            ]
+        },
+        {
+            "name": "quote",
+            "args": [
+                "abc\"def"
+            ]
+        },
+        {
+            "name": "backslash",
+            "args": [
+                "abc\\def"
+            ]
+        },
+        {
+            "name": "semicolon",
+            "args": [
+                "abc;def"
+            ]
+        },
+        {
+            "name": "non ascii",
+            "args": [
+                "abc\u00e9def"
+            ]
+        }
+    ],
+    "invalidCustomPartHeaderNameProvider": [
+        {
+            "name": "empty",
+            "args": [
+                "",
+                "Invalid multipart part header name: "
+            ]
+        },
+        {
+            "name": "space",
+            "args": [
+                "Bad Header",
+                "Invalid multipart part header name: Bad Header"
+            ]
+        },
+        {
+            "name": "carriage return",
+            "args": [
+                "Bad\rHeader",
+                "Invalid multipart part header name: Bad\\x0DHeader"
+            ]
+        },
+        {
+            "name": "line feed",
+            "args": [
+                "Bad\nHeader",
+                "Invalid multipart part header name: Bad\\x0AHeader"
+            ]
+        }
+    ],
+    "invalidCustomPartHeaderValueProvider": [
+        {
+            "name": "carriage return",
+            "args": [
+                "ok\rX-Injected: yes",
+                "Multipart part header \"X-Test\" must not contain CR or LF characters."
+            ]
+        },
+        {
+            "name": "line feed",
+            "args": [
+                "ok\nX-Injected: yes",
+                "Multipart part header \"X-Test\" must not contain CR or LF characters."
+            ]
+        },
+        {
+            "name": "nul",
+            "args": [
+                "ok\u0000bad",
+                "Multipart part header \"X-Test\" contains an invalid control character."
+            ]
+        }
+    ],
+    "nonFiniteFloatContentsProvider": [
+        {
+            "name": "NAN",
+            "args": [
+                {
+                    "__float": "NAN"
+                }
+            ]
+        },
+        {
+            "name": "INF",
+            "args": [
+                {
+                    "__float": "INF"
+                }
+            ]
+        },
+        {
+            "name": "-INF",
+            "args": [
+                {
+                    "__float": "-INF"
+                }
+            ]
+        }
+    ],
+    "unstringableCustomHeaderValueProvider": [
+        {
+            "name": "array",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            0,
+                            "value"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "object",
+            "args": [
+                {
+                    "__stdClass": {
+                        "__array": []
+                    }
+                }
+            ]
+        }
+    ],
+    "validCustomBoundaryProvider": [
+        {
+            "name": "letters and digits",
+            "args": [
+                "abc123"
+            ]
+        },
+        {
+            "name": "zero",
+            "args": [
+                "0"
+            ]
+        },
+        {
+            "name": "apostrophe",
+            "args": [
+                "abc'def"
+            ]
+        },
+        {
+            "name": "parentheses",
+            "args": [
+                "abc(def)"
+            ]
+        },
+        {
+            "name": "plus",
+            "args": [
+                "abc+def"
+            ]
+        },
+        {
+            "name": "underscore",
+            "args": [
+                "abc_def"
+            ]
+        },
+        {
+            "name": "comma",
+            "args": [
+                "abc,def"
+            ]
+        },
+        {
+            "name": "hyphen",
+            "args": [
+                "abc-def"
+            ]
+        },
+        {
+            "name": "period",
+            "args": [
+                "abc.def"
+            ]
+        },
+        {
+            "name": "slash",
+            "args": [
+                "abc/def"
+            ]
+        },
+        {
+            "name": "colon",
+            "args": [
+                "abc:def"
+            ]
+        },
+        {
+            "name": "equals",
+            "args": [
+                "abc=def"
+            ]
+        },
+        {
+            "name": "question mark",
+            "args": [
+                "abc?def"
+            ]
+        },
+        {
+            "name": "internal space",
+            "args": [
+                "abc def"
+            ]
+        },
+        {
+            "name": "seventy bytes",
+            "args": [
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+        }
+    ]
+}

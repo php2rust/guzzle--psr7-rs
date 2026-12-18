@@ -25,8 +25,8 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 817 | 21 | 135 |
-| **Total** | 973 | 817 | 21 | 135 |
+| guzzlehttp/psr7 | 973 | 885 | 21 | 67 |
+| **Total** | 973 | 885 | 21 | 67 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
 symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
@@ -38,7 +38,7 @@ decorators (`AppendStream`, `CachingStream`, `DroppingStream`, `FnStream`,
 `InflateStream`, `LazyOpenStream`, `LimitStream`, `NoSeekStream`, with
 `StreamDecoratorTrait` and `NonSerializableStreamTrait`), `ErrorScope`,
 `Utils`, `Message` (with `MessageParser`), `Header`, `Query`, `MimeType`,
-`UriNormalizer`, `UriComparator`, `ServerRequest` (with
+`MultipartStream`, `UriNormalizer`, `UriComparator`, `ServerRequest` (with
 `ServerRequestGlobalsFactory` and `UploadedFileNormalizer`),
 `UploadedFile` and `HttpFactory`. A
 message is a Rust value: a `with*()` call that changes nothing gives a
@@ -50,7 +50,13 @@ exceptions upstream throws, as `php_value::Thrown`.
 
 `Idna` behaves as upstream does without ext-intl (the oracle PHP has no
 intl): converting a non-ASCII host throws `RuntimeException`. The 12
-`IdnaTest` tests that require intl stay pending. Data providers of the
+`IdnaTest` tests that require intl stay pending: the `idna` crate does
+not give what PHP 8.4 with intl (ICU 72.1) gives. It has no transitional
+processing (`faß.de` without `IDNA_NONTRANSITIONAL_TO_ASCII`), always
+checks bidi and CONTEXTJ (`aא.example`, `exam\u{200D}ple.com` with
+options that leave them out), follows a newer Unicode (`ẞ.example` is
+`xn--zca.example`, ICU 72 gives `ss.example`) and does not report the
+`IDNA_ERROR_*` flags upstream puts in its message. Data providers of the
 upstream tests are recorded with `oracle/recorders/providers.php` into
 `crates/psr7/tests/data/providers/`. The manifest does not list the
 tests that upstream inherits from php-http/psr7-integration-tests and
@@ -83,11 +89,16 @@ methods that return the error. The MIME type table is data
 Pending besides the classes not ported yet:
 `HeaderTest::testParseReportsPcreFailures` (`pcre.backtrack_limit` has no
 equivalent), `MessageTest::testMessageBodySummaryPropagatesOverflow`
-(psr-http-message's `StreamInterface::get_size()` cannot throw),
-`UploadedFileTest::testGetStreamReturnsStreamForFile` (reads
-`LazyOpenStream`'s private `filename` by reflection) and
+(psr-http-message's `StreamInterface::get_size()` cannot throw) and
 `ServerRequestFromGlobalsTest::testBodyExists` (needs PHP's built-in web
-server).
+server). `UploadedFileTest::testGetStreamReturnsStreamForFile` reads
+`LazyOpenStream`'s private `filename` by reflection: here
+`LazyOpenStream::downcast()` and `filename()`.
+
+`MultipartStream` takes its elements as the PHP array upstream takes; a
+stream in it is a `utils::stream_to_value()` object and a callable a
+php-value `Closure`, which `Utils::streamFor()` accepts. The default
+boundary comes from `getrandom` (`random_bytes()`).
 
 Not applicable: stream tests that need `popen()`, `gzopen()`, a PHP user
 stream wrapper (`PhpStreamMock`, `StreamWrapper`) or `unserialize()`,

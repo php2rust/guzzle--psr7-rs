@@ -3,9 +3,6 @@
 //! `serialize($stream)` is the stream's `serialize()`; `unserialize()` of
 //! an object of the class is the class's `unserialize()`.
 //!
-//! The `MultipartStream` cases are missing: `MultipartStream` is not ported
-//! yet (it needs `MimeType`), so the two rows stay pending.
-//!
 //! Upstream: guzzlehttp/psr7 tests/NonSerializableStreamTraitTest.php
 
 use std::io::Write;
@@ -20,6 +17,7 @@ use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::inflate_stream::InflateStream;
 use guzzle_psr7::lazy_open_stream::LazyOpenStream;
 use guzzle_psr7::limit_stream::LimitStream;
+use guzzle_psr7::multipart_stream::MultipartStream;
 use guzzle_psr7::no_seek_stream::NoSeekStream;
 use guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
 use guzzle_psr7::pump_stream::PumpStream;
@@ -71,6 +69,10 @@ type Serialize = fn() -> Result<PhpArray, Thrown>;
     LimitStream::CLASS,
     || LimitStream::new(stream_for(b"body"), 1, 0).unwrap().serialize()
 )]
+#[case::multipart_stream(
+    MultipartStream::CLASS,
+    || MultipartStream::new(&PhpArray::new(), Some(b"guard")).unwrap().serialize()
+)]
 #[case::no_seek_stream(
     NoSeekStream::CLASS,
     || NoSeekStream::new(stream_for(b"body")).serialize()
@@ -110,6 +112,7 @@ fn unserialize<T: NonSerializableStreamTrait>() -> Result<(), Thrown> {
 #[case::dropping_stream(DroppingStream::CLASS, unserialize::<DroppingStream>)]
 #[case::inflate_stream(InflateStream::CLASS, unserialize::<InflateStream>)]
 #[case::limit_stream(LimitStream::CLASS, unserialize::<LimitStream>)]
+#[case::multipart_stream(MultipartStream::CLASS, unserialize::<MultipartStream>)]
 #[case::no_seek_stream(NoSeekStream::CLASS, unserialize::<NoSeekStream>)]
 #[case::stream(Stream::CLASS, unserialize::<Stream>)]
 fn test_do_not_allow_unserialization(#[case] class: &str, #[case] unserialize: Unserialize) {

@@ -13,6 +13,8 @@ crc32fast = "1"
 # InflateStream: zlib with PHP's zlib behavior (zlib-rs, a port of zlib),
 # which can inflate gzip data.
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+# MultipartStream: random_bytes() for the default boundary.
+getrandom = "0.3"
 # Utils::hash(): md5, sha1 and sha2.
 md-5 = "0.10"
 php-value = { workspace = true }

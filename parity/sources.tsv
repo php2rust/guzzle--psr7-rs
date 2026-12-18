@@ -19,6 +19,7 @@ crates/psr7/src/message.rs	guzzlehttp/psr7	src/Message.php	6f23394b2526b93712bd7
 crates/psr7/src/message_parser.rs	guzzlehttp/psr7	src/MessageParser.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/src/message_trait.rs	guzzlehttp/psr7	src/MessageTrait.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/src/mime_type.rs	guzzlehttp/psr7	src/MimeType.php	6f23394b2526b93712bd77d2036243304c90beaa
+crates/psr7/src/multipart_stream.rs	guzzlehttp/psr7	src/MultipartStream.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/src/no_seek_stream.rs	guzzlehttp/psr7	src/NoSeekStream.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/src/non_serializable_stream_trait.rs	guzzlehttp/psr7	src/NonSerializableStreamTrait.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/src/pump_stream.rs	guzzlehttp/psr7	src/PumpStream.php	6f23394b2526b93712bd77d2036243304c90beaa
@@ -59,6 +60,7 @@ crates/psr7/tests/lazy_open_stream_test.rs	guzzlehttp/psr7	tests/LazyOpenStreamT
 crates/psr7/tests/limit_stream_test.rs	guzzlehttp/psr7	tests/LimitStreamTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/message_test.rs	guzzlehttp/psr7	tests/MessageTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/mime_type_test.rs	guzzlehttp/psr7	tests/MimeTypeTest.php	6f23394b2526b93712bd77d2036243304c90beaa
+crates/psr7/tests/multipart_stream_test.rs	guzzlehttp/psr7	tests/MultipartStreamTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/no_seek_stream_test.rs	guzzlehttp/psr7	tests/NoSeekStreamTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/non_serializable_stream_trait_test.rs	guzzlehttp/psr7	tests/NonSerializableStreamTraitTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/pump_stream_test.rs	guzzlehttp/psr7	tests/PumpStreamTest.php	6f23394b2526b93712bd77d2036243304c90beaa

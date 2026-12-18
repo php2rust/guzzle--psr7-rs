@@ -27,6 +27,7 @@ mod lazy_open_stream_test;
 mod limit_stream_test;
 mod message_test;
 mod mime_type_test;
+mod multipart_stream_test;
 mod no_seek_stream_test;
 mod non_serializable_stream_trait_test;
 mod pump_stream_test;

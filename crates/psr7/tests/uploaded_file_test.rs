@@ -12,6 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, fs, process};
 
 use guzzle_psr7::exception;
+use guzzle_psr7::lazy_open_stream::LazyOpenStream;
 use guzzle_psr7::stream::Stream;
 use guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
 use guzzle_psr7::utils::{self, StreamSource};
@@ -186,6 +187,24 @@ fn test_get_stream_returns_wrapped_php_stream() {
     .unwrap();
     let upload_stream = upload.get_stream().unwrap().detach().unwrap();
     assert_eq!(stream.id(), upload_stream.id());
+}
+
+/// `ReflectionProperty($stream, 'filename')`: the stream is a
+/// `LazyOpenStream` and this is its `$filename`.
+#[test]
+fn test_get_stream_returns_stream_for_file() {
+    let stream = TempFile::new("stream_file");
+    let upload = UploadedFile::new(
+        StreamSource::from(PhpString::from(stream.name())),
+        Some(0),
+        UPLOAD_ERR_OK,
+        None,
+        None,
+    )
+    .unwrap();
+    let upload_stream = upload.get_stream().unwrap();
+    let r = LazyOpenStream::downcast(&upload_stream).unwrap();
+    assert_eq!(stream.name(), r.filename());
 }
 
 #[test]

@@ -7,23 +7,28 @@
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::{env, fs, process};
+use std::{any, env, fs, process};
 
 use guzzle_psr7::buffer_stream::BufferStream;
 use guzzle_psr7::dropping_stream::DroppingStream;
 use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use guzzle_psr7::message as psr7_message;
 use guzzle_psr7::no_seek_stream::NoSeekStream;
 use guzzle_psr7::request::Request;
+use guzzle_psr7::response::Response;
+use guzzle_psr7::server_request::ServerRequest;
 use guzzle_psr7::stream::Stream;
+use guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
 use guzzle_psr7::uri::{self, Uri};
 use guzzle_psr7::utils::{self, ModifyRequestChanges, StreamSource};
 use md5::{Digest, Md5};
 use php_value::object::{StdClass, StringableObject};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{
-    MessageInterface, RequestInterface, Stream as PsrStream, StreamInterface, Uri as PsrUri,
-    UriInterface, Whence,
+    HeaderValue, Headers, MessageInterface, RequestInterface, ServerRequestInterface,
+    Stream as PsrStream, StreamInterface, UploadedFile as PsrUploadedFile, UploadedFileEntry,
+    UploadedFiles, Uri as PsrUri, UriInterface, Whence,
 };
 use rstest::rstest;
 
@@ -1016,7 +1021,7 @@ fn line(request: &Request, name: &str) -> Vec<u8> {
 }
 
 /// `assertSame($r1, $r2)` for a value type: the same state, URI and body.
-fn is_same(r1: &Request, r2: &Request) -> bool {
+fn is_same(r1: &impl RequestInterface, r2: &impl RequestInterface) -> bool {
     r1.get_method() == r2.get_method()
         && Arc::ptr_eq(&r1.get_uri(), &r2.get_uri())
         && r1.get_headers() == r2.get_headers()
@@ -1657,4 +1662,370 @@ fn test_caseless_remove(
         expected,
         utils::caseless_remove(&PhpArray::list(keys), &data)
     );
+}
+
+/// `['Baz' => 'bar', 'Qux' => 'ipsum']`.
+fn baz_qux() -> PhpArray {
+    let mut headers = pair("Baz", s("bar"));
+    headers.insert("Qux", s("ipsum"));
+    headers
+}
+
+#[test]
+fn test_converts_requests_to_strings() {
+    let request = Request::new(
+        b"PUT",
+        "http://foo.com/hi?123",
+        &baz_qux(),
+        Some("hello".into()),
+        b"1.0",
+    )
+    .unwrap();
+    assert_eq!(
+        b"PUT /hi?123 HTTP/1.0\r\nHost: foo.com\r\nBaz: bar\r\nQux: ipsum\r\n\r\nhello",
+        psr7_message::to_string((&request).into())
+            .unwrap()
+            .as_bytes()
+    );
+}
+
+#[test]
+fn test_converts_responses_to_strings() {
+    let response =
+        Response::new(200, &baz_qux(), Some("hello".into()), b"1.0", Some(b"FOO")).unwrap();
+    assert_eq!(
+        b"HTTP/1.0 200 FOO\r\nBaz: bar\r\nQux: ipsum\r\n\r\nhello",
+        psr7_message::to_string((&response).into())
+            .unwrap()
+            .as_bytes()
+    );
+}
+
+#[test]
+fn test_correctly_renders_set_cookie_headers_to_string() {
+    let headers = pair(
+        "Set-Cookie",
+        Value::Array(PhpArray::list([s("bar"), s("baz"), s("qux")])),
+    );
+    let response =
+        Response::new(200, &headers, Some("hello".into()), b"1.0", Some(b"FOO")).unwrap();
+    assert_eq!(
+        b"HTTP/1.0 200 FOO\r\nSet-Cookie: bar\r\nSet-Cookie: baz\r\nSet-Cookie: qux\r\n\r\nhello",
+        psr7_message::to_string((&response).into())
+            .unwrap()
+            .as_bytes()
+    );
+}
+
+/// `new ServerRequest('GET', $uri)`.
+fn server_request(uri: &str) -> ServerRequest {
+    ServerRequest::new(b"GET", uri, &PhpArray::new(), None, b"1.1", PhpArray::new()).unwrap()
+}
+
+#[test]
+fn test_returns_as_is_when_no_changes() {
+    let r1 = get("http://foo.com");
+    let r2 = utils::modify_request(&r1, changes()).unwrap();
+    assert!(is_same(&r1, &r2));
+
+    let r1 = server_request("http://foo.com");
+    let r2 = utils::modify_request(&r1, changes()).unwrap();
+    assert!(is_same(&r1, &r2));
+    assert_eq!(r1.get_attributes(), r2.get_attributes());
+    assert_eq!(r1.get_server_params(), r2.get_server_params());
+}
+
+/// `assertInstanceOf(ServerRequestInterface::class, $request)`.
+const fn assert_server_request(_: &impl ServerRequestInterface) {}
+
+#[test]
+fn test_modify_request_keep_instance_of_request() {
+    let remove = || changes().with("remove_headers", PhpArray::list([s("non-existent")]));
+    let r1 = get("http://foo.com");
+    let r2: Request = utils::modify_request(&r1, remove()).unwrap();
+    assert_eq!(b"GET", r2.get_method().as_bytes());
+
+    let r1 = server_request("http://foo.com");
+    let r2 = utils::modify_request(&r1, remove()).unwrap();
+    assert_server_request(&r2);
+}
+
+/// An anonymous subclass of `Request` or `ServerRequest` with a private
+/// property of its own (`$userId`, `$context`): the parent's methods,
+/// returning the subclass.
+#[derive(Clone)]
+struct Subclass<R> {
+    parent: R,
+    property: String,
+}
+
+impl<R: Clone> Subclass<R> {
+    /// `clone $this` with the parent's part replaced.
+    fn with(&self, parent: R) -> Self {
+        Self {
+            parent,
+            property: self.property.clone(),
+        }
+    }
+}
+
+impl<R: MessageInterface + Clone> MessageInterface for Subclass<R> {
+    fn get_protocol_version(&self) -> PhpString {
+        self.parent.get_protocol_version()
+    }
+    fn with_protocol_version(&self, version: &[u8]) -> Self {
+        self.with(self.parent.with_protocol_version(version))
+    }
+    fn get_headers(&self) -> Headers {
+        self.parent.get_headers()
+    }
+    fn has_header(&self, name: &[u8]) -> bool {
+        self.parent.has_header(name)
+    }
+    fn get_header(&self, name: &[u8]) -> Vec<PhpString> {
+        self.parent.get_header(name)
+    }
+    fn get_header_line(&self, name: &[u8]) -> PhpString {
+        self.parent.get_header_line(name)
+    }
+    fn with_header(&self, name: &[u8], value: HeaderValue) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_header(name, value)?))
+    }
+    fn with_added_header(&self, name: &[u8], value: HeaderValue) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_added_header(name, value)?))
+    }
+    fn without_header(&self, name: &[u8]) -> Self {
+        self.with(self.parent.without_header(name))
+    }
+    fn get_body(&self) -> PsrStream {
+        self.parent.get_body()
+    }
+    fn with_body(&self, body: PsrStream) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_body(body)?))
+    }
+}
+
+impl<R: RequestInterface + Clone> RequestInterface for Subclass<R> {
+    fn get_request_target(&self) -> PhpString {
+        self.parent.get_request_target()
+    }
+    fn with_request_target(&self, request_target: &[u8]) -> Self {
+        self.with(self.parent.with_request_target(request_target))
+    }
+    fn get_method(&self) -> PhpString {
+        self.parent.get_method()
+    }
+    fn with_method(&self, method: &[u8]) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_method(method)?))
+    }
+    fn get_uri(&self) -> PsrUri {
+        self.parent.get_uri()
+    }
+    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Self {
+        self.with(self.parent.with_uri(uri, preserve_host))
+    }
+}
+
+impl<R: ServerRequestInterface + Clone> ServerRequestInterface for Subclass<R> {
+    fn get_server_params(&self) -> PhpArray {
+        self.parent.get_server_params()
+    }
+    fn get_cookie_params(&self) -> PhpArray {
+        self.parent.get_cookie_params()
+    }
+    fn with_cookie_params(&self, cookies: PhpArray) -> Self {
+        self.with(self.parent.with_cookie_params(cookies))
+    }
+    fn get_query_params(&self) -> PhpArray {
+        self.parent.get_query_params()
+    }
+    fn with_query_params(&self, query: PhpArray) -> Self {
+        self.with(self.parent.with_query_params(query))
+    }
+    fn get_uploaded_files(&self) -> UploadedFiles {
+        self.parent.get_uploaded_files()
+    }
+    fn with_uploaded_files(&self, uploaded_files: UploadedFiles) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_uploaded_files(uploaded_files)?))
+    }
+    fn get_parsed_body(&self) -> Value {
+        self.parent.get_parsed_body()
+    }
+    fn with_parsed_body(&self, data: Value) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_parsed_body(data)?))
+    }
+    fn get_attributes(&self) -> PhpArray {
+        self.parent.get_attributes()
+    }
+    fn get_attribute(&self, name: &[u8], default: Value) -> Value {
+        self.parent.get_attribute(name, default)
+    }
+    fn with_attribute(&self, name: &[u8], value: Value) -> Self {
+        self.with(self.parent.with_attribute(name, value))
+    }
+    fn without_attribute(&self, name: &[u8]) -> Self {
+        self.with(self.parent.without_attribute(name))
+    }
+}
+
+/// `get_class($value)`.
+fn class_of<T>(_: &T) -> &'static str {
+    any::type_name::<T>()
+}
+
+#[test]
+fn test_modify_request_preserves_concrete_request_subclass() {
+    let request = Subclass {
+        parent: get("http://example.com"),
+        property: "user-123".to_owned(),
+    };
+    let modified = utils::modify_request(
+        &request,
+        changes()
+            .with("method", "POST")
+            .with("uri", uri("http://www.example.com/path"))
+            .with("query", "a=b")
+            .with("set_headers", pair("X-Test", s("1")))
+            .with("body", "payload")
+            .with("version", "2"),
+    )
+    .unwrap();
+
+    assert_eq!(class_of(&request), class_of(&modified));
+    assert_eq!("user-123", modified.property);
+    assert_eq!(b"POST", modified.get_method().as_bytes());
+    assert_eq!(
+        b"http://www.example.com/path?a=b",
+        modified.get_uri().to_php_string().as_bytes()
+    );
+    assert_eq!(
+        b"www.example.com",
+        modified.get_header_line(b"Host").as_bytes()
+    );
+    assert_eq!(b"1", modified.get_header_line(b"X-Test").as_bytes());
+    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(b"2", modified.get_protocol_version().as_bytes());
+
+    assert_eq!(b"GET", request.get_method().as_bytes());
+    assert!(!request.has_header(b"X-Test"));
+}
+
+/// `new UploadedFile('Test', 100, UPLOAD_ERR_OK)`.
+fn uploaded_test_file() -> PsrUploadedFile {
+    UploadedFile::new(
+        StreamSource::from("Test"),
+        Some(100),
+        UPLOAD_ERR_OK,
+        None,
+        None,
+    )
+    .unwrap()
+}
+
+#[test]
+fn test_modify_request_preserves_concrete_server_request_subclass() {
+    let request = Subclass {
+        parent: ServerRequest::new(
+            b"GET",
+            "http://example.com",
+            &PhpArray::new(),
+            None,
+            b"1.1",
+            pair("server", s("value")),
+        )
+        .unwrap(),
+        property: "ctx".to_owned(),
+    };
+    let file = uploaded_test_file();
+    let request = request
+        .with_cookie_params(pair("cookie", s("value")))
+        .with_query_params(pair("query", s("value")))
+        .with_parsed_body(Value::Array(pair("body", s("value"))))
+        .unwrap()
+        .with_uploaded_files(vec![(
+            Key::from(0_i64),
+            UploadedFileEntry::File(file.clone()),
+        )])
+        .unwrap()
+        .with_attribute(b"attribute", s("value"));
+
+    let modified = utils::modify_request(
+        &request,
+        changes().with("set_headers", pair("X-Test", s("1"))),
+    )
+    .unwrap();
+
+    assert_eq!(class_of(&request), class_of(&modified));
+    assert_eq!("ctx", modified.property);
+    assert_eq!(pair("server", s("value")), modified.get_server_params());
+    assert_eq!(pair("cookie", s("value")), modified.get_cookie_params());
+    assert_eq!(pair("query", s("value")), modified.get_query_params());
+    assert!(Value::Array(pair("body", s("value"))).identical(&modified.get_parsed_body()));
+    let files = modified.get_uploaded_files();
+    assert_eq!(1, files.len());
+    assert_eq!(Key::from(0_i64), files[0].0);
+    assert!(matches!(&files[0].1, UploadedFileEntry::File(f) if Arc::ptr_eq(f, &file)));
+    assert_eq!(pair("attribute", s("value")), modified.get_attributes());
+    assert_eq!(b"1", modified.get_header_line(b"X-Test").as_bytes());
+}
+
+/// `Utils::modifyRequest($request, ['set_headers' => [$name => $value]])`.
+fn set_header(request: &ServerRequest, name: &str, value: &str) -> ServerRequest {
+    utils::modify_request(request, changes().with("set_headers", pair(name, s(value)))).unwrap()
+}
+
+#[test]
+fn test_modify_server_request_with_uploaded_files() {
+    let request = server_request("http://example.com/bla")
+        .with_uploaded_files(vec![(
+            Key::from(0_i64),
+            UploadedFileEntry::File(uploaded_test_file()),
+        )])
+        .unwrap();
+    let modified_request = set_header(&request, "foo", "bar");
+
+    let files = modified_request.get_uploaded_files();
+    assert_eq!(1, files.len());
+    let UploadedFileEntry::File(file) = &files[0].1 else {
+        panic!("no file");
+    };
+    assert!(UploadedFile::downcast(file).is_some());
+}
+
+#[test]
+fn test_modify_server_request_with_cookies() {
+    let request =
+        server_request("http://example.com/bla").with_cookie_params(pair("name", s("value")));
+    let modified_request = set_header(&request, "foo", "bar");
+    assert_eq!(
+        pair("name", s("value")),
+        modified_request.get_cookie_params()
+    );
+}
+
+#[test]
+fn test_modify_server_request_parsed_body() {
+    let request = server_request("http://example.com/bla")
+        .with_parsed_body(Value::Array(pair("name", s("value"))))
+        .unwrap();
+    let modified_request = set_header(&request, "foo", "bar");
+    assert!(Value::Array(pair("name", s("value"))).identical(&modified_request.get_parsed_body()));
+}
+
+#[test]
+fn test_modify_server_request_query_params() {
+    let request =
+        server_request("http://example.com/bla").with_query_params(pair("name", s("value")));
+    let modified_request = set_header(&request, "foo", "bar");
+    assert_eq!(
+        pair("name", s("value")),
+        modified_request.get_query_params()
+    );
+}
+
+#[test]
+fn test_modify_server_request_retains_attributes() {
+    let request = server_request("http://example.com/bla").with_attribute(b"foo", s("bar"));
+    let modified_request = set_header(&request, "baz", "qux");
+    assert_eq!(pair("foo", s("bar")), modified_request.get_attributes());
 }

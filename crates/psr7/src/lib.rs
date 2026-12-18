@@ -34,6 +34,7 @@ pub mod message;
 mod message_parser;
 pub mod message_trait;
 pub mod mime_type;
+pub mod multipart_stream;
 pub mod no_seek_stream;
 pub mod non_serializable_stream_trait;
 pub mod pump_stream;
