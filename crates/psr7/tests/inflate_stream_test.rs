@@ -285,8 +285,12 @@ fn test_close_closes_source_stream_only_once() {
 }
 
 #[test]
+#[expect(
+    clippy::significant_drop_tightening,
+    reason = "the offset stays locked for the read"
+)]
 fn test_read_surfaces_partial_gzip_source_read_timeout() {
-    let compressed = gzencode(&[b'A'; 100_000]);
+    let compressed = gzencode(&vec![b'A'; 100_000]);
     let offset = Mutex::new(0_usize);
     let timed_out = Arc::new(AtomicBool::new(false));
     let read_timed_out = timed_out.clone();
@@ -325,9 +329,9 @@ fn chunked_source(chunks: Vec<Result<Vec<u8>, Thrown>>) -> PsrStream {
     FnStream::new(
         source(false)
             .eof(move || Ok(eof_chunks.lock().unwrap().is_empty()))
-            .read(move |_| match chunks.lock().unwrap().pop_front() {
-                Some(chunk) => chunk.map(PhpString::from),
-                None => Ok(PhpString::default()),
+            .read(move |_| {
+                let chunk = chunks.lock().unwrap().pop_front();
+                chunk.map_or_else(|| Ok(PhpString::default()), |c| c.map(PhpString::from))
             }),
     )
 }

@@ -199,6 +199,7 @@ fn test_read_rejects_negative_length() {
 
 /// The remote of the timeout tests: `read` and `getMetadata` as given,
 /// `eof` false.
+#[expect(clippy::fn_params_excessive_bools, reason = "the mock variants of the tests")]
 fn remote(read_fails: bool, timed_out: bool) -> PsrStream {
     let methods = FnMethods::new()
         .read(move |_| {

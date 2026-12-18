@@ -3,11 +3,15 @@
 //! `serialize($stream)` is the stream's `serialize()`; `unserialize()` of
 //! an object of the class is the class's `unserialize()`.
 //!
-//! The `MultipartStream` cases are missing: MultipartStream is not ported
-//! yet (it needs MimeType), so the two rows stay pending.
+//! The `MultipartStream` cases are missing: `MultipartStream` is not ported
+//! yet (it needs `MimeType`), so the two rows stay pending.
 //!
 //! Upstream: guzzlehttp/psr7 tests/NonSerializableStreamTraitTest.php
 
+use std::io::Write;
+
+use flate2::Compression;
+use flate2::write::GzEncoder;
 use guzzle_psr7::append_stream::AppendStream;
 use guzzle_psr7::buffer_stream::BufferStream;
 use guzzle_psr7::caching_stream::CachingStream;
@@ -32,9 +36,7 @@ fn stream_for(contents: &[u8]) -> PsrStream {
 }
 
 fn gzencode(data: &[u8]) -> Vec<u8> {
-    use std::io::Write;
-
-    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
     encoder.write_all(data).unwrap();
     encoder.finish().unwrap()
 }

@@ -237,6 +237,7 @@ fn test_can_read_from_multiple_streams() {
 
 /// The non-seekable stream of the timeout tests: `read` fails or gives
 /// `''`; `getMetadata` reports a time-out or fails.
+#[expect(clippy::fn_params_excessive_bools, reason = "the mock variants of the tests")]
 fn timing_out(read_fails: bool, timed_out: bool) -> PsrStream {
     let methods = FnMethods::new()
         .is_readable(|| Ok(true))

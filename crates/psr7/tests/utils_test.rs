@@ -5,6 +5,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/UtilsTest.php
 
+use std::{env, fs, process};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -299,10 +300,13 @@ fn test_copy_to_stream_throws_when_read_times_out_with_max_len() {
     );
 }
 
+/// A mocked `getMetadata`.
+type MetadataFn = fn(Option<&[u8]>) -> Result<Value, Thrown>;
+
 /// `''` decorated with the given `write` and `getMetadata`.
 fn failing_sink(
     write: impl Fn(&[u8]) -> Result<i64, Thrown> + Send + Sync + 'static,
-    metadata: Option<fn(Option<&[u8]>) -> Result<Value, Thrown>>,
+    metadata: Option<MetadataFn>,
     timed_out_metadata: bool,
 ) -> PsrStream {
     let methods = FnMethods::new().write(write);
@@ -594,8 +598,8 @@ fn test_throws_exception_not_value_error() {
 
 /// `tempnam(sys_get_temp_dir(), 'guzzle-psr7-')`.
 fn tempnam(test: &str) -> String {
-    let path = std::env::temp_dir().join(format!("guzzle-psr7-{test}-{}", std::process::id()));
-    std::fs::write(&path, "").unwrap();
+    let path = env::temp_dir().join(format!("guzzle-psr7-{test}-{}", process::id()));
+    fs::write(&path, "").unwrap();
     path.to_str().unwrap().to_owned()
 }
 
@@ -611,7 +615,7 @@ fn test_gets_contents_throw_exception_when_not_readable() {
         "Unable to read stream contents",
     );
     stream::fclose(&r).unwrap();
-    std::fs::remove_file(path).unwrap();
+    fs::remove_file(path).unwrap();
 }
 
 #[test]
@@ -625,7 +629,7 @@ fn test_gets_contents_throw_exception_when_c_losed() {
         "RuntimeException",
         "Unable to read stream contents",
     );
-    std::fs::remove_file(path).unwrap();
+    fs::remove_file(path).unwrap();
 }
 
 #[test]
@@ -687,7 +691,7 @@ fn test_factory_creates_from_resource() {
     let r = stream::fopen(FILE.as_bytes(), b"r").unwrap().unwrap();
     let s = utils::stream_for(r.into(), &PhpArray::new()).unwrap();
     assert!(is_stream(&s));
-    assert_eq!(std::fs::read(FILE).unwrap(), s.to_php_string().as_bytes());
+    assert_eq!(fs::read(FILE).unwrap(), s.to_php_string().as_bytes());
 }
 
 #[test]
@@ -1003,10 +1007,10 @@ struct CustomUri {
 
 impl CustomUri {
     fn part(&self, f: impl Fn(&PsrUri) -> PhpString) -> PhpString {
-        self.inner.as_ref().map(f).unwrap_or_default()
+        self.inner.as_ref().map_or_else(PhpString::default, f)
     }
 
-    fn other(&self) -> PsrUri {
+    fn other() -> PsrUri {
         Arc::new(Self::default())
     }
 }
@@ -1037,25 +1041,25 @@ impl UriInterface for CustomUri {
         self.part(|u| u.get_fragment())
     }
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
-        Ok(self.other())
+        Ok(Self::other())
     }
     fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> PsrUri {
-        self.other()
+        Self::other()
     }
     fn with_host(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
-        Ok(self.other())
+        Ok(Self::other())
     }
     fn with_port(&self, _: Option<i64>) -> Result<PsrUri, Thrown> {
-        Ok(self.other())
+        Ok(Self::other())
     }
     fn with_path(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
-        Ok(self.other())
+        Ok(Self::other())
     }
     fn with_query(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
-        Ok(self.other())
+        Ok(Self::other())
     }
     fn with_fragment(&self, _: &[u8]) -> PsrUri {
-        self.other()
+        Self::other()
     }
     fn to_php_string(&self) -> PhpString {
         self.part(|u| u.to_php_string())
@@ -1489,19 +1493,19 @@ fn s(string: &str) -> Value {
 }
 
 #[rstest]
-#[case::_0(vec![s("foo-bar")], assoc(&[(s("Foo-Bar"), "hello")]), assoc(&[]))]
-#[case::_1(vec![s("foo-bar")], assoc(&[(Value::Int(0), "hello")]), assoc(&[(Value::Int(0), "hello")]))]
-#[case::_2(
+#[case(vec![s("foo-bar")], assoc(&[(s("Foo-Bar"), "hello")]), assoc(&[]))]
+#[case(vec![s("foo-bar")], assoc(&[(Value::Int(0), "hello")]), assoc(&[(Value::Int(0), "hello")]))]
+#[case(
     vec![s("foo-Bar")],
     assoc(&[(s("Foo-Bar"), "hello"), (Value::Int(123), ""), (s("Foo-BAR"), "hello123"), (s("foobar"), "baz")]),
     assoc(&[(Value::Int(123), ""), (s("foobar"), "baz")]),
 )]
-#[case::_3(
+#[case(
     vec![s("foo-Bar"), Value::Int(123)],
     assoc(&[(s("Foo-Bar"), "hello"), (Value::Int(123), ""), (s("Foo-BAR"), "hello123"), (s("foobar"), "baz")]),
     assoc(&[(s("foobar"), "baz")]),
 )]
-#[case::_4(
+#[case(
     vec![s("10")],
     assoc(&[(Value::Int(10), "hello"), (s("1e1"), "hello123"), (s("010"), "baz")]),
     assoc(&[(s("1e1"), "hello123"), (s("010"), "baz")]),
