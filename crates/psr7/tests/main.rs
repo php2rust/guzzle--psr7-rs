@@ -12,9 +12,15 @@
 mod support;
 
 mod buffer_stream_test;
+mod caching_stream_test;
 mod diagnostic_value_test;
+mod dropping_stream_test;
+mod fn_stream_test;
 mod idna_test;
 mod integers_test;
+mod lazy_open_stream_test;
+mod limit_stream_test;
+mod no_seek_stream_test;
 mod pump_stream_test;
 mod request_test;
 mod response_test;

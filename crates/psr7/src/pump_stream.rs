@@ -37,17 +37,23 @@ impl PumpStream {
     /// `GuzzleHttp\Psr7\PumpStream`.
     pub const CLASS: &'static str = "GuzzleHttp\\Psr7\\PumpStream";
 
+    /// `new PumpStream($source, $options)` as a PSR-7 handle: see
+    /// [`create`](Self::create).
+    #[expect(
+        clippy::new_ret_no_self,
+        reason = "a stream is used as a PSR-7 handle (psr_http_message::Stream)"
+    )]
+    pub fn new(source: PumpSource, options: &PhpArray) -> Result<PsrStream, Thrown> {
+        Ok(Self::create(source, options)?)
+    }
+
     /// `new PumpStream($source, $options)`: the options are `size` (a
     /// non-negative int or null) and `metadata` (an array).
     #[expect(
         clippy::disallowed_types,
         reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
     )]
-    #[expect(
-        clippy::new_ret_no_self,
-        reason = "a stream is used as a PSR-7 handle (psr_http_message::Stream)"
-    )]
-    pub fn new(source: PumpSource, options: &PhpArray) -> Result<PsrStream, Thrown> {
+    pub fn create(source: PumpSource, options: &PhpArray) -> Result<Arc<Self>, Thrown> {
         let size = integers::assert_optional_non_negative_size(
             options.get(&Key::from("size")).unwrap_or(&Value::Null),
             "Stream size",

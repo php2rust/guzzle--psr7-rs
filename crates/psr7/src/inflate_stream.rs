@@ -296,9 +296,10 @@ impl StreamInterface for Inflated {
             _ => None,
         };
         if let Some(skip) = skip {
-            state
-                .buffer
-                .drain(..usize::try_from(skip).unwrap_or(usize::MAX).min(state.buffer.len()));
+            let skip_bytes = usize::try_from(skip)
+                .unwrap_or(usize::MAX)
+                .min(state.buffer.len());
+            state.buffer.drain(..skip_bytes);
             state.position += skip;
             state.eof = false;
             return Ok(());
