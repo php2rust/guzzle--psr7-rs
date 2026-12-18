@@ -14,8 +14,11 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/Utils.php
 
+use std::fmt;
+
+use php_value::object::Closure;
 use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, RequestInterface, Stream as PsrStream, StreamInterface, Uri as PsrUri, Whence,
 };
@@ -227,9 +230,85 @@ impl From<PsrStream> for StreamSource {
     }
 }
 
+/// A PSR-7 stream as a PHP object value, for the PHP arrays that hold
+/// streams (`MultipartStream`'s elements).
+pub struct StreamObject {
+    stream: PsrStream,
+}
+
+impl fmt::Debug for StreamObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("StreamObject")
+    }
+}
+
+impl PhpObject for StreamObject {
+    fn class(&self) -> &str {
+        STREAM_INTERFACE
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == STREAM_INTERFACE
+    }
+
+    /// `__toString()`.
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(self.stream.to_php_string())
+    }
+}
+
+/// `Psr\Http\Message\StreamInterface`.
+const STREAM_INTERFACE: &str = "Psr\\Http\\Message\\StreamInterface";
+
+/// A stream as a PHP object value.
+pub fn stream_to_value(stream: PsrStream) -> Value {
+    Value::new_object(StreamObject { stream })
+}
+
+/// The stream a PHP value holds (`$value instanceof StreamInterface`).
+pub fn stream_from_value(value: &Value) -> Option<PsrStream> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    object
+        .downcast_ref::<StreamObject>()
+        .map(|o| o.stream.clone())
+}
+
+/// A `\Closure` as a `PumpStream` source: `$closure($length)` returns a
+/// string, or `false` or `null` at the end.
+fn closure_source(closure: Closure) -> PumpSource {
+    Box::new(move |length| match closure.call(&[Value::Int(length)]) {
+        Value::Null | Value::Bool(false) => Ok(None),
+        Value::String(data) => Ok(Some(data)),
+        // PumpStream (strict_types) passes the value to BufferStream::write().
+        other => Err(exception::new(
+            "TypeError",
+            format!(
+                "GuzzleHttp\\Psr7\\BufferStream::write(): Argument #1 ($string) must be of type string, {} given",
+                other.value_name()
+            ),
+        )),
+    })
+}
+
 /// `Utils::streamFor($resource, $options)`: a stream for a string, a
-/// resource, a stream, an iterator, a callable or null.
+/// resource, a stream, an iterator, a callable or null. A PHP object
+/// value is a stream when it holds one ([`stream_to_value`]) and a
+/// callable when it is a `\Closure`.
 pub fn stream_for(resource: StreamSource, options: &PhpArray) -> Result<PsrStream, Thrown> {
+    if let StreamSource::Value(Value::Object(object)) = &resource {
+        if let Some(stream) = object.downcast_ref::<StreamObject>() {
+            return Ok(stream.stream.clone());
+        }
+        if let Some(closure) = object.downcast_ref::<Closure>() {
+            return PumpStream::new(closure_source(closure.clone()), options);
+        }
+    }
     match resource {
         StreamSource::Value(Value::String(string)) => {
             let stream = try_fopen(b"php://temp", b"r+")?;
