@@ -12,7 +12,7 @@ use guzzle_psr7::limit_stream::LimitStream;
 use guzzle_psr7::multipart_stream::MultipartStream;
 use guzzle_psr7::utils::{self, StreamSource};
 use php_value::object::{Closure, StdClass};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, stream};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::{assert_thrown, message, provider};
