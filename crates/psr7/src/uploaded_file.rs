@@ -17,17 +17,14 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, fs, ptr};
 
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, path};
-use psr_http_message::{
-    Stream as PsrStream, StreamInterface, UploadedFile as PsrUploadedFile, UploadedFileInterface,
-};
+use psr_http_message::{Stream as PsrStream, UploadedFile as PsrUploadedFile, UploadedFileInterface};
 
 use crate::diagnostic_value::escape;
-use crate::exception;
 use crate::lazy_open_stream::LazyOpenStream;
 use crate::lock::lock;
 use crate::stream::Stream;
 use crate::utils::{self, StreamSource};
-use crate::integers;
+use crate::{exception, integers};
 
 /// PHP's `UPLOAD_ERR_OK`.
 pub const UPLOAD_ERR_OK: i64 = 0;
