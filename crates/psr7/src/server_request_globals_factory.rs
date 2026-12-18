@@ -3,18 +3,19 @@
 //! `ServerRequest::fromGlobals()` is the public API).
 //!
 //! Upstream's body is `new CachingStream(new LazyOpenStream('php://input',
-//! 'r+'))`; those decorators are not ported here yet, so the body is a
-//! seekable `php://temp` stream holding what `php://input` reads, which
-//! the caller passes (`input`). `withoutHostDeprecation()` runs in an
+//! 'r+'))`; php-value has no `php://input`, so the body is a
+//! `CachingStream` over a `php://temp` stream holding what `php://input`
+//! reads, which the caller passes (`input`). `withoutHostDeprecation()` runs in an
 //! `ErrorScope` that silences `E_USER_DEPRECATED`: here a deprecation
 //! handler that drops them for the call.
 //!
 //! Upstream: guzzlehttp/psr7 src/ServerRequestGlobalsFactory.php
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, base64};
-use psr_http_message::{ServerRequestInterface, Uri as PsrUri};
+use psr_http_message::{ServerRequestInterface, Stream as PsrStream, Uri as PsrUri};
 use symfony_deprecation_contracts::{Deprecation, with_handler};
 
+use crate::caching_stream::CachingStream;
 use crate::server_request::ServerRequest;
 use crate::uri::Uri;
 use crate::utils::{self, StreamSource};
@@ -38,7 +39,10 @@ pub fn from_arrays(
     let method = request_method_from_server(server);
     let headers = remove_invalid_host_header(all_headers(server, header_provider));
     let (uri, request_target) = uri_and_request_target_from_server(server, &method)?;
-    let body = utils::stream_for(StreamSource::from(input), &PhpArray::new())?;
+    let body: PsrStream = CachingStream::new(
+        utils::stream_for(StreamSource::from(input), &PhpArray::new())?,
+        None,
+    )?;
     let mut server_request = ServerRequest::new(
         &method,
         uri,

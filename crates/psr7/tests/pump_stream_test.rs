@@ -1,7 +1,6 @@
 //! Port of tests/PumpStreamTest.php.
 //!
-//! `testInifiniteStreamWrappedInLimitStream` waits for `LimitStream`;
-//! the serialization test is n/a. PHP callables (closures, `Class::method`
+//! The serialization test is n/a. PHP callables (closures, `Class::method`
 //! strings, `[$object, 'method']` arrays and invokable objects) are all
 //! Rust closures here.
 //!
@@ -10,10 +9,11 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
+use guzzle_psr7::limit_stream::LimitStream;
 use guzzle_psr7::pump_stream::{PumpSource, PumpStream};
 use guzzle_psr7::utils::{self, StreamSource};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use psr_http_message::Stream as PsrStream;
+use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::{assert_thrown, message};
 
@@ -263,4 +263,15 @@ fn test_that_converting_stream_to_string_will_throw_exception() {
     // `(string) $p` lets the exception out; the PSR trait's string form
     // cannot, so the exception is the one `getContents()` throws.
     assert_thrown(p.get_contents(), "Exception", "foo");
+}
+
+#[test]
+fn test_inifinite_stream_wrapped_in_limit_stream() {
+    let p = utils::stream_for(
+        StreamSource::Callable(Box::new(|_| Ok(Some(PhpString::from("a"))))),
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let s = LimitStream::new(p, 5, 0).unwrap();
+    assert_eq!(b"aaaaa", s.to_php_string().as_bytes());
 }

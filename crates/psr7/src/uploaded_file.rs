@@ -1,15 +1,9 @@
 //! Port of UploadedFile.php: a file uploaded with a request, from a
 //! temporary file name or a stream.
 //!
-//! Upstream opens a file-backed upload's stream, and the target of a
-//! stream-backed `moveTo()`, as `LazyOpenStream`s, which open the file on
-//! first use. That class is not ported here yet: these streams are opened
-//! when they are created (`getStream()`, `moveTo()`), so a file that
-//! cannot be opened fails there rather than at the first read or write.
 //! `moveTo()` of a file-backed upload renames the file, as upstream does
 //! under the CLI SAPI (`move_uploaded_file()` of the web SAPIs is not
-//! modelled). `Utils::copyToStream()` is not ported yet either: its loop
-//! is copied here.
+//! modelled).
 //!
 //! Upstream: guzzlehttp/psr7 src/UploadedFile.php
 
@@ -28,11 +22,12 @@ use psr_http_message::{
 };
 
 use crate::diagnostic_value::escape;
-use crate::exception::{self, TIMEOUT_EXCEPTION};
+use crate::exception;
+use crate::lazy_open_stream::LazyOpenStream;
 use crate::lock::lock;
 use crate::stream::Stream;
 use crate::utils::{self, StreamSource};
-use crate::{integers, stream_timeout};
+use crate::integers;
 
 /// PHP's `UPLOAD_ERR_OK`.
 pub const UPLOAD_ERR_OK: i64 = 0;
@@ -211,49 +206,6 @@ impl UploadedFile {
         }
         Ok(())
     }
-
-    /// The stream of a file-backed upload (upstream's `LazyOpenStream`).
-    fn open(filename: &[u8], mode: &[u8]) -> Result<PsrStream, Thrown> {
-        let resource = utils::try_fopen(filename, mode)?;
-        utils::stream_for(StreamSource::from(resource), &PhpArray::new())
-    }
-}
-
-/// `Utils::copyToStream($source, $dest)`: copies to the end of `source`.
-fn copy_to_stream(source: &dyn StreamInterface, dest: &dyn StreamInterface) -> Result<i64, Thrown> {
-    let mut copied = 0;
-    while !source.eof() {
-        let buf = stream_timeout::read(source, 8192, "Unable to read from stream: timed out")?;
-        if buf.as_bytes().is_empty() {
-            break;
-        }
-        write_all(dest, buf.as_bytes())?;
-        let len = i64::try_from(buf.as_bytes().len()).unwrap_or(i64::MAX);
-        copied = integers::add(copied, len)?;
-    }
-    Ok(copied)
-}
-
-/// `Utils::writeAll($dest, $buf)`.
-fn write_all(dest: &dyn StreamInterface, buf: &[u8]) -> Result<(), Thrown> {
-    let mut written = 0;
-    while written < buf.len() {
-        let result = match dest.write(&buf[written..]) {
-            Ok(result) => result,
-            Err(e) if exception::instance_of(&e, TIMEOUT_EXCEPTION) => return Err(e),
-            Err(e) if exception::instance_of(&e, "RuntimeException") => {
-                stream_timeout::throw_if_write_timed_out(dest, Some(e.clone()))?;
-                return Err(e);
-            }
-            Err(e) => return Err(e),
-        };
-        if result <= 0 {
-            stream_timeout::throw_if_write_timed_out(dest, None)?;
-            return Err(exception::runtime("Unable to write to stream"));
-        }
-        written += usize::try_from(result).unwrap_or(usize::MAX);
-    }
-    Ok(())
 }
 
 impl UploadedFileInterface for UploadedFile {
@@ -262,10 +214,10 @@ impl UploadedFileInterface for UploadedFile {
         if let Some(stream) = &self.stream {
             return Ok(stream.clone());
         }
-        Self::open(
+        Ok(LazyOpenStream::new(
             self.file.as_ref().map_or(&b""[..], PhpString::as_bytes),
             b"r+",
-        )
+        ))
     }
 
     fn move_to(&self, target_path: &[u8]) -> Result<(), Thrown> {
@@ -294,8 +246,7 @@ impl UploadedFileInterface for UploadedFile {
             if stream.is_seekable() {
                 stream.rewind()?;
             }
-            let dest = Self::open(target_path, b"w")?;
-            copy_to_stream(&*stream, &*dest)?;
+            utils::copy_to_stream(&*stream, &*LazyOpenStream::new(target_path, b"w"), -1)?;
             true
         };
         if !moved {

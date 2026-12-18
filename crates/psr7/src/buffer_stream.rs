@@ -10,6 +10,7 @@ use php_value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{StreamInterface, Whence};
 
 use crate::lock::lock;
+use crate::non_serializable_stream_trait::NonSerializableStreamTrait;
 use crate::{exception, integers};
 
 /// `GuzzleHttp\Psr7\BufferStream`: writes append; reads take from the
@@ -49,6 +50,10 @@ impl BufferStream {
 /// A byte count as a PHP int.
 fn int(n: usize) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
+}
+
+impl NonSerializableStreamTrait for BufferStream {
+    const CLASS: &'static str = "GuzzleHttp\\Psr7\\BufferStream";
 }
 
 impl StreamInterface for BufferStream {
