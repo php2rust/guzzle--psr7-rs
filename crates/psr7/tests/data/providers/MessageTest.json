@@ -1,0 +1,708 @@
+{
+    "duplicateHostHeaderProvider": [
+        {
+            "name": "duplicate same case",
+            "args": [
+                "GET / HTTP/1.1\r\nHost: one.example\r\nHost: two.example\r\n\r\n"
+            ]
+        },
+        {
+            "name": "duplicate different case",
+            "args": [
+                "GET / HTTP/1.1\r\nHost: one.example\r\nhost: two.example\r\n\r\n"
+            ]
+        },
+        {
+            "name": "duplicate on options asterisk",
+            "args": [
+                "OPTIONS * HTTP/1.1\r\nHost: one.example\r\nHost: two.example\r\n\r\n"
+            ]
+        },
+        {
+            "name": "duplicate on absolute form",
+            "args": [
+                "GET https://up.example/ HTTP/1.1\r\nHost: one.example\r\nHost: two.example\r\n\r\n"
+            ]
+        },
+        {
+            "name": "duplicate on connect authority form",
+            "args": [
+                "CONNECT up.example:443 HTTP/1.1\r\nHost: one.example\r\nHost: two.example\r\n\r\n"
+            ]
+        }
+    ],
+    "foldedTokenMethodProvider": [
+        {
+            "name": "underscore",
+            "args": [
+                "GET_DATA"
+            ]
+        },
+        {
+            "name": "hyphen",
+            "args": [
+                "M-SEARCH"
+            ]
+        }
+    ],
+    "hostlessMultiSlashTargetProvider": [
+        {
+            "name": "authority-like target",
+            "args": [
+                "//evil.example/x",
+                "/evil.example/x"
+            ]
+        },
+        {
+            "name": "authority-like target with query",
+            "args": [
+                "//evil.example/x?q=1",
+                "/evil.example/x?q=1"
+            ]
+        },
+        {
+            "name": "double slash only",
+            "args": [
+                "//",
+                "/"
+            ]
+        },
+        {
+            "name": "triple slash",
+            "args": [
+                "///x",
+                "/x"
+            ]
+        },
+        {
+            "name": "internal double slash preserved",
+            "args": [
+                "//evil.example//x",
+                "/evil.example//x"
+            ]
+        }
+    ],
+    "invalidHostHeaderProvider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "userinfo delimiter",
+            "args": [
+                "trusted.example@evil.example"
+            ]
+        },
+        {
+            "name": "percent-encoded userinfo delimiters",
+            "args": [
+                "user%3Apass%40example.com"
+            ]
+        },
+        {
+            "name": "percent-encoded slash",
+            "args": [
+                "ex%2Fample.com"
+            ]
+        },
+        {
+            "name": "path delimiter",
+            "args": [
+                "example.com/path"
+            ]
+        },
+        {
+            "name": "query delimiter",
+            "args": [
+                "example.com?query"
+            ]
+        },
+        {
+            "name": "fragment delimiter",
+            "args": [
+                "example.com#fragment"
+            ]
+        },
+        {
+            "name": "backslash delimiter",
+            "args": [
+                "example.com\\evil"
+            ]
+        },
+        {
+            "name": "space",
+            "args": [
+                "bad host"
+            ]
+        },
+        {
+            "name": "tab",
+            "args": [
+                "bad\thost"
+            ]
+        },
+        {
+            "name": "control character",
+            "args": [
+                "example\u0001com"
+            ]
+        },
+        {
+            "name": "delete",
+            "args": [
+                "examplecom"
+            ]
+        },
+        {
+            "name": "zero port",
+            "args": [
+                "foo.com:0"
+            ]
+        },
+        {
+            "name": "zero padded zero port",
+            "args": [
+                "foo.com:0000"
+            ]
+        },
+        {
+            "name": "empty port",
+            "args": [
+                "example.com:"
+            ]
+        },
+        {
+            "name": "non numeric port",
+            "args": [
+                "example.com:abc"
+            ]
+        },
+        {
+            "name": "leading plus port",
+            "args": [
+                "example.com:+443"
+            ]
+        },
+        {
+            "name": "negative port",
+            "args": [
+                "example.com:-1"
+            ]
+        },
+        {
+            "name": "out of range port",
+            "args": [
+                "example.com:65536"
+            ]
+        },
+        {
+            "name": "multiple ports",
+            "args": [
+                "example.com:443:8443"
+            ]
+        },
+        {
+            "name": "missing closing bracket",
+            "args": [
+                "[::1"
+            ]
+        },
+        {
+            "name": "unexpected bracket suffix",
+            "args": [
+                "[::1]x"
+            ]
+        },
+        {
+            "name": "invalid ip literal",
+            "args": [
+                "[bad]"
+            ]
+        },
+        {
+            "name": "ipv6 zero port",
+            "args": [
+                "[::1]:0"
+            ]
+        },
+        {
+            "name": "ipv6 zero padded zero port",
+            "args": [
+                "[::1]:0000"
+            ]
+        },
+        {
+            "name": "ipv6 empty port",
+            "args": [
+                "[::1]:"
+            ]
+        },
+        {
+            "name": "ipv6 non numeric port",
+            "args": [
+                "[::1]:abc"
+            ]
+        },
+        {
+            "name": "ipv6 out of range port",
+            "args": [
+                "[::1]:65536"
+            ]
+        },
+        {
+            "name": "empty ipvfuture address",
+            "args": [
+                "[v7.]"
+            ]
+        },
+        {
+            "name": "unexpected opening bracket",
+            "args": [
+                "foo[bar"
+            ]
+        },
+        {
+            "name": "unexpected closing bracket",
+            "args": [
+                "foo]bar"
+            ]
+        }
+    ],
+    "invalidRequestStartLineProvider": [
+        {
+            "name": "invalid method",
+            "args": [
+                "GET/ / HTTP/1.1"
+            ]
+        },
+        {
+            "name": "target space",
+            "args": [
+                "GET /foo bar HTTP/1.1"
+            ]
+        },
+        {
+            "name": "target tab",
+            "args": [
+                "GET /foo\tbar HTTP/1.1"
+            ]
+        },
+        {
+            "name": "target nul",
+            "args": [
+                "GET /foo\u0000bar HTTP/1.1"
+            ]
+        },
+        {
+            "name": "target delete",
+            "args": [
+                "GET /foobar HTTP/1.1"
+            ]
+        },
+        {
+            "name": "asterisk non-options",
+            "args": [
+                "GET * HTTP/1.1"
+            ]
+        },
+        {
+            "name": "lowercase options asterisk",
+            "args": [
+                "options * HTTP/1.1"
+            ]
+        },
+        {
+            "name": "mixed-case options asterisk",
+            "args": [
+                "OpTiOnS * HTTP/1.1"
+            ]
+        },
+        {
+            "name": "authority-form non-connect",
+            "args": [
+                "GET up.example:443 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "lowercase connect authority-form",
+            "args": [
+                "connect up.example:443 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "mixed-case connect authority-form",
+            "args": [
+                "CoNnEcT up.example:443 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "connect missing port",
+            "args": [
+                "CONNECT up.example HTTP/1.1"
+            ]
+        },
+        {
+            "name": "connect zero port",
+            "args": [
+                "CONNECT up.example:0 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "connect ipv6 zero port",
+            "args": [
+                "CONNECT [::1]:0 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "connect user info",
+            "args": [
+                "CONNECT user@up.example:443 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "connect path",
+            "args": [
+                "CONNECT up.example:443/ HTTP/1.1"
+            ]
+        },
+        {
+            "name": "connect query",
+            "args": [
+                "CONNECT up.example:443?x=1 HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form zero port",
+            "args": [
+                "GET http://up.example:0/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form ipv6 zero port",
+            "args": [
+                "GET http://[::1]:0/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form zero padded zero port",
+            "args": [
+                "GET http://up.example:0000/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form missing host",
+            "args": [
+                "GET file:///etc/passwd HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form user info",
+            "args": [
+                "GET http://user:pass@up.example/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form authority-obscuring user info",
+            "args": [
+                "GET http://trusted.example@evil.example/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form empty user info",
+            "args": [
+                "GET http://@up.example/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form double at user info",
+            "args": [
+                "GET http://a@b@up.example/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form ipv6 user info",
+            "args": [
+                "GET http://u@[::1]:8080/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form user info zero port",
+            "args": [
+                "GET http://u@up.example:0/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form non-http user info",
+            "args": [
+                "GET ftp://u:p@files.example/x HTTP/1.1"
+            ]
+        },
+        {
+            "name": "absolute-form percent-encoded host delimiters",
+            "args": [
+                "GET http://user%3Apass%40example.com/admin HTTP/1.1"
+            ]
+        },
+        {
+            "name": "invalid protocol text",
+            "args": [
+                "GET / HTTP/foo"
+            ]
+        },
+        {
+            "name": "invalid protocol segments",
+            "args": [
+                "GET / HTTP/1.1.1"
+            ]
+        },
+        {
+            "name": "bare carriage return after version",
+            "args": [
+                "GET / HTTP/1.1\rX-Injected: yes"
+            ]
+        },
+        {
+            "name": "missing version",
+            "args": [
+                "GET /"
+            ]
+        }
+    ],
+    "invalidResponseStartLineProvider": [
+        {
+            "name": "invalid protocol text",
+            "args": [
+                "HTTP/foo 200 OK"
+            ]
+        },
+        {
+            "name": "invalid protocol segments",
+            "args": [
+                "HTTP/1.1.1 200 OK"
+            ]
+        },
+        {
+            "name": "status below range",
+            "args": [
+                "HTTP/1.1 099 OK"
+            ]
+        },
+        {
+            "name": "status above range",
+            "args": [
+                "HTTP/1.1 600 OK"
+            ]
+        },
+        {
+            "name": "status 700",
+            "args": [
+                "HTTP/1.1 700 OK"
+            ]
+        },
+        {
+            "name": "status 999",
+            "args": [
+                "HTTP/1.1 999 OK"
+            ]
+        },
+        {
+            "name": "non-numeric status",
+            "args": [
+                "HTTP/1.1 20x OK"
+            ]
+        },
+        {
+            "name": "tab before reason",
+            "args": [
+                "HTTP/1.1 200\tOK"
+            ]
+        },
+        {
+            "name": "bare carriage return in reason",
+            "args": [
+                "HTTP/1.1 200 OK\rX-Injected: yes"
+            ]
+        },
+        {
+            "name": "reason nul",
+            "args": [
+                "HTTP/1.1 200 OK\u0000"
+            ]
+        },
+        {
+            "name": "reason delete",
+            "args": [
+                "HTTP/1.1 200 OK"
+            ]
+        }
+    ],
+    "nonAsciiHostMessageProvider": [
+        {
+            "name": "raw UTF-8 Host header",
+            "args": [
+                "GET / HTTP/1.1\r\nHost: \u044f\u043d\u0434\u0435\u043a\u0441.\u0440\u0444\r\n\r\n",
+                "\u044f\u043d\u0434\u0435\u043a\u0441.\u0440\u0444"
+            ]
+        },
+        {
+            "name": "percent-encoded Host header",
+            "args": [
+                "GET / HTTP/1.1\r\nHost: a%C3%A9b.example\r\n\r\n",
+                "a%C3%A9b.example"
+            ]
+        },
+        {
+            "name": "percent-encoded absolute-form target without a Host header",
+            "args": [
+                "GET http://a%C3%A9b.example/ HTTP/1.1\r\n\r\n",
+                "a%C3%A9b.example"
+            ]
+        }
+    ],
+    "validAbsoluteFormTargetProvider": [
+        {
+            "name": "plus sign in scheme",
+            "args": [
+                "svn+ssh://up.example/admin",
+                "up.example",
+                "svn+ssh://up.example/admin"
+            ]
+        },
+        {
+            "name": "non-default port",
+            "args": [
+                "http://up.example:8080/admin",
+                "up.example:8080",
+                "http://up.example:8080/admin"
+            ]
+        },
+        {
+            "name": "ipv6 non-default port",
+            "args": [
+                "http://[::1]:8080/admin?x=1",
+                "[::1]:8080",
+                "http://[::1]:8080/admin?x=1"
+            ]
+        },
+        {
+            "name": "path at-sign",
+            "args": [
+                "http://up.example/admin@v1",
+                "up.example",
+                "http://up.example/admin@v1"
+            ]
+        },
+        {
+            "name": "query at-sign",
+            "args": [
+                "http://up.example?email=user@example.com",
+                "up.example",
+                "http://up.example?email=user@example.com"
+            ]
+        },
+        {
+            "name": "percent-encoded host",
+            "args": [
+                "http://ex%61mple.com/admin",
+                "ex%61mple.com",
+                "http://ex%61mple.com/admin"
+            ]
+        },
+        {
+            "name": "empty port",
+            "args": [
+                "http://up.example:/admin",
+                "up.example",
+                "http://up.example/admin"
+            ]
+        }
+    ],
+    "validHostHeaderProvider": [
+        {
+            "name": "host",
+            "args": [
+                "foo.com",
+                "http://foo.com/"
+            ]
+        },
+        {
+            "name": "https default port",
+            "args": [
+                "foo.com:443",
+                "https://foo.com/"
+            ]
+        },
+        {
+            "name": "non-default port",
+            "args": [
+                "foo.com:8080",
+                "http://foo.com:8080/"
+            ]
+        },
+        {
+            "name": "https leading zero default port",
+            "args": [
+                "foo.com:000443",
+                "https://foo.com/"
+            ]
+        },
+        {
+            "name": "http leading zero default port",
+            "args": [
+                "foo.com:000080",
+                "http://foo.com/"
+            ]
+        },
+        {
+            "name": "leading zero non-default port",
+            "args": [
+                "foo.com:0008080",
+                "http://foo.com:8080/"
+            ]
+        },
+        {
+            "name": "maximum port",
+            "args": [
+                "foo.com:65535",
+                "http://foo.com:65535/"
+            ]
+        },
+        {
+            "name": "percent-encoded host",
+            "args": [
+                "ex%61mple.com",
+                "http://ex%61mple.com/"
+            ]
+        },
+        {
+            "name": "ipv6",
+            "args": [
+                "[::1]",
+                "http://[::1]/"
+            ]
+        },
+        {
+            "name": "ipv6 port",
+            "args": [
+                "[::1]:443",
+                "https://[::1]/"
+            ]
+        },
+        {
+            "name": "ipv6 https leading zero default port",
+            "args": [
+                "[::1]:000443",
+                "https://[::1]/"
+            ]
+        },
+        {
+            "name": "ipv6 leading zero non-default port",
+            "args": [
+                "[::1]:0008080",
+                "http://[::1]:8080/"
+            ]
+        }
+    ]
+}
