@@ -3,7 +3,14 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/LazyOpenStream.php
 
-use std::sync::{Arc, Mutex};
+#![expect(
+    clippy::disallowed_types,
+    reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
+)]
+
+use std::collections::HashMap;
+use std::ptr;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::stream::Resource;
 use php_value::{PhpArray, PhpString, Thrown, Value};
@@ -14,6 +21,21 @@ use crate::non_serializable_stream_trait::NonSerializableStreamTrait;
 use crate::stream_decorator_trait::StreamDecoratorTrait;
 use crate::utils;
 
+/// The live [`LazyOpenStream`]s by address, for `$stream instanceof
+/// LazyOpenStream` on a stream trait object.
+static LAZY_OPEN_STREAMS: LazyLock<Mutex<HashMap<usize, Weak<LazyOpenStream>>>> =
+    LazyLock::new(Mutex::default);
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the map holds plain addresses: a panic elsewhere cannot leave it half-updated"
+)]
+fn registry() -> MutexGuard<'static, HashMap<usize, Weak<LazyOpenStream>>> {
+    LAZY_OPEN_STREAMS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
+
 /// `GuzzleHttp\Psr7\LazyOpenStream`.
 pub struct LazyOpenStream {
     filename: Vec<u8>,
@@ -21,21 +43,42 @@ pub struct LazyOpenStream {
     stream: Mutex<Option<PsrStream>>,
 }
 
+impl Drop for LazyOpenStream {
+    fn drop(&mut self) {
+        let address = ptr::from_ref::<Self>(self).cast::<()>() as usize;
+        registry().remove(&address);
+    }
+}
+
 impl LazyOpenStream {
     /// `GuzzleHttp\Psr7\LazyOpenStream`.
     pub const CLASS: &'static str = "GuzzleHttp\\Psr7\\LazyOpenStream";
 
     /// `new LazyOpenStream($filename, $mode)`: nothing is opened yet.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
-    )]
     pub fn new(filename: &[u8], mode: &[u8]) -> Arc<Self> {
-        Arc::new(Self {
+        let stream = Arc::new(Self {
             filename: filename.to_vec(),
             mode: mode.to_vec(),
             stream: Mutex::new(None),
-        })
+        });
+        registry().insert(
+            Arc::as_ptr(&stream).cast::<()>() as usize,
+            Arc::downgrade(&stream),
+        );
+        stream
+    }
+
+    /// The [`LazyOpenStream`] behind a stream trait object, `None` for
+    /// other streams (`$stream instanceof LazyOpenStream`).
+    pub fn downcast(stream: &PsrStream) -> Option<Arc<Self>> {
+        let address = Arc::as_ptr(stream).cast::<()>() as usize;
+        registry().get(&address).and_then(Weak::upgrade)
+    }
+
+    /// The private property `$filename`, which upstream's tests read by
+    /// reflection.
+    pub fn filename(&self) -> &[u8] {
+        &self.filename
     }
 
     /// `__toString()`, with what it throws.
