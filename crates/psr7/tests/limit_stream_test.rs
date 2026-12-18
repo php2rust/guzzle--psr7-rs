@@ -13,8 +13,7 @@ use guzzle_psr7::limit_stream::LimitStream;
 use guzzle_psr7::no_seek_stream::NoSeekStream;
 use guzzle_psr7::stream::Stream;
 use guzzle_psr7::utils;
-use php_value::stream;
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{PhpArray, PhpString, Value, stream};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::assert_thrown;
@@ -119,7 +118,10 @@ fn test_throws_when_current_greater_than_offset_seek() {
 fn chunked(chunks: &[&str], size: Option<i64>) -> Arc<FnStream> {
     let position = Arc::new(Mutex::new(0_i64));
     let chunks = Arc::new(Mutex::new(
-        chunks.iter().map(|c| (*c).to_owned()).collect::<VecDeque<_>>(),
+        chunks
+            .iter()
+            .map(|c| (*c).to_owned())
+            .collect::<VecDeque<_>>(),
     ));
     let (tell_position, read_position) = (position.clone(), position);
     let (eof_chunks, read_chunks) = (chunks.clone(), chunks);
@@ -198,10 +200,9 @@ fn test_can_get_contents_without_seeking() {
 #[test]
 fn test_close_closes_decorated_stream() {
     let handle = stream::fopen(b"php://temp", b"r+").unwrap().unwrap();
-    let stream = LimitStream::unlimited(
-        utils::stream_for(handle.clone().into(), &PhpArray::new()).unwrap(),
-    )
-    .unwrap();
+    let stream =
+        LimitStream::unlimited(utils::stream_for(handle.clone().into(), &PhpArray::new()).unwrap())
+            .unwrap();
     stream.close();
     assert!(!stream::is_resource(&Value::Resource(handle)));
 }

@@ -21,8 +21,7 @@ use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::inflate_stream::InflateStream;
 use guzzle_psr7::no_seek_stream::NoSeekStream;
 use guzzle_psr7::utils;
-use php_value::stream;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::{assert_thrown, message};
@@ -70,9 +69,7 @@ impl GzipDeflate {
         let mut input = data;
         loop {
             let before_in = self.compress.total_in();
-            self.compress
-                .compress_vec(input, &mut out, flush)
-                .unwrap();
+            self.compress.compress_vec(input, &mut out, flush).unwrap();
             let consumed = usize::try_from(self.compress.total_in() - before_in).unwrap();
             input = &input[consumed..];
             if input.is_empty() && out.len() < out.capacity() {
@@ -208,7 +205,9 @@ fn test_read_rejects_negative_length() {
 }
 
 /// `$key === 'timed_out' ? $timedOut : null`.
-fn timed_out_metadata(timed_out: Arc<AtomicBool>) -> impl Fn(Option<&[u8]>) -> Result<Value, Thrown> {
+fn timed_out_metadata(
+    timed_out: Arc<AtomicBool>,
+) -> impl Fn(Option<&[u8]>) -> Result<Value, Thrown> {
     move |key| {
         Ok(if key == Some(b"timed_out".as_slice()) {
             Value::Bool(timed_out.load(Ordering::SeqCst))

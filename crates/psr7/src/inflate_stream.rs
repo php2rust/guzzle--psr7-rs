@@ -308,7 +308,10 @@ impl StreamInterface for Inflated {
             return Ok(());
         }
         let (target, whence_set) = match whence {
-            Whence::Cur => (integers::add_signed(state.position, offset).unwrap_or(-1), Whence::Set),
+            Whence::Cur => (
+                integers::add_signed(state.position, offset).unwrap_or(-1),
+                Whence::Set,
+            ),
             _ => (offset, whence),
         };
         let result = self

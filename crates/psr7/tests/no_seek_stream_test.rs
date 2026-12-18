@@ -8,8 +8,7 @@
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::no_seek_stream::NoSeekStream;
 use guzzle_psr7::utils;
-use php_value::stream;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, stream};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::assert_thrown;

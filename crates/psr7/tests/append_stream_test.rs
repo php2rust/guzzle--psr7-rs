@@ -13,8 +13,7 @@ use guzzle_psr7::append_stream::AppendStream;
 use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::utils;
-use php_value::stream;
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{PhpArray, PhpString, Value, stream};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::{assert_thrown, message};
@@ -30,7 +29,10 @@ fn empty() -> Arc<AppendStream> {
 /// `->expects(self::once())->method(...)->willReturn($value)`.
 fn once<T: Clone + Send + Sync + 'static>(
     value: T,
-) -> (Arc<AtomicUsize>, impl Fn() -> Result<T, php_value::Thrown> + Send + Sync) {
+) -> (
+    Arc<AtomicUsize>,
+    impl Fn() -> Result<T, php_value::Thrown> + Send + Sync,
+) {
     let calls = Arc::new(AtomicUsize::new(0));
     let count = calls.clone();
     (calls, move || {
@@ -69,7 +71,10 @@ fn test_validates_seek_offset() {
 
     let e = a.seek(-1, Whence::Set).unwrap_err();
     assert!(exception::instance_of(&e, "RuntimeException"));
-    assert_eq!("The AppendStream cannot seek to a negative offset", message(&e));
+    assert_eq!(
+        "The AppendStream cannot seek to a negative offset",
+        message(&e)
+    );
 
     assert_eq!(1, a.tell().unwrap());
     assert_eq!(b"oo", a.read(2).unwrap().as_bytes());
@@ -237,7 +242,10 @@ fn test_can_read_from_multiple_streams() {
 
 /// The non-seekable stream of the timeout tests: `read` fails or gives
 /// `''`; `getMetadata` reports a time-out or fails.
-#[expect(clippy::fn_params_excessive_bools, reason = "the mock variants of the tests")]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the mock variants of the tests"
+)]
 fn timing_out(read_fails: bool, timed_out: bool) -> PsrStream {
     let methods = FnMethods::new()
         .is_readable(|| Ok(true))

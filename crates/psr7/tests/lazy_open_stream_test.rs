@@ -10,8 +10,7 @@ use std::{env, fs, process};
 
 use guzzle_psr7::lazy_open_stream::LazyOpenStream;
 use guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
-use php_value::stream;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, stream};
 use psr_http_message::{StreamInterface, Whence};
 
 use crate::support::assert_thrown;

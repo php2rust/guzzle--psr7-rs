@@ -8,10 +8,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use guzzle_psr7::exception;
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::stream_decorator_trait::StreamDecoratorTrait;
-use guzzle_psr7::utils;
+use guzzle_psr7::{exception, utils};
 use php_value::stream::{self, Resource};
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
@@ -129,7 +128,11 @@ fn test_throws_exceptions_when_casting_to_string() {
             .eof(|| Ok(false)),
     );
 
-    assert_thrown(Str { stream: s }.decorated_to_string(), "RuntimeException", "foo");
+    assert_thrown(
+        Str { stream: s }.decorated_to_string(),
+        "RuntimeException",
+        "foo",
+    );
     assert_eq!(1, reads.load(Ordering::SeqCst));
 }
 
@@ -200,7 +203,10 @@ fn test_detaches() {
 fn test_wraps_metadata() {
     let f = set_up();
     assert_eq!(f.b.get_metadata(None), f.a.get_metadata(None));
-    assert_eq!(f.b.get_metadata(Some(b"uri")), f.a.get_metadata(Some(b"uri")));
+    assert_eq!(
+        f.b.get_metadata(Some(b"uri")),
+        f.a.get_metadata(Some(b"uri"))
+    );
 }
 
 #[test]

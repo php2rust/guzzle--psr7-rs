@@ -127,7 +127,10 @@ impl FnMethods {
 
     /// `'write' => $fn`.
     #[must_use]
-    pub fn write(mut self, f: impl Fn(&[u8]) -> Result<i64, Thrown> + Send + Sync + 'static) -> Self {
+    pub fn write(
+        mut self,
+        f: impl Fn(&[u8]) -> Result<i64, Thrown> + Send + Sync + 'static,
+    ) -> Self {
         self.write = Some(Arc::new(f) as Arc<WriteFn>);
         self
     }
@@ -175,13 +178,16 @@ impl FnMethods {
         proxy!(tell, Nullary<i64>, |s| s.tell());
         proxy!(eof, Nullary<bool>, |s| Ok(s.eof()));
         proxy!(is_seekable, Nullary<bool>, |s| Ok(s.is_seekable()));
-        proxy!(seek, SeekFn, |s, offset: i64, whence: Whence| s.seek(offset, whence));
+        proxy!(seek, SeekFn, |s, offset: i64, whence: Whence| s
+            .seek(offset, whence));
         proxy!(is_writable, Nullary<bool>, |s| Ok(s.is_writable()));
         proxy!(write, WriteFn, |s, string: &[u8]| s.write(string));
         proxy!(is_readable, Nullary<bool>, |s| Ok(s.is_readable()));
         proxy!(read, ReadFn, |s, length: i64| s.read(length));
         proxy!(get_contents, Nullary<PhpString>, |s| s.get_contents());
-        proxy!(get_metadata, MetadataFn, |s, key: Option<&[u8]>| Ok(s.get_metadata(key)));
+        proxy!(get_metadata, MetadataFn, |s, key: Option<&[u8]>| Ok(
+            s.get_metadata(key)
+        ));
         self
     }
 }
@@ -200,7 +206,10 @@ pub struct FnStream {
 fn not_implemented(name: &str) -> Thrown {
     exception::new(
         "BadMethodCallException",
-        format!("{}() is not implemented in the FnStream", escape(name.as_bytes())),
+        format!(
+            "{}() is not implemented in the FnStream",
+            escape(name.as_bytes())
+        ),
     )
 }
 

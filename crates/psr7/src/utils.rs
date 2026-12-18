@@ -54,7 +54,10 @@ pub fn ascii_uc_first(string: &[u8]) -> Vec<u8> {
 /// case-insensitively.
 pub fn caseless_contains(haystack: &[u8], needle: &[u8]) -> bool {
     let (haystack, needle) = (ascii_to_lower(haystack), ascii_to_lower(needle));
-    needle.is_empty() || haystack.windows(needle.len()).any(|w| w == needle.as_slice())
+    needle.is_empty()
+        || haystack
+            .windows(needle.len())
+            .any(|w| w == needle.as_slice())
 }
 
 /// `Utils::caselessEquals($left, $right)`.
@@ -434,15 +437,22 @@ impl Hasher {
 
 /// `Utils::hash($stream, $algo, $rawOutput)`: the hash of the whole
 /// stream, in lower-case hex or raw; the position is put back.
-pub fn hash(stream: &dyn StreamInterface, algo: &[u8], raw_output: bool) -> Result<PhpString, Thrown> {
+pub fn hash(
+    stream: &dyn StreamInterface,
+    algo: &[u8],
+    raw_output: bool,
+) -> Result<PhpString, Thrown> {
     let pos = stream.tell()?;
     if pos > 0 {
         stream.rewind()?;
     }
     let mut ctx = Hasher::new(algo)?;
     while !stream.eof() {
-        let buf =
-            stream_timeout::read(stream, 1_048_576, "Unable to calculate stream hash: timed out")?;
+        let buf = stream_timeout::read(
+            stream,
+            1_048_576,
+            "Unable to calculate stream hash: timed out",
+        )?;
         if buf.as_bytes().is_empty() {
             break;
         }
@@ -466,7 +476,10 @@ pub fn hash(stream: &dyn StreamInterface, algo: &[u8], raw_output: bool) -> Resu
 
 /// `Utils::readLine($stream, $maxLength)`: reads up to a line feed (kept),
 /// or `max_length - 1` bytes, or the end.
-pub fn read_line(stream: &dyn StreamInterface, max_length: Option<i64>) -> Result<PhpString, Thrown> {
+pub fn read_line(
+    stream: &dyn StreamInterface,
+    max_length: Option<i64>,
+) -> Result<PhpString, Thrown> {
     let mut buffer = Vec::new();
     let mut size: i64 = 0;
     while !stream.eof() {
@@ -709,7 +722,11 @@ fn assert_valid_modify_request_changes(changes: &ModifyRequestChanges) -> Result
         if let Some(change) = changes.get(key)
             && !matches!(change.value(), Some(Value::String(_)))
         {
-            return Err(invalid_change(key.as_bytes(), "string", &change.debug_type()));
+            return Err(invalid_change(
+                key.as_bytes(),
+                "string",
+                &change.debug_type(),
+            ));
         }
     }
     if let Some(change) = changes.get("uri")
@@ -834,7 +851,10 @@ fn check_host(uri: &PsrUri, host: &[u8]) -> Result<(), Thrown> {
 /// A URI with a host sets the
 /// `Host` header (with the port unless it is the scheme's standard one),
 /// and cannot be combined with a `Host` entry in `set_headers`.
-#[expect(clippy::too_many_lines, reason = "the steps of the PHP method, in order")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "the steps of the PHP method, in order"
+)]
 pub fn modify_request<R>(request: &R, mut changes: ModifyRequestChanges) -> Result<R, Thrown>
 where
     R: RequestInterface + Clone,

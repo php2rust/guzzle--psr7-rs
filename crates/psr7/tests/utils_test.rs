@@ -5,9 +5,9 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/UtilsTest.php
 
-use std::{env, fs, process};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use std::{env, fs, process};
 
 use guzzle_psr7::buffer_stream::BufferStream;
 use guzzle_psr7::dropping_stream::DroppingStream;
@@ -20,8 +20,7 @@ use guzzle_psr7::uri::{self, Uri};
 use guzzle_psr7::utils::{self, ModifyRequestChanges, StreamSource};
 use md5::{Digest, Md5};
 use php_value::object::{StdClass, StringableObject};
-use php_value::stream;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{
     MessageInterface, RequestInterface, Stream as PsrStream, StreamInterface, Uri as PsrUri,
     UriInterface, Whence,
@@ -106,9 +105,15 @@ fn test_ascii_uc_first() {
 
 #[test]
 fn test_caseless_contains() {
-    assert!(utils::caseless_contains(b"Connection TIMEOUT after", b"timeout"));
+    assert!(utils::caseless_contains(
+        b"Connection TIMEOUT after",
+        b"timeout"
+    ));
     assert!(!utils::caseless_contains(b"Connection reset", b"timeout"));
-    assert!(utils::caseless_contains(b"Connection timeout after", b"timeout"));
+    assert!(utils::caseless_contains(
+        b"Connection timeout after",
+        b"timeout"
+    ));
     assert!(utils::caseless_contains(b"Connection reset", b""));
 }
 
@@ -123,7 +128,10 @@ fn test_caseless_equals() {
 #[test]
 fn test_copies_to_string() {
     let s = stream_for("foobaz");
-    assert_eq!(b"foobaz", utils::copy_to_string(&*s, -1).unwrap().as_bytes());
+    assert_eq!(
+        b"foobaz",
+        utils::copy_to_string(&*s, -1).unwrap().as_bytes()
+    );
     s.seek(0, Whence::Set).unwrap();
     assert_eq!(b"foo", utils::copy_to_string(&*s, 3).unwrap().as_bytes());
     assert_eq!(b"baz", utils::copy_to_string(&*s, 3).unwrap().as_bytes());
@@ -179,7 +187,11 @@ fn test_copy_to_string_preserves_read_exception_when_metadata_probe_fails() {
             .read(|_| Err(exception::runtime("read failed")))
             .get_metadata(metadata_fails),
     );
-    assert_thrown(utils::copy_to_string(&*s, -1), "RuntimeException", "read failed");
+    assert_thrown(
+        utils::copy_to_string(&*s, -1),
+        "RuntimeException",
+        "read failed",
+    );
 }
 
 #[test]
@@ -222,21 +234,30 @@ fn test_copies_to_stream() {
 #[test]
 fn test_copy_to_stream_returns_actual_bytes_when_source_shorter_than_max_len() {
     let dest = stream_for("");
-    assert_eq!(2, utils::copy_to_stream(&*stream_for("ab"), &*dest, 5).unwrap());
+    assert_eq!(
+        2,
+        utils::copy_to_stream(&*stream_for("ab"), &*dest, 5).unwrap()
+    );
     assert_eq!(b"ab", dest.to_php_string().as_bytes());
 }
 
 #[test]
 fn test_copy_to_stream_with_zero_max_len_copies_nothing() {
     let dest = stream_for("");
-    assert_eq!(0, utils::copy_to_stream(&*stream_for("abc"), &*dest, 0).unwrap());
+    assert_eq!(
+        0,
+        utils::copy_to_stream(&*stream_for("abc"), &*dest, 0).unwrap()
+    );
     assert_eq!(b"", dest.to_php_string().as_bytes());
 }
 
 #[test]
 fn test_copy_to_stream_with_negative_max_len_other_than_minus_one_copies_nothing() {
     let dest = stream_for("");
-    assert_eq!(0, utils::copy_to_stream(&*stream_for("abc"), &*dest, -2).unwrap());
+    assert_eq!(
+        0,
+        utils::copy_to_stream(&*stream_for("abc"), &*dest, -2).unwrap()
+    );
     assert_eq!(b"", dest.to_php_string().as_bytes());
 }
 
@@ -511,7 +532,10 @@ fn test_read_line_ignores_metadata_probe_failure() {
 #[test]
 fn test_calculates_hash() {
     let s = stream_for("foobazbar");
-    assert_eq!(md5(b"foobazbar"), utils::hash(&*s, b"md5", false).unwrap().as_bytes());
+    assert_eq!(
+        md5(b"foobazbar"),
+        utils::hash(&*s, b"md5", false).unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -525,7 +549,10 @@ fn test_calculates_hash_throws_when_seek_fails() {
 fn test_calculates_hash_seeks_to_original_position() {
     let s = stream_for("foobazbar");
     s.seek(4, Whence::Set).unwrap();
-    assert_eq!(md5(b"foobazbar"), utils::hash(&*s, b"md5", false).unwrap().as_bytes());
+    assert_eq!(
+        md5(b"foobazbar"),
+        utils::hash(&*s, b"md5", false).unwrap().as_bytes()
+    );
     assert_eq!(4, s.tell().unwrap());
 }
 
@@ -557,7 +584,10 @@ fn test_calculates_hash_stops_when_read_returns_empty_string() {
                 Ok(())
             }),
     );
-    assert_eq!(md5(b""), utils::hash(&*s, b"md5", false).unwrap().as_bytes());
+    assert_eq!(
+        md5(b""),
+        utils::hash(&*s, b"md5", false).unwrap().as_bytes()
+    );
     assert_eq!(vec![0], *seeks.lock().unwrap());
 }
 
@@ -1017,7 +1047,9 @@ impl CustomUri {
 
 impl UriInterface for CustomUri {
     fn get_scheme(&self) -> PhpString {
-        self.inner.as_ref().map_or_else(|| PhpString::from(self.scheme), |u| u.get_scheme())
+        self.inner
+            .as_ref()
+            .map_or_else(|| PhpString::from(self.scheme), |u| u.get_scheme())
     }
     fn get_authority(&self) -> PhpString {
         self.part(|u| u.get_authority())
@@ -1070,7 +1102,10 @@ impl UriInterface for CustomUri {
 fn test_can_modify_request_with_uri() {
     let r1 = get("http://foo.com");
     let r2 = utils::modify_request(&r1, changes().with("uri", uri("http://www.foo.com"))).unwrap();
-    assert_eq!(b"http://www.foo.com", r2.get_uri().to_php_string().as_bytes());
+    assert_eq!(
+        b"http://www.foo.com",
+        r2.get_uri().to_php_string().as_bytes()
+    );
     assert_eq!(b"www.foo.com".to_vec(), line(&r2, "host"));
 }
 
@@ -1079,7 +1114,10 @@ fn test_can_modify_request_with_uri_and_port() {
     let r1 = get("http://foo.com:8000");
     let r2 =
         utils::modify_request(&r1, changes().with("uri", uri("http://www.foo.com:8000"))).unwrap();
-    assert_eq!(b"http://www.foo.com:8000", r2.get_uri().to_php_string().as_bytes());
+    assert_eq!(
+        b"http://www.foo.com:8000",
+        r2.get_uri().to_php_string().as_bytes()
+    );
     assert_eq!(b"www.foo.com:8000".to_vec(), line(&r2, "host"));
 }
 
@@ -1088,15 +1126,22 @@ fn test_can_modify_request_with_uri_and_zero_port() {
     let r1 = get("http://foo.com");
     let zero = uri("http://www.foo.com").with_port(Some(0)).unwrap();
     let r2 = utils::modify_request(&r1, changes().with("uri", zero)).unwrap();
-    assert_eq!(b"http://www.foo.com:0", r2.get_uri().to_php_string().as_bytes());
+    assert_eq!(
+        b"http://www.foo.com:0",
+        r2.get_uri().to_php_string().as_bytes()
+    );
     assert_eq!(b"www.foo.com:0".to_vec(), line(&r2, "host"));
 }
 
 #[test]
 fn test_can_modify_request_with_uri_and_non_http_scheme_port() {
     let r1 = get("http://foo.com");
-    let r2 = utils::modify_request(&r1, changes().with("uri", uri("ws://www.foo.com:8080"))).unwrap();
-    assert_eq!(b"ws://www.foo.com:8080", r2.get_uri().to_php_string().as_bytes());
+    let r2 =
+        utils::modify_request(&r1, changes().with("uri", uri("ws://www.foo.com:8080"))).unwrap();
+    assert_eq!(
+        b"ws://www.foo.com:8080",
+        r2.get_uri().to_php_string().as_bytes()
+    );
     assert_eq!(b"www.foo.com:8080".to_vec(), line(&r2, "host"));
 }
 
@@ -1148,8 +1193,11 @@ fn test_can_modify_request_with_case_insensitive_header() {
 #[test]
 fn test_returns_uri_as_is_when_no_changes() {
     let r1 = get("http://foo.com");
-    let r2 =
-        utils::modify_request(&r1, changes().with("set_headers", pair("foo", "bar".into()))).unwrap();
+    let r2 = utils::modify_request(
+        &r1,
+        changes().with("set_headers", pair("foo", "bar".into())),
+    )
+    .unwrap();
     assert!(!is_same(&r1, &r2));
     assert_eq!(b"bar".to_vec(), line(&r2, "foo"));
 }
@@ -1190,9 +1238,11 @@ fn custom_stream(contents: &str) -> PsrStream {
 #[test]
 fn test_modify_request_preserves_provided_uri_implementation() {
     let custom = custom_uri("http://www.example.com/path");
-    let modified =
-        utils::modify_request(&get("http://example.com"), changes().with("uri", custom.clone()))
-            .unwrap();
+    let modified = utils::modify_request(
+        &get("http://example.com"),
+        changes().with("uri", custom.clone()),
+    )
+    .unwrap();
     assert!(Arc::ptr_eq(&custom, &modified.get_uri()));
     assert_eq!(b"www.example.com".to_vec(), line(&modified, "Host"));
     assert_eq!(
@@ -1233,9 +1283,11 @@ fn test_modify_request_preserves_existing_uri_implementation_when_changing_query
 #[test]
 fn test_modify_request_preserves_provided_stream_implementation_for_body() {
     let body = custom_stream("payload");
-    let modified =
-        utils::modify_request(&get("http://example.com"), changes().with("body", body.clone()))
-            .unwrap();
+    let modified = utils::modify_request(
+        &get("http://example.com"),
+        changes().with("body", body.clone()),
+    )
+    .unwrap();
     assert!(Arc::ptr_eq(&body, &modified.get_body()));
     assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
 }
@@ -1286,8 +1338,11 @@ fn test_modify_request_preserves_request_uri_and_body_implementations_together()
 
 #[test]
 fn test_modify_request_converts_body_with_stream_for() {
-    let modified =
-        utils::modify_request(&get("http://example.com"), changes().with("body", "payload")).unwrap();
+    let modified = utils::modify_request(
+        &get("http://example.com"),
+        changes().with("body", "payload"),
+    )
+    .unwrap();
     assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
 }
 
@@ -1298,7 +1353,10 @@ fn test_modify_request_converts_callable_array_body_with_stream_for() {
     let modified =
         utils::modify_request(&get("http://example.com"), changes().with("body", source)).unwrap();
     assert!(!is_stream(&modified.get_body()));
-    assert_eq!(b"payload", modified.get_body().get_contents().unwrap().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().get_contents().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -1306,23 +1364,32 @@ fn test_modify_request_converts_stringable_body_with_stream_for() {
     let body = StringableObject::object("GuzzleHttp\\Tests\\Psr7\\HasToString", "foo");
     let modified =
         utils::modify_request(&get("http://example.com"), changes().with("body", body)).unwrap();
-    assert_eq!(b"foo", modified.get_body().get_contents().unwrap().as_bytes());
+    assert_eq!(
+        b"foo",
+        modified.get_body().get_contents().unwrap().as_bytes()
+    );
 }
 
 #[test]
 fn test_modify_request_treats_callable_string_body_as_string() {
     let modified =
-        utils::modify_request(&get("http://example.com"), changes().with("body", "strlen")).unwrap();
+        utils::modify_request(&get("http://example.com"), changes().with("body", "strlen"))
+            .unwrap();
     assert!(is_stream(&modified.get_body()));
-    assert_eq!(b"strlen", modified.get_body().get_contents().unwrap().as_bytes());
+    assert_eq!(
+        b"strlen",
+        modified.get_body().get_contents().unwrap().as_bytes()
+    );
 }
 
 #[test]
 fn test_modify_request_readds_host_header_when_final_headers_do_not_contain_host() {
     let request = get("http://example.com").without_header(b"Host");
-    let modified =
-        utils::modify_request(&request, changes().with("set_headers", pair("X-Test", "1".into())))
-            .unwrap();
+    let modified = utils::modify_request(
+        &request,
+        changes().with("set_headers", pair("X-Test", "1".into())),
+    )
+    .unwrap();
     assert_eq!(b"example.com".to_vec(), line(&modified, "Host"));
     assert_eq!(b"1".to_vec(), line(&modified, "X-Test"));
 }
@@ -1338,7 +1405,10 @@ fn test_modify_request_validates_readded_host_from_custom_uri() {
         .with_uri(custom, true)
         .without_header(b"Host");
     assert_thrown(
-        utils::modify_request(&request, changes().with("set_headers", pair("X-Test", "1".into()))),
+        utils::modify_request(
+            &request,
+            changes().with("set_headers", pair("X-Test", "1".into())),
+        ),
         "InvalidArgumentException",
         "Invalid host",
     );
@@ -1402,9 +1472,11 @@ fn test_modify_request_can_set_explicit_host_header_with_relative_uri_change() {
 #[test]
 fn test_modify_request_preserves_numeric_header_names() {
     let request = request("http://example.com", &pair("123", "old".into()));
-    let modified =
-        utils::modify_request(&request, changes().with("set_headers", pair("X-Test", "1".into())))
-            .unwrap();
+    let modified = utils::modify_request(
+        &request,
+        changes().with("set_headers", pair("X-Test", "1".into())),
+    )
+    .unwrap();
     assert_eq!(b"old".to_vec(), line(&modified, "123"));
     assert_eq!(b"1".to_vec(), line(&modified, "X-Test"));
 }
@@ -1412,9 +1484,11 @@ fn test_modify_request_preserves_numeric_header_names() {
 #[test]
 fn test_modify_request_replaces_numeric_header_names() {
     let request = request("http://example.com", &pair("123", "old".into()));
-    let modified =
-        utils::modify_request(&request, changes().with("set_headers", pair("123", "new".into())))
-            .unwrap();
+    let modified = utils::modify_request(
+        &request,
+        changes().with("set_headers", pair("123", "new".into())),
+    )
+    .unwrap();
     assert_eq!(b"new".to_vec(), line(&modified, "123"));
 }
 
@@ -1432,23 +1506,87 @@ fn test_modify_request_removes_numeric_header_names() {
 /// The cases of `providesInvalidModifyRequestChanges()`: the key and
 /// value of the change.
 #[rstest]
-#[case::method_null("method", Value::Null, "Utils::modifyRequest() change \"method\" must be string; null provided.")]
-#[case::method_int("method", Value::Int(123), "Utils::modifyRequest() change \"method\" must be string; int provided.")]
-#[case::uri_null("uri", Value::Null, "Utils::modifyRequest() change \"uri\" must be UriInterface; null provided.")]
-#[case::uri_string("uri", Value::from("http://example.com"), "Utils::modifyRequest() change \"uri\" must be UriInterface; string provided.")]
-#[case::query_null("query", Value::Null, "Utils::modifyRequest() change \"query\" must be string; null provided.")]
-#[case::query_int("query", Value::Int(123), "Utils::modifyRequest() change \"query\" must be string; int provided.")]
-#[case::version_null("version", Value::Null, "Utils::modifyRequest() change \"version\" must be string; null provided.")]
-#[case::version_int("version", Value::Int(2), "Utils::modifyRequest() change \"version\" must be string; int provided.")]
-#[case::body_null("body", Value::Null, "Utils::modifyRequest() change \"body\" must be resource|string|StreamInterface|callable|\\Iterator|\\Stringable; null provided.")]
-#[case::set_headers_null("set_headers", Value::Null, "Utils::modifyRequest() change \"set_headers\" must be array<array-key, string|non-empty-array<array-key, string>>; null provided.")]
-#[case::set_headers_string("set_headers", Value::from("X-Test: value"), "Utils::modifyRequest() change \"set_headers\" must be array<array-key, string|non-empty-array<array-key, string>>; string provided.")]
-#[case::set_headers_value_bool("set_headers", Value::Array(pair("X-Test", Value::Bool(false))), "Utils::modifyRequest() change \"set_headers.X-Test\" must be string|non-empty-array<array-key, string>; bool provided.")]
-#[case::set_headers_control_in_key("set_headers", Value::Array(pair("X\nTest", Value::Bool(false))), "Utils::modifyRequest() change \"set_headers.X\\x0ATest\" must be string|non-empty-array<array-key, string>; bool provided.")]
-#[case::set_headers_value_empty_array("set_headers", Value::Array(pair("X-Test", Value::Array(PhpArray::new()))), "Utils::modifyRequest() change \"set_headers.X-Test\" must be string|non-empty-array<array-key, string>; array provided.")]
+#[case::method_null(
+    "method",
+    Value::Null,
+    "Utils::modifyRequest() change \"method\" must be string; null provided."
+)]
+#[case::method_int(
+    "method",
+    Value::Int(123),
+    "Utils::modifyRequest() change \"method\" must be string; int provided."
+)]
+#[case::uri_null(
+    "uri",
+    Value::Null,
+    "Utils::modifyRequest() change \"uri\" must be UriInterface; null provided."
+)]
+#[case::uri_string(
+    "uri",
+    Value::from("http://example.com"),
+    "Utils::modifyRequest() change \"uri\" must be UriInterface; string provided."
+)]
+#[case::query_null(
+    "query",
+    Value::Null,
+    "Utils::modifyRequest() change \"query\" must be string; null provided."
+)]
+#[case::query_int(
+    "query",
+    Value::Int(123),
+    "Utils::modifyRequest() change \"query\" must be string; int provided."
+)]
+#[case::version_null(
+    "version",
+    Value::Null,
+    "Utils::modifyRequest() change \"version\" must be string; null provided."
+)]
+#[case::version_int(
+    "version",
+    Value::Int(2),
+    "Utils::modifyRequest() change \"version\" must be string; int provided."
+)]
+#[case::body_null(
+    "body",
+    Value::Null,
+    "Utils::modifyRequest() change \"body\" must be resource|string|StreamInterface|callable|\\Iterator|\\Stringable; null provided."
+)]
+#[case::set_headers_null(
+    "set_headers",
+    Value::Null,
+    "Utils::modifyRequest() change \"set_headers\" must be array<array-key, string|non-empty-array<array-key, string>>; null provided."
+)]
+#[case::set_headers_string(
+    "set_headers",
+    Value::from("X-Test: value"),
+    "Utils::modifyRequest() change \"set_headers\" must be array<array-key, string|non-empty-array<array-key, string>>; string provided."
+)]
+#[case::set_headers_value_bool(
+    "set_headers",
+    Value::Array(pair("X-Test", Value::Bool(false))),
+    "Utils::modifyRequest() change \"set_headers.X-Test\" must be string|non-empty-array<array-key, string>; bool provided."
+)]
+#[case::set_headers_control_in_key(
+    "set_headers",
+    Value::Array(pair("X\nTest", Value::Bool(false))),
+    "Utils::modifyRequest() change \"set_headers.X\\x0ATest\" must be string|non-empty-array<array-key, string>; bool provided."
+)]
+#[case::set_headers_value_empty_array(
+    "set_headers",
+    Value::Array(pair("X-Test", Value::Array(PhpArray::new()))),
+    "Utils::modifyRequest() change \"set_headers.X-Test\" must be string|non-empty-array<array-key, string>; array provided."
+)]
 #[case::set_headers_value_array_non_string_item("set_headers", Value::Array(pair("X-Test", Value::Array(PhpArray::list([Value::Bool(false)])))), "Utils::modifyRequest() change \"set_headers.X-Test.0\" must be string; bool provided.")]
-#[case::remove_headers_null("remove_headers", Value::Null, "Utils::modifyRequest() change \"remove_headers\" must be array<array-key, string|int>; null provided.")]
-#[case::remove_headers_string("remove_headers", Value::from("Host"), "Utils::modifyRequest() change \"remove_headers\" must be array<array-key, string|int>; string provided.")]
+#[case::remove_headers_null(
+    "remove_headers",
+    Value::Null,
+    "Utils::modifyRequest() change \"remove_headers\" must be array<array-key, string|int>; null provided."
+)]
+#[case::remove_headers_string(
+    "remove_headers",
+    Value::from("Host"),
+    "Utils::modifyRequest() change \"remove_headers\" must be array<array-key, string|int>; string provided."
+)]
 #[case::remove_headers_bool_value("remove_headers", Value::Array(PhpArray::list([Value::Bool(false)])), "Utils::modifyRequest() change \"remove_headers.0\" must be string|int; bool provided.")]
 fn test_modify_request_rejects_invalid_change_values(
     #[case] key: &str,
@@ -1515,5 +1653,8 @@ fn test_caseless_remove(
     #[case] data: PhpArray,
     #[case] expected: PhpArray,
 ) {
-    assert_eq!(expected, utils::caseless_remove(&PhpArray::list(keys), &data));
+    assert_eq!(
+        expected,
+        utils::caseless_remove(&PhpArray::list(keys), &data)
+    );
 }

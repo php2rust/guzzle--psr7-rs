@@ -125,7 +125,10 @@ fn test_can_seek_to_end_with_seek_end() {
 
 /// `'testing'` decorated with a `getSize` giving `null`.
 fn unknown_size_testing() -> PsrStream {
-    FnStream::decorate(&stream_for("testing"), FnMethods::new().get_size(|| Ok(None)))
+    FnStream::decorate(
+        &stream_for("testing"),
+        FnMethods::new().get_size(|| Ok(None)),
+    )
 }
 
 #[test]
@@ -199,7 +202,10 @@ fn test_read_rejects_negative_length() {
 
 /// The remote of the timeout tests: `read` and `getMetadata` as given,
 /// `eof` false.
-#[expect(clippy::fn_params_excessive_bools, reason = "the mock variants of the tests")]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the mock variants of the tests"
+)]
 fn remote(read_fails: bool, timed_out: bool) -> PsrStream {
     let methods = FnMethods::new()
         .read(move |_| {
@@ -298,7 +304,11 @@ fn test_seek_continues_when_remote_read_only_satisfies_skipped_bytes() {
     let chunks = Mutex::new(VecDeque::from(["ab", "cd"]));
     let remote = FnStream::new(
         FnMethods::new()
-            .read(move |_| Ok(PhpString::from(chunks.lock().unwrap().pop_front().unwrap_or(""))))
+            .read(move |_| {
+                Ok(PhpString::from(
+                    chunks.lock().unwrap().pop_front().unwrap_or(""),
+                ))
+            })
             .eof(|| Ok(false))
             .get_size(|| Ok(Some(4)))
             .tell(|| Ok(0))

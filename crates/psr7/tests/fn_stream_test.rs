@@ -9,10 +9,9 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::exception;
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
-use guzzle_psr7::utils;
+use guzzle_psr7::{exception, utils};
 use php_value::stream::{self, Resource};
 use php_value::{PhpArray, PhpString, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
@@ -73,7 +72,8 @@ fn test_read_rejects_negative_length_without_calling_callback() {
 #[test]
 fn test_proxies_to_non_closure_callable() {
     // 'write' => 'strlen'
-    let s = FnStream::new(FnMethods::new().write(|string| Ok(i64::try_from(string.len()).unwrap())));
+    let s =
+        FnStream::new(FnMethods::new().write(|string| Ok(i64::try_from(string.len()).unwrap())));
     assert_eq!(3, s.write(b"foo").unwrap());
 }
 
@@ -221,7 +221,9 @@ fn create_instrumented_stream(
         })
         .read(move |length| {
             read();
-            Ok(PhpString::from("x".repeat(usize::try_from(length).unwrap())))
+            Ok(PhpString::from(
+                "x".repeat(usize::try_from(length).unwrap()),
+            ))
         })
         .get_contents(move || {
             get_contents();
@@ -256,7 +258,10 @@ fn assert_fn_stream_is_detached(stream: &FnStream) {
     assert!(!stream.try_is_readable().unwrap());
     assert!(!stream.try_is_writable().unwrap());
     assert!(!stream.try_is_seekable().unwrap());
-    assert_eq!(Value::Array(PhpArray::new()), stream.try_get_metadata(None).unwrap());
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        stream.try_get_metadata(None).unwrap()
+    );
     assert_eq!(Value::Null, stream.try_get_metadata(Some(b"foo")).unwrap());
     assert_detached_operation_throws(stream.try_to_string());
     assert_detached_operation_throws(stream.get_contents());
@@ -374,7 +379,11 @@ fn test_detach_failure_does_not_terminate_stream() {
                 count.fetch_add(1, Ordering::SeqCst);
                 Err(exception::runtime("detach failed"))
             })
-            .read(|length| Ok(PhpString::from("x".repeat(usize::try_from(length).unwrap())))),
+            .read(|length| {
+                Ok(PhpString::from(
+                    "x".repeat(usize::try_from(length).unwrap()),
+                ))
+            }),
     );
     let e = s.try_detach().unwrap_err();
     assert!(exception::instance_of(&e, "RuntimeException"));

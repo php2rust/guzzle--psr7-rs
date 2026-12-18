@@ -21,7 +21,10 @@ use crate::stream_decorator_trait::StreamDecoratorTrait;
 use crate::{exception, integers, stream_timeout, utils};
 
 #[derive(Default)]
-#[expect(clippy::struct_excessive_bools, reason = "the flags of PHP's properties")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the flags of PHP's properties"
+)]
 struct State {
     /// Bytes to skip on the remote stream, as a write replaced them.
     skip_read_bytes: i64,
@@ -142,7 +145,11 @@ impl StreamInterface for CachingStream {
             return None;
         }
         let remote_size = self.remote_stream.get_size()?;
-        Some(self.stream.get_size().map_or(remote_size, |s| s.max(remote_size)))
+        Some(
+            self.stream
+                .get_size()
+                .map_or(remote_size, |s| s.max(remote_size)),
+        )
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -213,7 +220,8 @@ impl StreamInterface for CachingStream {
     /// remote stream are skipped there, as other stream wrappers replace
     /// them.
     fn write(&self, string: &[u8]) -> Result<i64, Thrown> {
-        let overflow = integers::add(int(string.len()), self.tell()?)? - self.remote_stream.tell()?;
+        let overflow =
+            integers::add(int(string.len()), self.tell()?)? - self.remote_stream.tell()?;
         if overflow > 0 {
             let mut state = lock(&self.state);
             state.skip_read_bytes = state.skip_read_bytes.max(overflow);
