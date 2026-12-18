@@ -12,6 +12,7 @@
 mod support;
 
 mod buffer_stream_test;
+mod append_stream_test;
 mod caching_stream_test;
 mod diagnostic_value_test;
 mod dropping_stream_test;

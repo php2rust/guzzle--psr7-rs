@@ -263,19 +263,12 @@ impl StreamInterface for Inflated {
         Ok(self.attached()?.position)
     }
 
-    /// `feof()`: no buffered bytes and the end seen, or the source at its
-    /// end (PHP's liveness check asks the wrapper's `stream_eof()`).
+    /// `feof()`: no buffered bytes, and a read saw the end.
     fn eof(&self) -> bool {
-        let Ok(mut state) = self.attached() else {
+        let Ok(state) = self.attached() else {
             return true;
         };
-        if !state.buffer.is_empty() {
-            return false;
-        }
-        if !state.eof && self.source.eof() {
-            state.eof = true;
-        }
-        state.eof
+        state.buffer.is_empty() && state.eof
     }
 
     fn is_seekable(&self) -> bool {
