@@ -36,3 +36,4 @@ mod stream_test;
 mod uri_redactor_test;
 mod uri_resolver_test;
 mod uri_test;
+mod utils_test;
