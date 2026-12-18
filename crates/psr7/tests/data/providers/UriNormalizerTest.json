@@ -1,0 +1,685 @@
+{
+    "getEmptyPathTestCases": [
+        {
+            "name": "0",
+            "args": [
+                "http://example.org",
+                "http://example.org/"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "https://example.org",
+                "https://example.org/"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "urn://example.org",
+                "urn://example.org"
+            ]
+        }
+    ],
+    "getEquivalentTestCases": [
+        {
+            "name": "0",
+            "args": [
+                "http://example.org",
+                "http://example.org",
+                true
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "hTTp://eXaMpLe.org",
+                "http://example.org",
+                true
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "http://example.org/path?#",
+                "http://example.org/path",
+                true
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "http://example.org:80",
+                "http://example.org/",
+                true
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "http://example.org/../a/.././p%61th?%7a=%5e",
+                "http://example.org/path?z=%5E",
+                true
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "http://example.org/..//a",
+                "http://example.org//a",
+                true
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "http://example.org/..//a",
+                "http://example.org/a",
+                false
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "urn:/..//x",
+                "urn:/.//x",
+                true
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "a%41:",
+                "./aA:",
+                true
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "a%41:",
+                "aA:",
+                false
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "http:/a/..//b",
+                "http:/%61/..//b",
+                true
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "http://example.org/path#fr%61g%c2%b1",
+                "http://example.org/path#frag%C2%B1",
+                true
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "http://[::0:1]/",
+                "http://[::1]/",
+                true
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "http://[0:0:0:0:0:0:0:1]/",
+                "http://[::1]/",
+                true
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "http://[::1]/",
+                "http://[::2]/",
+                false
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "http://example%2Ecom/",
+                "http://example.com/",
+                true
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "http://%75ser@example.com/",
+                "http://user@example.com/",
+                true
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "http://user:pa%3Ass@example.com/",
+                "http://user:pass@example.com/",
+                false
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                "https://example.org/",
+                "http://example.org/",
+                false
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                "https://example.org/",
+                "//example.org/",
+                false
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                "//example.org/",
+                "//example.org/",
+                true
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                "file:/myfile",
+                "file:///myfile",
+                true
+            ]
+        },
+        {
+            "name": "22",
+            "args": [
+                "file:///myfile",
+                "file://localhost/myfile",
+                true
+            ]
+        },
+        {
+            "name": "23",
+            "args": [
+                "file:foo",
+                "file:bar",
+                false
+            ]
+        },
+        {
+            "name": "24",
+            "args": [
+                "file:foo",
+                "file://foo",
+                false
+            ]
+        },
+        {
+            "name": "25",
+            "args": [
+                "file://localhost//x",
+                "file:////x",
+                true
+            ]
+        },
+        {
+            "name": "26",
+            "args": [
+                "file://localhost//x",
+                "file:///x",
+                false
+            ]
+        }
+    ],
+    "getNonCanonicalizableHosts": [
+        {
+            "name": "0",
+            "args": [
+                "example.com"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "[::1]"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "[v1.fe]"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "[fe80::1%25eth0]"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "::0:1"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "[gggg::1]"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "[::ffff:192.168.001.001]"
+            ]
+        }
+    ],
+    "getUnreservedCharacters": [
+        {
+            "name": "0",
+            "args": [
+                "a"
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "b"
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "c"
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "d"
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "e"
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "f"
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "g"
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "h"
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "i"
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "j"
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "k"
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "l"
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "m"
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "n"
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "o"
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "p"
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "q"
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "r"
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                "s"
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                "t"
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                "u"
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                "v"
+            ]
+        },
+        {
+            "name": "22",
+            "args": [
+                "w"
+            ]
+        },
+        {
+            "name": "23",
+            "args": [
+                "x"
+            ]
+        },
+        {
+            "name": "24",
+            "args": [
+                "y"
+            ]
+        },
+        {
+            "name": "25",
+            "args": [
+                "z"
+            ]
+        },
+        {
+            "name": "26",
+            "args": [
+                "A"
+            ]
+        },
+        {
+            "name": "27",
+            "args": [
+                "B"
+            ]
+        },
+        {
+            "name": "28",
+            "args": [
+                "C"
+            ]
+        },
+        {
+            "name": "29",
+            "args": [
+                "D"
+            ]
+        },
+        {
+            "name": "30",
+            "args": [
+                "E"
+            ]
+        },
+        {
+            "name": "31",
+            "args": [
+                "F"
+            ]
+        },
+        {
+            "name": "32",
+            "args": [
+                "G"
+            ]
+        },
+        {
+            "name": "33",
+            "args": [
+                "H"
+            ]
+        },
+        {
+            "name": "34",
+            "args": [
+                "I"
+            ]
+        },
+        {
+            "name": "35",
+            "args": [
+                "J"
+            ]
+        },
+        {
+            "name": "36",
+            "args": [
+                "K"
+            ]
+        },
+        {
+            "name": "37",
+            "args": [
+                "L"
+            ]
+        },
+        {
+            "name": "38",
+            "args": [
+                "M"
+            ]
+        },
+        {
+            "name": "39",
+            "args": [
+                "N"
+            ]
+        },
+        {
+            "name": "40",
+            "args": [
+                "O"
+            ]
+        },
+        {
+            "name": "41",
+            "args": [
+                "P"
+            ]
+        },
+        {
+            "name": "42",
+            "args": [
+                "Q"
+            ]
+        },
+        {
+            "name": "43",
+            "args": [
+                "R"
+            ]
+        },
+        {
+            "name": "44",
+            "args": [
+                "S"
+            ]
+        },
+        {
+            "name": "45",
+            "args": [
+                "T"
+            ]
+        },
+        {
+            "name": "46",
+            "args": [
+                "U"
+            ]
+        },
+        {
+            "name": "47",
+            "args": [
+                "V"
+            ]
+        },
+        {
+            "name": "48",
+            "args": [
+                "W"
+            ]
+        },
+        {
+            "name": "49",
+            "args": [
+                "X"
+            ]
+        },
+        {
+            "name": "50",
+            "args": [
+                "Y"
+            ]
+        },
+        {
+            "name": "51",
+            "args": [
+                "Z"
+            ]
+        },
+        {
+            "name": "52",
+            "args": [
+                "0"
+            ]
+        },
+        {
+            "name": "53",
+            "args": [
+                "1"
+            ]
+        },
+        {
+            "name": "54",
+            "args": [
+                "2"
+            ]
+        },
+        {
+            "name": "55",
+            "args": [
+                "3"
+            ]
+        },
+        {
+            "name": "56",
+            "args": [
+                "4"
+            ]
+        },
+        {
+            "name": "57",
+            "args": [
+                "5"
+            ]
+        },
+        {
+            "name": "58",
+            "args": [
+                "6"
+            ]
+        },
+        {
+            "name": "59",
+            "args": [
+                "7"
+            ]
+        },
+        {
+            "name": "60",
+            "args": [
+                "8"
+            ]
+        },
+        {
+            "name": "61",
+            "args": [
+                "9"
+            ]
+        },
+        {
+            "name": "62",
+            "args": [
+                "-"
+            ]
+        },
+        {
+            "name": "63",
+            "args": [
+                "."
+            ]
+        },
+        {
+            "name": "64",
+            "args": [
+                "_"
+            ]
+        },
+        {
+            "name": "65",
+            "args": [
+                "~"
+            ]
+        }
+    ]
+}

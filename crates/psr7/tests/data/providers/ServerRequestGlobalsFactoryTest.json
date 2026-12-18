@@ -1,0 +1,240 @@
+{
+    "authorizationHeaderFromServerProvider": [
+        {
+            "name": "HTTP_AUTHORIZATION has priority",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "HTTP_AUTHORIZATION",
+                            "Bearer direct"
+                        ],
+                        [
+                            "REDIRECT_HTTP_AUTHORIZATION",
+                            "Bearer redirect"
+                        ],
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ],
+                        [
+                            "PHP_AUTH_PW",
+                            "pass"
+                        ],
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Bearer direct"
+            ]
+        },
+        {
+            "name": "REDIRECT_HTTP_AUTHORIZATION fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REDIRECT_HTTP_AUTHORIZATION",
+                            "Bearer redirect"
+                        ],
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ],
+                        [
+                            "PHP_AUTH_PW",
+                            "pass"
+                        ],
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Bearer redirect"
+            ]
+        },
+        {
+            "name": "PHP_AUTH_USER fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ],
+                        [
+                            "PHP_AUTH_PW",
+                            "pass"
+                        ],
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Basic dXNlcjpwYXNz"
+            ]
+        },
+        {
+            "name": "PHP_AUTH_DIGEST fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Digest digest"
+            ]
+        }
+    ],
+    "requestTargetFormsProvider": [
+        {
+            "name": "slashless origin-form is normalized",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "/admin?x=1",
+                "http://good.example/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example:8080/admin?x=1",
+                "http://up.example:8080/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target is stripped",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://user:pass@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "asterisk-form target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "OPTIONS"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "*",
+                "http://good.example"
+            ]
+        },
+        {
+            "name": "connect authority-form target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "up.example:443",
+                "http://up.example:443"
+            ]
+        },
+        {
+            "name": "query string is used when request uri is missing",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "/?x=1",
+                "http://good.example?x=1"
+            ]
+        }
+    ]
+}

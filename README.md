@@ -25,8 +25,8 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 570 | 21 | 382 |
-| **Total** | 973 | 570 | 21 | 382 |
+| guzzlehttp/psr7 | 973 | 817 | 21 | 135 |
+| **Total** | 973 | 817 | 21 | 135 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
 symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
@@ -36,8 +36,11 @@ and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
 `BufferStream`, `StreamTimeout`, `TimeoutException`, the stream
 decorators (`AppendStream`, `CachingStream`, `DroppingStream`, `FnStream`,
 `InflateStream`, `LazyOpenStream`, `LimitStream`, `NoSeekStream`, with
-`StreamDecoratorTrait` and `NonSerializableStreamTrait`), `ErrorScope` and
-`Utils` but its `Message` and `ServerRequest` parts. A
+`StreamDecoratorTrait` and `NonSerializableStreamTrait`), `ErrorScope`,
+`Utils`, `Message` (with `MessageParser`), `Header`, `Query`, `MimeType`,
+`UriNormalizer`, `UriComparator`, `ServerRequest` (with
+`ServerRequestGlobalsFactory` and `UploadedFileNormalizer`),
+`UploadedFile` and `HttpFactory`. A
 message is a Rust value: a `with*()` call that changes nothing gives a
 copy that shares the URI and body. A stream is a `psr_http_message::Stream`
 over a `php_value::stream::Resource`. A URI
@@ -59,6 +62,32 @@ filter does over a `StreamWrapper` resource, which php-value cannot make:
 ported. `ErrorScope` has php-value's `E_WARNING`, `E_NOTICE` and
 `E_DEPRECATED` errors only, and no `@`, `error_reporting()` or previous
 handler.
+
+`ServerRequest::fromGlobals()` reads no process state: the caller passes
+the superglobals, the `php://input` body and what
+`apache_request_headers()` returns as a `server_request::Globals`. The
+body is a `CachingStream` over a `php://temp` stream holding that input,
+where upstream's wraps a `LazyOpenStream` of `php://input`. `moveTo()` of
+a file-backed upload renames the file, as upstream does under the CLI
+SAPI. Where upstream silences `E_USER_DEPRECATED` with an `ErrorScope`
+(the `Uri` host deprecation), a symfony-deprecation-contracts handler
+drops the deprecations. `HttpFactory` implements the psr-http-factory
+request, server request, uploaded file and URI factory traits;
+`createResponse()`, `createStream()` and `createStreamFromResource()` can
+throw, which psr-http-factory's `ResponseFactoryInterface` and
+`StreamFactoryInterface` cannot express, so they are `HttpFactory`
+methods that return the error. The MIME type table is data
+(`crates/psr7/src/mime_types.tsv`, recorded from upstream with
+`oracle/recorders/mime_types.php`).
+
+Pending besides the classes not ported yet:
+`HeaderTest::testParseReportsPcreFailures` (`pcre.backtrack_limit` has no
+equivalent), `MessageTest::testMessageBodySummaryPropagatesOverflow`
+(psr-http-message's `StreamInterface::get_size()` cannot throw),
+`UploadedFileTest::testGetStreamReturnsStreamForFile` (reads
+`LazyOpenStream`'s private `filename` by reflection) and
+`ServerRequestFromGlobalsTest::testBodyExists` (needs PHP's built-in web
+server).
 
 Not applicable: stream tests that need `popen()`, `gzopen()`, a PHP user
 stream wrapper (`PhpStreamMock`, `StreamWrapper`) or `unserialize()`,

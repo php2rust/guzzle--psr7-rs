@@ -1,0 +1,188 @@
+{
+    "getCrossOriginExamples": [
+        {
+            "name": "0",
+            "args": [
+                "http://example.com/123",
+                "http://example.com/",
+                false
+            ]
+        },
+        {
+            "name": "1",
+            "args": [
+                "http://example.com/123",
+                "http://example.com:80/",
+                false
+            ]
+        },
+        {
+            "name": "2",
+            "args": [
+                "http://example.com:80/123",
+                "http://example.com/",
+                false
+            ]
+        },
+        {
+            "name": "3",
+            "args": [
+                "http://example.com:80/123",
+                "http://example.com:80/",
+                false
+            ]
+        },
+        {
+            "name": "4",
+            "args": [
+                "http://example.com/123",
+                "https://example.com/",
+                true
+            ]
+        },
+        {
+            "name": "5",
+            "args": [
+                "http://example.com/123",
+                "http://www.example.com/",
+                true
+            ]
+        },
+        {
+            "name": "6",
+            "args": [
+                "http://example.com/123",
+                "http://example.com:81/",
+                true
+            ]
+        },
+        {
+            "name": "7",
+            "args": [
+                "http://example.com:80/123",
+                "http://example.com:81/",
+                true
+            ]
+        },
+        {
+            "name": "8",
+            "args": [
+                "https://example.com/123",
+                "https://example.com/",
+                false
+            ]
+        },
+        {
+            "name": "9",
+            "args": [
+                "https://example.com/123",
+                "https://example.com:443/",
+                false
+            ]
+        },
+        {
+            "name": "10",
+            "args": [
+                "https://example.com:443/123",
+                "https://example.com/",
+                false
+            ]
+        },
+        {
+            "name": "11",
+            "args": [
+                "https://example.com:443/123",
+                "https://example.com:443/",
+                false
+            ]
+        },
+        {
+            "name": "12",
+            "args": [
+                "https://example.com/123",
+                "http://example.com/",
+                true
+            ]
+        },
+        {
+            "name": "13",
+            "args": [
+                "https://example.com/123",
+                "https://www.example.com/",
+                true
+            ]
+        },
+        {
+            "name": "14",
+            "args": [
+                "https://example.com/123",
+                "https://example.com:444/",
+                true
+            ]
+        },
+        {
+            "name": "15",
+            "args": [
+                "https://example.com:443/123",
+                "https://example.com:444/",
+                true
+            ]
+        },
+        {
+            "name": "16",
+            "args": [
+                "http://[::1]/123",
+                "http://[0:0:0:0:0:0:0:1]/",
+                false
+            ]
+        },
+        {
+            "name": "17",
+            "args": [
+                "http://[::1]/123",
+                "http://[::2]/",
+                true
+            ]
+        },
+        {
+            "name": "18",
+            "args": [
+                "custom://example.com/",
+                "custom://example.com:80/",
+                true
+            ]
+        },
+        {
+            "name": "19",
+            "args": [
+                "custom://example.com/",
+                "custom://example.com/other",
+                false
+            ]
+        },
+        {
+            "name": "20",
+            "args": [
+                "ftp://example.com/",
+                "ftp://example.com:80/",
+                true
+            ]
+        },
+        {
+            "name": "21",
+            "args": [
+                "ws://example.com/",
+                "ws://example.com:80/",
+                false
+            ]
+        },
+        {
+            "name": "22",
+            "args": [
+                "wss://example.com/",
+                "wss://example.com:443/",
+                false
+            ]
+        }
+    ]
+}

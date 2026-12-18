@@ -1,0 +1,5573 @@
+{
+    "dataAuthorizationHeaderFromServer": [
+        {
+            "name": "HTTP_AUTHORIZATION has priority",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "HTTP_AUTHORIZATION",
+                            "Bearer direct"
+                        ],
+                        [
+                            "REDIRECT_HTTP_AUTHORIZATION",
+                            "Bearer redirect"
+                        ],
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ],
+                        [
+                            "PHP_AUTH_PW",
+                            "pass"
+                        ],
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Bearer direct"
+            ]
+        },
+        {
+            "name": "REDIRECT_HTTP_AUTHORIZATION fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REDIRECT_HTTP_AUTHORIZATION",
+                            "Bearer redirect"
+                        ],
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ],
+                        [
+                            "PHP_AUTH_PW",
+                            "pass"
+                        ],
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Bearer redirect"
+            ]
+        },
+        {
+            "name": "PHP_AUTH_USER fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ],
+                        [
+                            "PHP_AUTH_PW",
+                            "pass"
+                        ],
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Basic dXNlcjpwYXNz"
+            ]
+        },
+        {
+            "name": "PHP_AUTH_USER fallback without password",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "PHP_AUTH_USER",
+                            "user"
+                        ]
+                    ]
+                },
+                "Basic dXNlcjo="
+            ]
+        },
+        {
+            "name": "PHP_AUTH_DIGEST fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "PHP_AUTH_DIGEST",
+                            "Digest digest"
+                        ]
+                    ]
+                },
+                "Digest digest"
+            ]
+        }
+    ],
+    "dataFromGlobalsRejectsInvalidServerPortForRequestTargetFallback": [
+        {
+            "name": "asterisk-form",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "OPTIONS"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "missing request uri",
+            "args": [
+                {
+                    "__array": []
+                }
+            ]
+        },
+        {
+            "name": "malformed absolute-form port",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:bad/admin"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "malformed connect port",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:not-a-port"
+                        ]
+                    ]
+                }
+            ]
+        }
+    ],
+    "dataFromGlobalsRequestTargetForms": [
+        {
+            "name": "slashless origin-form is normalized",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "/admin?x=1",
+                "http://good.example/admin?x=1"
+            ]
+        },
+        {
+            "name": "query-only origin-form is normalized",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "/?x=1",
+                "http://good.example?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example:8080/admin?x=1",
+                "http://up.example:8080/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target is preserved before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:8080/admin?x=1",
+                "http://up.example:8080/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form plus sign scheme target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "svn+ssh://up.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "svn+ssh://up.example/admin",
+                "svn+ssh://up.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form empty port target is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example/admin",
+                "http://up.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form zero port target is preserved before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:0/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:0/admin",
+                "http://up.example:0/admin"
+            ]
+        },
+        {
+            "name": "absolute-form zero padded zero port target is preserved before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:0000/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:0000/admin",
+                "http://up.example:0/admin"
+            ]
+        },
+        {
+            "name": "absolute-form ipv6 target is preserved before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://[::1]:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://[::1]:8080/admin?x=1",
+                "http://[::1]:8080/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target is stripped from request target before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target with password is stripped from request target before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://user:pass@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form empty userinfo target is stripped from request target before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target uses query string fallback after normalization",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin?x=1",
+                "http://evil.example/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target keeps request uri query after normalization",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin?from_uri=1"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "from_query=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin?from_uri=1",
+                "http://evil.example/admin?from_uri=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target strips fragment from request target",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin#frag"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo zero padded zero port target preserves raw port in request target",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://user@evil.example:0000/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example:0000/admin",
+                "http://evil.example:0/admin"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo default port target preserves raw port in request target",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://user@evil.example:80/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example:80/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form uppercase userinfo target preserves safe raw casing in request target",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "HTTP://user@EVIL.EXAMPLE/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "HTTP://EVIL.EXAMPLE/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo empty port target normalizes request target",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://user@evil.example:/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "http://evil.example/admin"
+            ]
+        },
+        {
+            "name": "absolute-form ipv6 userinfo target preserves authority in request target",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://user@[::1]:8080/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://[::1]:8080/admin",
+                "http://[::1]:8080/admin"
+            ]
+        },
+        {
+            "name": "absolute-form at sign in path is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://evil.example/admin@user"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin@user",
+                "http://evil.example/admin@user"
+            ]
+        },
+        {
+            "name": "absolute-form at sign in query is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://evil.example/admin?email=user@example.com"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin?email=user@example.com",
+                "http://evil.example/admin?email=user@example.com"
+            ]
+        },
+        {
+            "name": "absolute-form target uses query string fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example/admin?x=1",
+                "http://up.example/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target uses query string fallback before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example/admin?x=1",
+                "http://up.example/admin?x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target ignores empty query string fallback",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "http://up.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            ""
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example/admin",
+                "http://up.example/admin"
+            ]
+        },
+        {
+            "name": "asterisk-form target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "OPTIONS"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "*",
+                "http://good.example"
+            ]
+        },
+        {
+            "name": "asterisk-form target with lowercase method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "options"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "*",
+                "http://good.example"
+            ]
+        },
+        {
+            "name": "asterisk-form target with mixed-case method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "OpTiOnS"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "*",
+                "http://good.example"
+            ]
+        },
+        {
+            "name": "connect authority-form target is preserved",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "up.example:443",
+                "http://up.example:443"
+            ]
+        },
+        {
+            "name": "connect authority-form target is preserved before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "up.example:443",
+                "http://up.example:443"
+            ]
+        },
+        {
+            "name": "connect authority-form https default port is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ]
+                    ]
+                },
+                "up.example:443",
+                "https://up.example"
+            ]
+        },
+        {
+            "name": "connect authority-form ipv6 target is preserved before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "[::1]:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "[::1]:443",
+                "http://[::1]:443"
+            ]
+        },
+        {
+            "name": "connect authority-form target with lowercase method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "connect"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "up.example:443",
+                "http://up.example:443"
+            ]
+        },
+        {
+            "name": "connect authority-form target with mixed-case method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CoNnEcT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "up.example:443",
+                "http://up.example:443"
+            ]
+        },
+        {
+            "name": "query string is used when request uri is missing",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "GET"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "/?x=1",
+                "http://good.example?x=1"
+            ]
+        }
+    ],
+    "dataGetUriFromGlobals": [
+        {
+            "name": "HTTPS request",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "HTTPS request with different on value",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "1"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "HTTP request",
+            "args": [
+                "http://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "80"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "off"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "HTTP_HOST missing -> fallback to SERVER_NAME",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            null
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "HTTP_HOST and SERVER_NAME missing -> fallback to SERVER_ADDR",
+            "args": [
+                "https://217.112.82.20/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            null
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            null
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Query string with ?",
+            "args": [
+                "https://www.example.org/path?continue=https://example.com/path?param=1",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/path?continue=https://example.com/path?param=1"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            ""
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "No query String",
+            "args": [
+                "https://www.example.org/blog/article.php",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            ""
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with port",
+            "args": [
+                "https://www.example.org:8324/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org:8324"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with leading zero port",
+            "args": [
+                "https://www.example.org:8324/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org:008324"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with zero port falls back to SERVER_NAME",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "bad.example.org:0"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with zero padded zero port falls back to SERVER_NAME",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "bad.example.org:0000"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "IPv6 local loopback address",
+            "args": [
+                "https://[::1]:8000/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "[::1]:8000"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "IPv6 host with non-canonical spelling",
+            "args": [
+                "https://[::1]:8000/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "[::0:1]:8000"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Invalid host",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "a:b"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with newline",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org\n.evil"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with userinfo delimiter",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example@evil.example"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with path delimiter",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "example.com/path"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with query delimiter",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "example.com?x=1"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with fragment delimiter",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "example.com#frag"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with backslash delimiter",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "example.com\\evil"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with percent-encoded delimiter",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "ex%2Fample.com"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with space",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "bad host"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with multiple ports",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org:443:8324"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with ambiguous ports",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "example.com:80:90"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with invalid ip literal",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "[bad]"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with unexpected opening bracket",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "foo[bar"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Host header with unexpected closing bracket",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "foo]bar"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Invalid HTTP_HOST and SERVER_NAME -> fallback to SERVER_ADDR",
+            "args": [
+                "https://217.112.82.20/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "bad host"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org:443:8324"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Different port with SERVER_PORT",
+            "args": [
+                "https://www.example.org:8324/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "8324"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "SERVER_PORT with leading zeroes",
+            "args": [
+                "https://www.example.org:8324/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "008324"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "SERVER_PORT with maximum valid port",
+            "args": [
+                "https://www.example.org:65535/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "65535"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "HTTP_HOST port takes precedence over malformed SERVER_PORT",
+            "args": [
+                "https://www.example.org:8324/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org:8324"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Non-string SERVER_PORT is ignored",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "443"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Non-string HTTP_HOST falls back to SERVER_NAME",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "www.example.org"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Non-string SERVER_NAME falls back to SERVER_ADDR",
+            "args": [
+                "https://217.112.82.20/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php?id=10&user=foo"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "www.example.org"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            null
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "REQUEST_URI missing query string",
+            "args": [
+                "https://www.example.org/blog/article.php?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Non-string REQUEST_URI is treated as missing",
+            "args": [
+                "https://www.example.org?id=10&user=foo",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "bad"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "id=10&user=foo"
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Non-string QUERY_STRING is treated as missing",
+            "args": [
+                "https://www.example.org/blog/article.php",
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "443"
+                        ],
+                        [
+                            "SERVER_ADDR",
+                            "217.112.82.20"
+                        ],
+                        [
+                            "SERVER_NAME",
+                            "www.example.org"
+                        ],
+                        [
+                            "SERVER_PROTOCOL",
+                            "HTTP/1.1"
+                        ],
+                        [
+                            "REQUEST_METHOD",
+                            "POST"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            {
+                                "__array": [
+                                    [
+                                        0,
+                                        "bad"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "DOCUMENT_ROOT",
+                            "/path/to/your/server/root/"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "www.example.org"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ],
+                        [
+                            "REMOTE_ADDR",
+                            "193.60.168.69"
+                        ],
+                        [
+                            "REMOTE_PORT",
+                            "5390"
+                        ],
+                        [
+                            "SCRIPT_NAME",
+                            "/blog/article.php"
+                        ],
+                        [
+                            "SCRIPT_FILENAME",
+                            "/path/to/your/server/root/blog/article.php"
+                        ],
+                        [
+                            "PHP_SELF",
+                            "/blog/article.php"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Empty server variable",
+            "args": [
+                "http://localhost",
+                {
+                    "__array": []
+                }
+            ]
+        }
+    ],
+    "dataGetUriFromGlobalsRequestTargetForms": [
+        {
+            "name": "origin-form",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example/admin?x=1",
+                "good.example",
+                null,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "slashless origin-form is recovered",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example/admin?x=1",
+                "good.example",
+                null,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "query-only origin-form is recovered",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example?x=1",
+                "good.example",
+                null,
+                "",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target supplies authority",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example:8080/admin?x=1",
+                "up.example",
+                8080,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:8080/admin?x=1",
+                "up.example",
+                8080,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form empty port target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example/admin",
+                "up.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form zero port target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:0/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:0/admin",
+                "up.example",
+                0,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form zero padded zero port target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example:0000/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:0/admin",
+                "up.example",
+                0,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form ipv6 target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://[::1]:8080/admin?x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://[::1]:8080/admin?x=1",
+                "[::1]",
+                8080,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "evil.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form target with percent-encoded host delimiter is treated as a path",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://ex%2Fample.com/x"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example/http://ex%2Fample.com/x",
+                "good.example",
+                null,
+                "/http://ex%2Fample.com/x",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target with password is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://user:pass@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "evil.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form empty userinfo target is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://@evil.example/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "evil.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target uses query string fallback after normalization",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin?x=1",
+                "evil.example",
+                null,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target keeps request uri query after normalization",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin?from_uri=1"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "from_query=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin?from_uri=1",
+                "evil.example",
+                null,
+                "/admin",
+                "from_uri=1"
+            ]
+        },
+        {
+            "name": "absolute-form userinfo target strips fragment after normalization",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://trusted.example@evil.example/admin#frag"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "trusted.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "evil.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form userinfo empty port target is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://user@evil.example:/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example/admin",
+                "evil.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form userinfo zero port target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://user@evil.example:0/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example:0/admin",
+                "evil.example",
+                0,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form userinfo zero padded zero port target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://user@evil.example:0000/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://evil.example:0/admin",
+                "evil.example",
+                0,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form ipv6 userinfo target supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://user@[::1]:8080/admin"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://[::1]:8080/admin",
+                "[::1]",
+                8080,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "absolute-form uses QUERY_STRING when request uri has no query",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example/admin?x=1",
+                "up.example",
+                null,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form target uses QUERY_STRING before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "x=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example/admin?x=1",
+                "up.example",
+                null,
+                "/admin",
+                "x=1"
+            ]
+        },
+        {
+            "name": "absolute-form ignores empty QUERY_STRING when request uri has no query",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "http://up.example/admin"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            ""
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example/admin",
+                "up.example",
+                null,
+                "/admin",
+                ""
+            ]
+        },
+        {
+            "name": "asterisk-form has no uri path",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "OPTIONS"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example",
+                "good.example",
+                null,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "asterisk-form lowercase method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "options"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example",
+                "good.example",
+                null,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "asterisk-form mixed-case method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "OpTiOnS"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "*"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example",
+                "good.example",
+                null,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form supplies authority",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example:443",
+                "up.example",
+                443,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://up.example:443",
+                "up.example",
+                443,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form https default port is normalized before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ],
+                        [
+                            "HTTPS",
+                            "on"
+                        ]
+                    ]
+                },
+                "https://up.example",
+                "up.example",
+                null,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form ipv6 supplies authority before malformed SERVER_PORT",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "[::1]:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ],
+                        [
+                            "SERVER_PORT",
+                            "+443"
+                        ]
+                    ]
+                },
+                "http://[::1]:443",
+                "[::1]",
+                443,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form lowercase method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "connect"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example:443",
+                "up.example",
+                443,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form mixed-case method is normalized from globals",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CoNnEcT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "up.example:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://up.example:443",
+                "up.example",
+                443,
+                "",
+                ""
+            ]
+        },
+        {
+            "name": "connect authority-form with percent-encoded host delimiter is treated as a path",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_METHOD",
+                            "CONNECT"
+                        ],
+                        [
+                            "REQUEST_URI",
+                            "ex%2Fample.com:443"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example/ex%2Fample.com:443",
+                "good.example",
+                null,
+                "/ex%2Fample.com:443",
+                ""
+            ]
+        },
+        {
+            "name": "request uri query wins over query string",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/admin?from_uri=1"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "from_query=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example/admin?from_uri=1",
+                "good.example",
+                null,
+                "/admin",
+                "from_uri=1"
+            ]
+        },
+        {
+            "name": "explicit empty request uri query wins over query string",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "REQUEST_URI",
+                            "/admin?"
+                        ],
+                        [
+                            "QUERY_STRING",
+                            "from_query=1"
+                        ],
+                        [
+                            "HTTP_HOST",
+                            "good.example"
+                        ]
+                    ]
+                },
+                "http://good.example/admin",
+                "good.example",
+                null,
+                "/admin",
+                ""
+            ]
+        }
+    ],
+    "dataInvalidHostHeaderFromGlobals": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "userinfo delimiter",
+            "args": [
+                "trusted.example@evil.example"
+            ]
+        },
+        {
+            "name": "path delimiter",
+            "args": [
+                "example.com/path"
+            ]
+        },
+        {
+            "name": "query delimiter",
+            "args": [
+                "example.com?x=1"
+            ]
+        },
+        {
+            "name": "fragment delimiter",
+            "args": [
+                "example.com#frag"
+            ]
+        },
+        {
+            "name": "backslash delimiter",
+            "args": [
+                "example.com\\evil"
+            ]
+        },
+        {
+            "name": "space",
+            "args": [
+                "bad host"
+            ]
+        },
+        {
+            "name": "newline",
+            "args": [
+                "bad.example\r\nX-Evil: yes"
+            ]
+        },
+        {
+            "name": "empty port",
+            "args": [
+                "bad.example:"
+            ]
+        },
+        {
+            "name": "non numeric port",
+            "args": [
+                "bad.example:abc"
+            ]
+        },
+        {
+            "name": "leading plus port",
+            "args": [
+                "bad.example:+443"
+            ]
+        },
+        {
+            "name": "negative port",
+            "args": [
+                "bad.example:-1"
+            ]
+        },
+        {
+            "name": "out of range port",
+            "args": [
+                "bad.example:65536"
+            ]
+        },
+        {
+            "name": "multiple ports",
+            "args": [
+                "bad.example:443:8443"
+            ]
+        },
+        {
+            "name": "zero port",
+            "args": [
+                "bad.example:0"
+            ]
+        },
+        {
+            "name": "zero padded zero port",
+            "args": [
+                "bad.example:0000"
+            ]
+        },
+        {
+            "name": "ipv6 zero port",
+            "args": [
+                "[::1]:0"
+            ]
+        },
+        {
+            "name": "ipv6 zero padded zero port",
+            "args": [
+                "[::1]:0000"
+            ]
+        },
+        {
+            "name": "ipv6 non numeric port",
+            "args": [
+                "[::1]:abc"
+            ]
+        },
+        {
+            "name": "ipv6 out of range port",
+            "args": [
+                "[::1]:65536"
+            ]
+        },
+        {
+            "name": "unexpected bracket suffix",
+            "args": [
+                "[::1]x"
+            ]
+        },
+        {
+            "name": "invalid ip literal",
+            "args": [
+                "[bad]"
+            ]
+        },
+        {
+            "name": "unexpected opening bracket",
+            "args": [
+                "foo[bar"
+            ]
+        },
+        {
+            "name": "unexpected closing bracket",
+            "args": [
+                "foo]bar"
+            ]
+        }
+    ],
+    "dataInvalidServerPort": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "zero",
+            "args": [
+                "0"
+            ]
+        },
+        {
+            "name": "zero padded zero",
+            "args": [
+                "0000"
+            ]
+        },
+        {
+            "name": "negative",
+            "args": [
+                "-1"
+            ]
+        },
+        {
+            "name": "leading plus",
+            "args": [
+                "+443"
+            ]
+        },
+        {
+            "name": "out of range",
+            "args": [
+                "65536"
+            ]
+        },
+        {
+            "name": "too large",
+            "args": [
+                "999999"
+            ]
+        },
+        {
+            "name": "non numeric",
+            "args": [
+                "not-a-port"
+            ]
+        },
+        {
+            "name": "trailing junk",
+            "args": [
+                "443abc"
+            ]
+        },
+        {
+            "name": "leading whitespace",
+            "args": [
+                " 443"
+            ]
+        },
+        {
+            "name": "decimal",
+            "args": [
+                "4.5"
+            ]
+        }
+    ],
+    "invalidFileSpecifications": [
+        {
+            "name": "invalid scalar",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "test",
+                            "something"
+                        ]
+                    ]
+                },
+                "Invalid value in files specification"
+            ]
+        },
+        {
+            "name": "single file missing size",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        "/tmp/php123"
+                                    ],
+                                    [
+                                        "error",
+                                        0
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Invalid file specification"
+            ]
+        },
+        {
+            "name": "single file missing error",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        "/tmp/php123"
+                                    ],
+                                    [
+                                        "size",
+                                        123
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Invalid file specification"
+            ]
+        },
+        {
+            "name": "single file string error",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        "/tmp/php123"
+                                    ],
+                                    [
+                                        "size",
+                                        123
+                                    ],
+                                    [
+                                        "error",
+                                        "0"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Uploaded file error must be a non-negative integer"
+            ]
+        },
+        {
+            "name": "single file float error",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        "/tmp/php123"
+                                    ],
+                                    [
+                                        "size",
+                                        123
+                                    ],
+                                    [
+                                        "error",
+                                        9.223372036854776e+18
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Uploaded file error must be a non-negative integer"
+            ]
+        },
+        {
+            "name": "single file string size",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        "/tmp/php123"
+                                    ],
+                                    [
+                                        "size",
+                                        "123"
+                                    ],
+                                    [
+                                        "error",
+                                        0
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Uploaded file size must be a non-negative integer"
+            ]
+        },
+        {
+            "name": "single file negative size",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        "/tmp/php123"
+                                    ],
+                                    [
+                                        "size",
+                                        -1
+                                    ],
+                                    [
+                                        "error",
+                                        0
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Uploaded file size must be a non-negative integer"
+            ]
+        },
+        {
+            "name": "nested file missing size array",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/php123"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "error",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    0
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Invalid file specification"
+            ]
+        },
+        {
+            "name": "nested file missing error array",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/php123"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    123
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Invalid file specification"
+            ]
+        },
+        {
+            "name": "nested file string size",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/php123"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "123"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "error",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    0
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Uploaded file size must be a non-negative integer"
+            ]
+        },
+        {
+            "name": "nested file scalar size",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/php123"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        123
+                                    ],
+                                    [
+                                        "error",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    0
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Invalid nested file specification"
+            ]
+        },
+        {
+            "name": "nested file scalar error",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/php123"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    123
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "error",
+                                        0
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "Invalid nested file specification"
+            ]
+        },
+        {
+            "name": "nested file missing size key",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/a"
+                                                ],
+                                                [
+                                                    1,
+                                                    "/tmp/b"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    123
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "error",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    0
+                                                ],
+                                                [
+                                                    1,
+                                                    0
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "matching keys"
+            ]
+        },
+        {
+            "name": "nested file missing error key",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/a"
+                                                ],
+                                                [
+                                                    1,
+                                                    "/tmp/b"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    123
+                                                ],
+                                                [
+                                                    1,
+                                                    456
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "error",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    0
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "matching keys"
+            ]
+        },
+        {
+            "name": "nested file scalar name",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            "file",
+                            {
+                                "__array": [
+                                    [
+                                        "tmp_name",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    "/tmp/a"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "size",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    123
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "error",
+                                        {
+                                            "__array": [
+                                                [
+                                                    0,
+                                                    0
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        "name",
+                                        "a.txt"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "expected key \"name\" to be an array"
+            ]
+        }
+    ],
+    "invalidRequestMethodFromGlobalsProvider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "space",
+            "args": [
+                "GET POST"
+            ]
+        },
+        {
+            "name": "newline",
+            "args": [
+                "GET\r\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "slash",
+            "args": [
+                "GET/"
+            ]
+        }
+    ],
+    "invalidServerProtocolFromGlobalsProvider": [
+        {
+            "name": "empty",
+            "args": [
+                ""
+            ]
+        },
+        {
+            "name": "text",
+            "args": [
+                "HTTP/foo"
+            ]
+        },
+        {
+            "name": "trailing space",
+            "args": [
+                "HTTP/1.1 "
+            ]
+        },
+        {
+            "name": "newline",
+            "args": [
+                "HTTP/1.1\r\nX-Injected: yes"
+            ]
+        },
+        {
+            "name": "repeated prefix",
+            "args": [
+                "HTTP/HTTP/1.1"
+            ]
+        }
+    ],
+    "requestMethodFromGlobalsProvider": [
+        {
+            "name": "lowercase",
+            "args": [
+                "post",
+                "POST"
+            ]
+        },
+        {
+            "name": "mixed case",
+            "args": [
+                "OpTiOnS",
+                "OPTIONS"
+            ]
+        },
+        {
+            "name": "custom method",
+            "args": [
+                "custom.method",
+                "CUSTOM.METHOD"
+            ]
+        }
+    ]
+}

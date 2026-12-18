@@ -1,0 +1,106 @@
+{
+    "invalidStreams": [
+        {
+            "name": "null",
+            "args": [
+                null
+            ]
+        },
+        {
+            "name": "true",
+            "args": [
+                true
+            ]
+        },
+        {
+            "name": "false",
+            "args": [
+                false
+            ]
+        },
+        {
+            "name": "int",
+            "args": [
+                1
+            ]
+        },
+        {
+            "name": "float",
+            "args": [
+                1.1
+            ]
+        },
+        {
+            "name": "array",
+            "args": [
+                {
+                    "__array": [
+                        [
+                            0,
+                            "filename"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "object",
+            "args": [
+                {
+                    "__stdClass": {
+                        "__array": [
+                            [
+                                0,
+                                "filename"
+                            ]
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "nonOkErrorStatus": [
+        {
+            "name": "UPLOAD_ERR_INI_SIZE",
+            "args": [
+                1
+            ]
+        },
+        {
+            "name": "UPLOAD_ERR_FORM_SIZE",
+            "args": [
+                2
+            ]
+        },
+        {
+            "name": "UPLOAD_ERR_PARTIAL",
+            "args": [
+                3
+            ]
+        },
+        {
+            "name": "UPLOAD_ERR_NO_FILE",
+            "args": [
+                4
+            ]
+        },
+        {
+            "name": "UPLOAD_ERR_NO_TMP_DIR",
+            "args": [
+                6
+            ]
+        },
+        {
+            "name": "UPLOAD_ERR_CANT_WRITE",
+            "args": [
+                7
+            ]
+        },
+        {
+            "name": "UPLOAD_ERR_EXTENSION",
+            "args": [
+                8
+            ]
+        }
+    ]
+}

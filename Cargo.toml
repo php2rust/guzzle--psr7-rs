@@ -4,6 +4,11 @@ resolver = "3"
 
 [workspace.dependencies]
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
+# PHP's preg_* patterns, for the message and header patterns upstream
+# matches with PCRE.
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
+# psr/http-factory (PSR-17), the factory interfaces HttpFactory implements.
+psr-http-factory = { git = "https://github.com/php2rust/php-fig--http-factory-rs", rev = "f0b120c47a994442007602e49f17e260afd7c5be" }
 # psr/http-message, the interfaces this package implements.
 psr-http-message = { git = "https://github.com/php2rust/php-fig--http-message-rs", rev = "694d4cb4baef6f97af84a2f501cdb6e2d936621d" }
 # symfony/deprecation-contracts, which upstream requires: the crate lives in
