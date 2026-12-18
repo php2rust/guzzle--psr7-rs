@@ -68,7 +68,7 @@ fn file(contents: &str, uri: &'static str) -> Value {
 #[test]
 fn test_creates_default_boundary() {
     let b = MultipartStream::new(&PhpArray::new(), None).unwrap();
-    assert!(!b.get_boundary().is_empty());
+    assert_ne!(b"".as_slice(), b.get_boundary());
 }
 
 #[test]
@@ -414,6 +414,7 @@ fn test_expands_empty_array_contents() {
 }
 
 #[test]
+#[expect(clippy::approx_constant, reason = "upstream's field value")]
 fn test_expands_array_contents_with_mixed_scalar_types() {
     let b = multipart(vec![field(
         "mixed",
