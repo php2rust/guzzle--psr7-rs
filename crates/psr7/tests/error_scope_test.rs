@@ -45,7 +45,7 @@ fn test_captures_errors_raised_beneath_the_call() {
     });
 
     assert_eq!(Some("second"), error(&scope).as_deref());
-    assert!(passed_on.is_empty());
+    assert_eq!(passed_on, [""; 0]);
 }
 
 #[test]

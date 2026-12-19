@@ -732,7 +732,7 @@ fn test_try_get_contents_throws_on_warnings_raised_while_reading() {
         "RuntimeException",
         "Unable to read stream contents: raised",
     );
-    assert!(passed_on.is_empty());
+    assert_eq!(passed_on, [""; 0]);
     stream::fclose(&resource).unwrap();
 }
 
