@@ -126,7 +126,7 @@ fn test_uri_for_does_not_trigger_the_host_deprecation() {
             idna::uri_for(uri.as_bytes(), None).unwrap();
         }
     });
-    assert!(deprecations.is_empty());
+    assert_eq!(0, deprecations.len());
 }
 
 #[test]
