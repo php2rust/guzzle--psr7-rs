@@ -39,7 +39,7 @@ fn test_to_string_does_not_seek() {
     s.seek(1, Whence::Set).unwrap();
     let wrapped = NoSeekStream::new(s);
     assert_eq!(b"oo", wrapped.to_php_string().as_bytes());
-    wrapped.close();
+    wrapped.close().unwrap();
 }
 
 #[test]

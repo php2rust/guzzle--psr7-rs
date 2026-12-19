@@ -25,7 +25,7 @@ use guzzle_psr7::uri::{self, Uri};
 use guzzle_psr7::utils::{self, ModifyRequestChanges, StreamSource};
 use md5::{Digest, Md5};
 use php_value::error_handler::{E_USER_DEPRECATED, E_USER_WARNING, silence};
-use php_value::object::{StdClass, StringableObject};
+use php_value::object::{Closure, StdClass, StringableObject};
 use php_value::stream::Resource;
 use php_value::stream_wrapper::{
     Answer, StreamWrapper as UserWrapper, stream_wrapper_register, stream_wrapper_unregister,
@@ -811,7 +811,7 @@ fn test_keeps_position_of_resource() {
     stream::fseek(&h, 10, 0).unwrap();
     let stream = utils::stream_for(h.into(), &PhpArray::new()).unwrap();
     assert_eq!(10, stream.tell().unwrap());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -819,7 +819,7 @@ fn test_creates_with_factory() {
     let stream = stream_for("foo");
     assert!(is_stream(&stream));
     assert_eq!(b"foo", stream.get_contents().unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -848,6 +848,21 @@ fn test_factory_creates_from_object_with_to_string() {
     let s = utils::stream_for(r.into(), &PhpArray::new()).unwrap();
     assert!(is_stream(&s));
     assert_eq!(b"foo", s.to_php_string().as_bytes());
+}
+
+/// What a `\Closure` throws comes out of `read()`, as the same object.
+#[test]
+fn exception_of_a_closure_source() {
+    let exception = StdClass::object(PhpArray::new());
+    let object = exception.as_object().unwrap().clone();
+    let closure = Closure::throwing_object(move |_| {
+        Err(exception::runtime("no data").with_object(object.clone()))
+    });
+    let stream = utils::stream_for(closure.into(), &PhpArray::new()).unwrap();
+
+    let e = stream.read(1).unwrap_err();
+    assert_eq!(exception::runtime("no data"), e);
+    assert!(Value::Object(e.object.unwrap()).identical(&exception));
 }
 
 #[test]
@@ -928,13 +943,13 @@ fn test_custom_uri_metadata_does_not_affect_stream_size() {
     )
     .unwrap();
     assert_eq!(Value::Array(PhpArray::new()), s.get_metadata(Some(b"uri")));
-    assert_eq!(Some(3), s.get_size());
+    assert_eq!(Some(3), s.get_size().unwrap());
 }
 
 #[test]
 fn test_can_set_size() {
     let s = utils::stream_for("".into(), &options(None, Some(Value::Int(10)))).unwrap();
-    assert_eq!(Some(10), s.get_size());
+    assert_eq!(Some(10), s.get_size().unwrap());
 }
 
 #[rstest]
@@ -1048,7 +1063,7 @@ fn test_callable_stream_close_clears_buffered_bytes() {
     )
     .unwrap();
     assert_eq!(b"a", stream.read(1).unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
     assert_eq!(b"", stream.read(10).unwrap().as_bytes());
     assert!(stream.eof());
 }
@@ -1057,7 +1072,7 @@ fn test_callable_stream_close_clears_buffered_bytes() {
 fn test_iterator_stream_close_clears_buffered_bytes() {
     let stream = iterator_stream(vec!["abc".into()]);
     assert_eq!(b"a", stream.read(1).unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
     assert_eq!(b"", stream.read(10).unwrap().as_bytes());
     assert!(stream.eof());
 }

@@ -255,7 +255,7 @@ fn test_close_closes_source_stream() {
         InflateStream::new(utils::stream_for(resource.clone().into(), &PhpArray::new()).unwrap())
             .unwrap();
 
-    stream.close();
+    stream.close().unwrap();
 
     assert!(!stream::is_resource(&Value::Resource(resource)));
 }
@@ -276,8 +276,8 @@ fn test_close_closes_source_stream_only_once() {
 
     let stream = InflateStream::new(source).unwrap();
 
-    stream.close();
-    stream.close();
+    stream.close().unwrap();
+    stream.close().unwrap();
 
     assert_eq!(1, closed.load(Ordering::SeqCst));
 }
@@ -447,7 +447,7 @@ fn test_detach_does_not_close_or_detach_source_stream() {
     assert_eq!(0, closed.load(Ordering::SeqCst));
     assert_eq!(0, detached.load(Ordering::SeqCst));
     stream::fclose(&resource).unwrap();
-    source.close();
+    source.close().unwrap();
 }
 
 #[test]

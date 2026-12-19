@@ -163,22 +163,22 @@ impl Stream {
 impl Drop for Stream {
     /// `__destruct()`: closes the resource.
     fn drop(&mut self) {
-        self.close();
+        let _ = self.close();
     }
 }
 
 /// `fstat($stream)['size']`, `None` when `fstat()` fails.
-fn fstat_size(resource: &Resource) -> Option<i64> {
+fn fstat_size(resource: &Resource) -> Result<Option<i64>, Thrown> {
     match stream::fstat(resource) {
-        Ok(stats) => match stats?.get(&Key::from("size")) {
+        Ok(stats) => Ok(stats.and_then(|stats| match stats.get(&Key::from("size")) {
             Some(&Value::Int(size)) => Some(size),
             _ => None,
-        },
+        })),
         // php-value's answer where it has no fstat().
         Err(e) if e.class == "LogicException" && e.message.as_bytes().starts_with(b"fstat(): ") => {
-            error_handler::collect(|| end_offset(resource)).0
+            Ok(error_handler::collect(|| end_offset(resource)).0)
         }
-        Err(_) => None,
+        Err(e) => Err(e),
     }
 }
 
@@ -227,14 +227,15 @@ impl StreamInterface for Stream {
         self.try_to_string().unwrap_or_default()
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         let resource = lock(&self.state).stream.clone();
         if let Some(resource) = resource {
             if resource.is_open() {
-                let _ = stream::fclose(&resource);
+                stream::fclose(&resource)?;
             }
             self.detach();
         }
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -250,17 +251,19 @@ impl StreamInterface for Stream {
         result
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let mut state = lock(&self.state);
         if state.size.is_some() {
-            return state.size;
+            return Ok(state.size);
         }
-        let resource = state.stream.clone()?;
-        let size = fstat_size(&resource)?;
-        state.size = integers::assert_engine_integer(&Value::Int(size), "Stream size")
-            .ok()
-            .flatten();
-        state.size
+        let Some(resource) = state.stream.clone() else {
+            return Ok(None);
+        };
+        let Some(size) = fstat_size(&resource)? else {
+            return Ok(None);
+        };
+        state.size = integers::assert_engine_integer(&Value::Int(size), "Stream size")?;
+        Ok(state.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

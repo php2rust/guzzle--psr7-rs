@@ -280,7 +280,7 @@ pub fn stream_from_value(value: &Value) -> Option<PsrStream> {
 /// A `\Closure` as a `PumpStream` source: `$closure($length)` returns a
 /// string, or `false` or `null` at the end.
 fn closure_source(closure: Closure) -> PumpSource {
-    Box::new(move |length| match closure.call(&[Value::Int(length)]) {
+    Box::new(move |length| match closure.call(&[Value::Int(length)])? {
         Value::Null | Value::Bool(false) => Ok(None),
         Value::String(data) => Ok(Some(data)),
         // PumpStream (strict_types) passes the value to BufferStream::write().

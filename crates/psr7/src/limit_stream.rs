@@ -151,8 +151,8 @@ impl StreamInterface for LimitStream {
         self.try_to_string().unwrap_or_default()
     }
 
-    fn close(&self) {
-        self.decorated_close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.decorated_close()
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -161,14 +161,16 @@ impl StreamInterface for LimitStream {
 
     /// The size of the part: what is left after the offset, at most the
     /// limit.
-    fn get_size(&self) -> Option<i64> {
-        let length = self.stream.get_size()?;
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        let Some(length) = self.stream.get_size()? else {
+            return Ok(None);
+        };
         let Bounds { offset, limit } = *lock(&self.bounds);
         let mut size = length - offset;
         if limit != -1 {
             size = size.min(limit);
         }
-        Some(size.max(0))
+        Ok(Some(size.max(0)))
     }
 
     /// The position in the part.

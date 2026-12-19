@@ -151,7 +151,7 @@ pub fn body_summary(
     if !body.is_seekable() || !body.is_readable() {
         return Ok(None);
     }
-    let size = body.get_size();
+    let size = body.get_size()?;
     if size == Some(0) {
         return Ok(None);
     }

@@ -6,9 +6,9 @@
 //! `BadMethodCallException` when the method is called, as upstream's
 //! `__get()` does. A callable returns `Err` where PHP's would throw.
 //!
-//! The PSR trait methods that cannot fail (`close()`, `eof()`,
-//! `getSize()` and the others) drop what the callable throws; the
-//! `try_*` methods give it, as PHP throws it.
+//! The PSR trait methods that cannot fail (`eof()`, `getMetadata()` and
+//! the others) drop what the callable throws; the `try_*` methods give
+//! it, as PHP throws it.
 //!
 //! Upstream: guzzlehttp/psr7 src/FnStream.php
 
@@ -168,13 +168,10 @@ impl FnMethods {
             };
         }
         proxy!(to_string, Nullary<PhpString>, |s| Ok(s.to_php_string()));
-        proxy!(close, Nullary<()>, |s| {
-            s.close();
-            Ok(())
-        });
+        proxy!(close, Nullary<()>, |s| s.close());
         proxy!(detach, Nullary<Option<Resource>>, |s| Ok(s.detach()));
         proxy!(rewind, Nullary<()>, |s| s.rewind());
-        proxy!(get_size, Nullary<Option<i64>>, |s| Ok(s.get_size()));
+        proxy!(get_size, Nullary<Option<i64>>, |s| s.get_size());
         proxy!(tell, Nullary<i64>, |s| s.tell());
         proxy!(eof, Nullary<bool>, |s| Ok(s.eof()));
         proxy!(is_seekable, Nullary<bool>, |s| Ok(s.is_seekable()));
@@ -267,17 +264,6 @@ impl FnStream {
         self.callable("__toString", |m| &m.to_string)?()
     }
 
-    /// `close()`, with what it throws. The stream is detached before the
-    /// callable runs: a failed close is not tried again.
-    pub fn try_close(&self) -> Result<(), Thrown> {
-        if self.is_detached() {
-            return Ok(());
-        }
-        let close = self.callable("close", |m| &m.close)?;
-        lock(&self.state).detached = true;
-        close()
-    }
-
     /// `detach()`, with what it throws. A failed detach leaves the stream
     /// attached.
     pub fn try_detach(&self) -> Result<Option<Resource>, Thrown> {
@@ -287,14 +273,6 @@ impl FnStream {
         let result = self.callable("detach", |m| &m.detach)?()?;
         lock(&self.state).detached = true;
         Ok(result)
-    }
-
-    /// `getSize()`, with what it throws.
-    pub fn try_get_size(&self) -> Result<Option<i64>, Thrown> {
-        if self.is_detached() {
-            return Ok(None);
-        }
-        self.callable("getSize", |m| &m.get_size)?()
     }
 
     /// `eof()`, with what it throws.
@@ -345,7 +323,7 @@ impl Drop for FnStream {
             !state.detached && state.methods.close.is_some()
         };
         if has_close {
-            let _ = self.try_close();
+            let _ = self.close();
         }
     }
 }
@@ -359,16 +337,26 @@ impl StreamInterface for FnStream {
         self.try_to_string().unwrap_or_default()
     }
 
-    fn close(&self) {
-        let _ = self.try_close();
+    /// The stream is detached before the callable runs: a failed close is
+    /// not tried again.
+    fn close(&self) -> Result<(), Thrown> {
+        if self.is_detached() {
+            return Ok(());
+        }
+        let close = self.callable("close", |m| &m.close)?;
+        lock(&self.state).detached = true;
+        close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.try_detach().ok().flatten()
     }
 
-    fn get_size(&self) -> Option<i64> {
-        self.try_get_size().ok().flatten()
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        if self.is_detached() {
+            return Ok(None);
+        }
+        self.callable("getSize", |m| &m.get_size)?()
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

@@ -219,8 +219,8 @@ fn test_rejects_negative_size() {
 #[test]
 fn test_successful() {
     let stream = stream_for("Foo bar!");
-    let upload = upload(&stream, stream.get_size());
-    assert_eq!(stream.get_size(), upload.get_size());
+    let upload = upload(&stream, stream.get_size().unwrap());
+    assert_eq!(stream.get_size().unwrap(), upload.get_size());
     assert_eq!(
         Some(PhpString::from("filename.txt")),
         upload.get_client_filename()
@@ -370,7 +370,7 @@ fn test_move_to_moves_complete_file_backed_upload_after_reading_stream() {
 #[test]
 fn test_move_to_leaves_upload_active_when_target_path_is_invalid() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     let result = uploaded_file.move_to(b"");
     assert!(result.is_err_and(|e| exception::instance_of(&e, "InvalidArgumentException")));
     assert!(!uploaded_file.is_moved());
@@ -380,7 +380,7 @@ fn test_move_to_leaves_upload_active_when_target_path_is_invalid() {
 #[test]
 fn test_move_to_leaves_upload_active_when_target_cannot_be_opened() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     let target = random_path(&env::temp_dir(), "/target.txt");
 
     let result = uploaded_file.move_to(target.to_str().unwrap().as_bytes());
@@ -413,7 +413,7 @@ fn test_move_to_copies_non_seekable_stream_backed_upload_from_current_position()
 #[test]
 fn test_move_to_copies_complete_seekable_stream_backed_upload_after_partial_read() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     assert_eq!(
         b"Foo ",
         uploaded_file
@@ -433,7 +433,7 @@ fn test_move_to_copies_complete_seekable_stream_backed_upload_after_partial_read
 #[test]
 fn test_move_to_copies_complete_seekable_stream_backed_upload_from_end() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     assert_eq!(
         b"Foo bar!",
         uploaded_file

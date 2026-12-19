@@ -41,6 +41,11 @@ impl BufferStream {
         }
     }
 
+    /// `$this->buffer = ''`.
+    pub(crate) fn clear(&self) {
+        lock(&self.buffer).clear();
+    }
+
     /// `strlen($this->buffer)`.
     fn len(&self) -> usize {
         lock(&self.buffer).len()
@@ -61,17 +66,18 @@ impl StreamInterface for BufferStream {
         self.get_contents().unwrap_or_default()
     }
 
-    fn close(&self) {
-        lock(&self.buffer).clear();
+    fn close(&self) -> Result<(), Thrown> {
+        self.clear();
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.clear();
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
-        Some(int(self.len()))
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(Some(int(self.len())))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

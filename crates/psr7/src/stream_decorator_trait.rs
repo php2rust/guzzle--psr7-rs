@@ -62,10 +62,8 @@ pub trait StreamDecoratorTrait {
     }
 
     /// `close()`.
-    fn decorated_close(&self) {
-        if let Ok(stream) = self.stream() {
-            stream.close();
-        }
+    fn decorated_close(&self) -> Result<(), Thrown> {
+        self.stream()?.close()
     }
 
     /// `getMetadata($key)`.
@@ -82,8 +80,8 @@ pub trait StreamDecoratorTrait {
     }
 
     /// `getSize()`.
-    fn decorated_get_size(&self) -> Option<i64> {
-        self.stream().ok()?.get_size()
+    fn decorated_get_size(&self) -> Result<Option<i64>, Thrown> {
+        self.stream()?.get_size()
     }
 
     /// `eof()`.

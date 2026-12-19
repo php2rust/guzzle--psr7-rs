@@ -112,7 +112,7 @@ fn test_can_create_empty_stream() {
     assert_eq!(expected, b.get_contents().unwrap().as_bytes());
     assert_eq!(
         Some(i64::try_from(b.get_boundary().len()).unwrap() + 6),
-        b.get_size()
+        b.get_size().unwrap()
     );
 }
 
@@ -832,7 +832,10 @@ fn test_preserves_trailing_whitespace_in_final_custom_part_header() {
     ]
     .concat();
     assert_eq!(expected, string(&b));
-    assert_eq!(Some(i64::try_from(expected.len()).unwrap()), b.get_size());
+    assert_eq!(
+        Some(i64::try_from(expected.len()).unwrap()),
+        b.get_size().unwrap()
+    );
 }
 
 #[test]
@@ -855,7 +858,10 @@ fn test_preserves_all_whitespace_final_custom_part_header_value() {
     ]
     .concat();
     assert_eq!(expected, string(&b));
-    assert_eq!(Some(i64::try_from(expected.len()).unwrap()), b.get_size());
+    assert_eq!(
+        Some(i64::try_from(expected.len()).unwrap()),
+        b.get_size().unwrap()
+    );
 }
 
 /// A part with the header `X-Test` set to `value`.

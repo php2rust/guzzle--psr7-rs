@@ -89,11 +89,7 @@ methods that return the error. The MIME type table is data
 Pending: four tests that run fibers; two of
 `stream_select()` and two of `XMLReader` and `XMLWriter` on a
 `StreamWrapper` resource; `unserialize()` of an object whose destructor
-uses the stream (2);
-`MessageTest::testMessageBodySummaryPropagatesOverflow` and the three
-`CachingStreamTest` tests of a failing `close()` (psr-http-message's
-`StreamInterface::get_size()` and `close()` cannot throw);
-and `CachingStreamTest::testEnsuresValidWhence` (`Whence` has no invalid
+uses the stream (2); and `CachingStreamTest::testEnsuresValidWhence` (`Whence` has no invalid
 value). `ServerRequestFromGlobalsTest` runs against a small server in the
 test in place of PHP's built-in web server.
 `UploadedFileTest::testGetStreamReturnsStreamForFile` reads

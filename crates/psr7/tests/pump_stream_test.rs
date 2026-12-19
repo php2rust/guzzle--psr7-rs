@@ -53,7 +53,7 @@ fn test_has_metadata_and_size() {
     let p = PumpStream::new(nothing(), &options).unwrap();
     assert_eq!(Value::from("bar"), p.get_metadata(Some(b"foo")));
     assert_eq!(Value::Array(metadata), p.get_metadata(None));
-    assert_eq!(Some(100), p.get_size());
+    assert_eq!(Some(100), p.get_size().unwrap());
 }
 
 #[test]
@@ -218,10 +218,10 @@ fn test_describes_capabilities() {
     assert!(p.is_readable());
     assert!(!p.is_seekable());
     assert!(!p.is_writable());
-    assert_eq!(None, p.get_size());
+    assert_eq!(None, p.get_size().unwrap());
     assert_eq!("", s(&p.get_contents().unwrap()));
     assert_eq!("", s(&p.to_php_string()));
-    p.close();
+    p.close().unwrap();
     assert_eq!("", s(&p.read(10).unwrap()));
     assert!(p.eof());
     assert!(p.write(b"aa").is_err());
@@ -232,7 +232,7 @@ fn test_close_clears_buffered_bytes_and_resets_position() {
     let p = pump(always("abc"));
     assert_eq!("a", s(&p.read(1).unwrap()));
     assert_eq!(1, p.tell().unwrap());
-    p.close();
+    p.close().unwrap();
     assert!(p.eof());
     assert_eq!(0, p.tell().unwrap());
     assert_eq!("", s(&p.read(10).unwrap()));

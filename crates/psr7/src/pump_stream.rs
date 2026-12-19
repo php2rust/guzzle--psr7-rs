@@ -107,8 +107,9 @@ impl StreamInterface for PumpStream {
         utils::copy_to_string(self, -1).unwrap_or_default()
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.detach();
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -117,12 +118,12 @@ impl StreamInterface for PumpStream {
             state.tell_pos = 0;
             state.source = None;
         }
-        self.buffer.close();
+        self.buffer.clear();
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
-        self.size
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(self.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -158,7 +159,7 @@ impl StreamInterface for PumpStream {
             return Err(exception::runtime("Length parameter cannot be negative"));
         }
         let mut state = lock(&self.state);
-        let buffer_length = self.buffer.get_size().unwrap_or(0);
+        let buffer_length = self.buffer.get_size()?.unwrap_or(0);
         if length > buffer_length {
             self.pump(&mut state, length - buffer_length)?;
         }

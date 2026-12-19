@@ -119,13 +119,13 @@ impl StreamInterface for ToStringSpy {
         *self.read.lock().unwrap() = true;
         PhpString::default()
     }
-    fn close(&self) {
-        self.inner.close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.inner.close()
     }
     fn detach(&self) -> Option<Resource> {
         self.inner.detach()
     }
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.inner.get_size()
     }
     fn tell(&self) -> Result<i64, Thrown> {

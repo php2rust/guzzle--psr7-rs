@@ -58,12 +58,14 @@ impl StreamInterface for NegativeSize {
     fn to_php_string(&self) -> PhpString {
         PhpString::default()
     }
-    fn close(&self) {}
+    fn close(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
     fn detach(&self) -> Option<Resource> {
         None
     }
-    fn get_size(&self) -> Option<i64> {
-        Some(-1)
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(Some(-1))
     }
     fn tell(&self) -> Result<i64, Thrown> {
         Err(exception::runtime("not mocked"))

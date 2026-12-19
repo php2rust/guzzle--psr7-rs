@@ -258,6 +258,13 @@ fn test_stat_failure_returns_false() {
 }
 
 #[test]
+fn non_runtime_size_failures_propagate() {
+    let resource = resource(readable().get_size(|| Err(exception::new("Error", "size failed"))));
+
+    assert_thrown(fstat(&resource), "Error", "size failed");
+}
+
+#[test]
 fn test_non_runtime_read_failures_still_propagate() {
     let resource = resource(readable().read(|_| Err(exception::new("Error", "read failed"))));
 
@@ -279,10 +286,10 @@ fn test_wrapped_null_sized_stream_stays_null_sized() {
         &PhpArray::new(),
     )
     .unwrap();
-    assert_eq!(None, null_sized.get_size());
+    assert_eq!(None, null_sized.get_size().unwrap());
 
     let resource = StreamWrapper::get_resource(null_sized).unwrap();
     let stream = utils::stream_for(resource.into(), &PhpArray::new()).unwrap();
 
-    assert_eq!(None, stream.get_size());
+    assert_eq!(None, stream.get_size().unwrap());
 }

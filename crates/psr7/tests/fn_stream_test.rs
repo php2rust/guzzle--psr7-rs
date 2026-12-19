@@ -115,7 +115,7 @@ fn test_swallows_close_exception_on_destruct() {
 fn test_can_close_using_callable() {
     let called = Arc::new(AtomicUsize::new(0));
     let s = FnStream::new(counting_close(&called));
-    s.try_close().unwrap();
+    s.close().unwrap();
     assert_eq!(1, called.load(Ordering::SeqCst));
 }
 
@@ -123,7 +123,7 @@ fn test_can_close_using_callable() {
 fn test_explicit_close_and_destructor_only_close_once() {
     let called = Arc::new(AtomicUsize::new(0));
     let s = FnStream::new(counting_close(&called));
-    s.try_close().unwrap();
+    s.close().unwrap();
     drop(s);
     assert_eq!(1, called.load(Ordering::SeqCst));
 }
@@ -132,8 +132,8 @@ fn test_explicit_close_and_destructor_only_close_once() {
 fn test_close_is_idempotent() {
     let called = Arc::new(AtomicUsize::new(0));
     let s = FnStream::new(counting_close(&called));
-    s.try_close().unwrap();
-    s.try_close().unwrap();
+    s.close().unwrap();
+    s.close().unwrap();
     drop(s);
     assert_eq!(1, called.load(Ordering::SeqCst));
 }
@@ -254,7 +254,7 @@ fn assert_detached_operation_throws<T>(result: Result<T, php_value::Thrown>) {
 
 /// `assertFnStreamIsDetached($stream)`.
 fn assert_fn_stream_is_detached(stream: &FnStream) {
-    assert_eq!(None, stream.try_get_size().unwrap());
+    assert_eq!(None, stream.get_size().unwrap());
     assert!(!stream.try_is_readable().unwrap());
     assert!(!stream.try_is_writable().unwrap());
     assert!(!stream.try_is_seekable().unwrap());
@@ -273,15 +273,15 @@ fn assert_fn_stream_is_detached(stream: &FnStream) {
     assert_detached_operation_throws(stream.tell());
     assert_detached_operation_throws(stream.try_eof());
     assert!(stream.try_detach().unwrap().is_none());
-    stream.try_close().unwrap();
+    stream.close().unwrap();
 }
 
 #[test]
 fn test_close_terminates_stream_and_prevents_further_delegation() {
     let called = Called::default();
     let s = create_instrumented_stream(&called, |m| m);
-    s.try_close().unwrap();
-    s.try_close().unwrap();
+    s.close().unwrap();
+    s.close().unwrap();
     assert_eq!(vec!["close"], *called.lock().unwrap());
     assert_fn_stream_is_detached(&s);
     assert_eq!(vec!["close"], *called.lock().unwrap());
@@ -290,7 +290,7 @@ fn test_close_terminates_stream_and_prevents_further_delegation() {
 #[test]
 fn test_detach_after_close_does_not_require_detach_callback() {
     let s = FnStream::new(FnMethods::new().close(|| Ok(())));
-    s.try_close().unwrap();
+    s.close().unwrap();
     assert!(s.try_detach().unwrap().is_none());
 }
 
@@ -302,10 +302,10 @@ fn test_close_failure_is_not_retried() {
         count.fetch_add(1, Ordering::SeqCst);
         Err(exception::runtime("close failed"))
     }));
-    let e = s.try_close().unwrap_err();
+    let e = s.close().unwrap_err();
     assert!(exception::instance_of(&e, "RuntimeException"));
     assert_eq!("close failed", message(&e));
-    s.try_close().unwrap();
+    s.close().unwrap();
     assert_fn_stream_is_detached(&s);
     assert_eq!(1, called.load(Ordering::SeqCst));
     drop(s);
@@ -314,7 +314,7 @@ fn test_close_failure_is_not_retried() {
 #[test]
 fn test_close_still_throws_when_not_implemented() {
     assert_thrown(
-        FnStream::new(FnMethods::new()).try_close(),
+        FnStream::new(FnMethods::new()).close(),
         "BadMethodCallException",
         "close() is not implemented in the FnStream",
     );
@@ -362,7 +362,7 @@ fn test_close_after_detach_does_not_require_close_callback() {
     let detached = resource.clone();
     let s = FnStream::new(FnMethods::new().detach(move || Ok(Some(detached.clone()))));
     assert!(s.try_detach().unwrap().unwrap().same(&resource));
-    s.try_close().unwrap();
+    s.close().unwrap();
     drop(s);
     if resource.is_open() {
         stream::fclose(&resource).unwrap();
@@ -402,7 +402,7 @@ fn test_does_not_require_close() {
 fn test_decorates_stream() {
     let a = stream_for("foo");
     let b = FnStream::decorate(&a, FnMethods::new());
-    assert_eq!(Some(3), b.get_size());
+    assert_eq!(Some(3), b.get_size().unwrap());
     assert!(b.is_writable());
     assert!(b.is_readable());
     assert!(b.is_seekable());
@@ -422,7 +422,7 @@ fn test_decorates_stream() {
     assert_eq!("foobar", s(&b.to_php_string()));
     let resource = b.try_detach().unwrap().unwrap();
     assert!(stream::is_resource(&Value::Resource(resource.clone())));
-    b.try_close().unwrap();
+    b.close().unwrap();
     stream::fclose(&resource).unwrap();
 }
 

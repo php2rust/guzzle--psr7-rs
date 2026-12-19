@@ -70,9 +70,9 @@ fn test_proxies_to_file() {
     l.seek(1, Whence::Set).unwrap();
     assert_eq!(b"oo", l.get_contents().unwrap().as_bytes());
     assert_eq!(b"foo", l.to_php_string().as_bytes());
-    assert_eq!(Some(3), l.get_size());
+    assert_eq!(Some(3), l.get_size().unwrap());
     assert!(matches!(l.get_metadata(None), Value::Array(_)));
-    l.close();
+    l.close().unwrap();
 }
 
 #[test]

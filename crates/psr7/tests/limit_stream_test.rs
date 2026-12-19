@@ -151,7 +151,7 @@ fn test_skips_short_non_seekable_reads_until_offset_is_reached() {
 fn test_offset_past_end_of_non_seekable_stream_stops_at_end() {
     let limited = LimitStream::new(chunked(&["a", "b", "c"], Some(3)), -1, 4).unwrap();
     assert_eq!(0, limited.tell().unwrap());
-    assert_eq!(Some(0), limited.get_size());
+    assert_eq!(Some(0), limited.get_size().unwrap());
     assert_eq!(b"", limited.read(1).unwrap().as_bytes());
 }
 
@@ -203,7 +203,7 @@ fn test_close_closes_decorated_stream() {
     let stream =
         LimitStream::unlimited(utils::stream_for(handle.clone().into(), &PhpArray::new()).unwrap())
             .unwrap();
-    stream.close();
+    stream.close().unwrap();
     assert!(!stream::is_resource(&Value::Resource(handle)));
 }
 
@@ -245,7 +245,7 @@ fn test_claims_consumed_when_read_limit_is_reached() {
 #[test]
 fn test_content_length_is_bounded() {
     let (body, _decorated) = set_up();
-    assert_eq!(Some(10), body.get_size());
+    assert_eq!(Some(10), body.get_size().unwrap());
 }
 
 #[test]
@@ -258,25 +258,25 @@ fn test_get_contents_is_based_on_subset() {
 fn test_returns_null_if_size_cannot_be_determined() {
     let a = FnStream::new(FnMethods::new().get_size(|| Ok(None)).tell(|| Ok(0)));
     let b = LimitStream::unlimited(a).unwrap();
-    assert_eq!(None, b.get_size());
+    assert_eq!(None, b.get_size().unwrap());
 }
 
 #[test]
 fn test_length_less_offset_when_no_limit_size() {
     let b = LimitStream::new(stream_for("foo_bar"), -1, 4).unwrap();
-    assert_eq!(Some(3), b.get_size());
+    assert_eq!(Some(3), b.get_size().unwrap());
 }
 
 #[test]
 fn test_size_is_zero_when_offset_exceeds_underlying_size_without_limit() {
     let a = NoSeekStream::new(stream_for("foo"));
     let b = LimitStream::new(a, -1, 4).unwrap();
-    assert_eq!(Some(0), b.get_size());
+    assert_eq!(Some(0), b.get_size().unwrap());
 }
 
 #[test]
 fn test_size_is_zero_when_offset_exceeds_underlying_size_with_limit() {
     let a = NoSeekStream::new(stream_for("foo"));
     let b = LimitStream::new(a, 5, 4).unwrap();
-    assert_eq!(Some(0), b.get_size());
+    assert_eq!(Some(0), b.get_size().unwrap());
 }

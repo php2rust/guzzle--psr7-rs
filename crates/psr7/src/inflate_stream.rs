@@ -257,6 +257,15 @@ impl Inflated {
     }
 }
 
+/// The size that the wrapper's `stream_stat()` gives: the source's,
+/// unknown on a `RuntimeException`.
+fn stat_size(source: &PsrStream) -> Result<Option<i64>, Thrown> {
+    match source.get_size() {
+        Err(e) if exception::instance_of(&e, "RuntimeException") => Ok(None),
+        size => size,
+    }
+}
+
 impl StreamInterface for Inflated {
     fn to_php_string(&self) -> PhpString {
         if self.is_seekable() && self.seek(0, Whence::Set).is_err() {
@@ -267,8 +276,9 @@ impl StreamInterface for Inflated {
 
     /// `fclose()`: the wrapper has no `stream_close()`, so the source
     /// stays open.
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         lock(&self.state).source = None;
+        Ok(())
     }
 
     /// The resource of the PHP stream, with what it has buffered.
@@ -283,12 +293,14 @@ impl StreamInterface for Inflated {
     }
 
     /// `fstat()`: the wrapper's `stream_stat()` gives the source's size.
-    fn get_size(&self) -> Option<i64> {
-        let (mut state, source) = self.attached().ok()?;
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        let Ok((mut state, source)) = self.attached() else {
+            return Ok(None);
+        };
         if state.size.is_none() {
-            state.size = source.get_size();
+            state.size = stat_size(&source)?;
         }
-        state.size
+        Ok(state.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -526,7 +538,7 @@ impl CustomStream for InflatedResource {
         let size = lock(&self.0.state)
             .source
             .as_ref()
-            .and_then(|s| s.get_size());
+            .map_or(Ok(None), stat_size)?;
         Ok(size.map(|size| stat_of(mode, size)))
     }
 }
@@ -594,17 +606,17 @@ impl StreamInterface for InflateStream {
         self.try_to_string().unwrap_or_default()
     }
 
-    /// Closes the inflated stream and the source.
-    fn close(&self) {
+    /// Closes the inflated stream and the source, the latter also when the
+    /// former throws, whose exception goes first.
+    fn close(&self) -> Result<(), Thrown> {
         let (stream, source) = {
             let mut state = lock(&self.state);
             state.capturing_source = None;
             (state.stream.clone(), state.source.take())
         };
-        stream.close();
-        if let Some(source) = source {
-            source.close();
-        }
+        let inflated = stream.close();
+        let source = source.map_or(Ok(()), |source| source.close());
+        inflated.and(source)
     }
 
     /// Detaches the inflated stream, leaving the source as it is.
@@ -620,7 +632,7 @@ impl StreamInterface for InflateStream {
         stream.detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }
 

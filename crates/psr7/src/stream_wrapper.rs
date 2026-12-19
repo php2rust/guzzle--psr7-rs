@@ -3,8 +3,8 @@
 //! The class is a php-value user stream wrapper
 //! ([`UserWrapper`]), registered as `guzzle` on the thread that asks
 //! for a resource; a resource works on every thread. A PSR trait method
-//! that cannot throw (`eof()`, `getSize()`) gives what upstream makes of
-//! its exception: the end, and no answer to `fstat()`.
+//! that cannot throw (`eof()`) gives what upstream makes of its exception:
+//! the end.
 //!
 //! `stream_cast()` is not ported: php-value has no `stream_select()`, and
 //! a PSR-7 stream handle cannot be cloned as upstream clones the stream.
@@ -204,7 +204,7 @@ impl UserWrapper for Instance {
     }
 
     fn stream_stat(&self) -> Answer<Option<PhpArray>> {
-        let Some(size) = self.stream()?.get_size() else {
+        let Some(size) = caught(self.stream()?.get_size(), None)? else {
             return Ok(None);
         };
         let mode = self.opened.get().map_or(0, |o| file_mode(&o.mode));

@@ -40,7 +40,7 @@ fn test_rejects_negative_high_water_mark() {
 fn test_removes_read_data_from_buffer() {
     let b = BufferStream::with_default_hwm();
     assert_eq!(3, b.write(b"foo").unwrap());
-    assert_eq!(Some(3), b.get_size());
+    assert_eq!(Some(3), b.get_size().unwrap());
     assert!(!b.eof());
     assert_eq!(b"foo", b.read(10).unwrap().as_bytes());
     assert!(b.eof());
@@ -86,9 +86,9 @@ fn test_detach_clears_buffer() {
 fn test_close_clears_buffer() {
     let b = BufferStream::with_default_hwm();
     b.write(b"foo").unwrap();
-    b.close();
+    b.close().unwrap();
     assert!(b.eof());
-    assert_eq!(Some(0), b.get_size());
+    assert_eq!(Some(0), b.get_size().unwrap());
     assert_eq!(3, b.write(b"abc").unwrap());
     assert_eq!(b"abc", b.read(10).unwrap().as_bytes());
 }

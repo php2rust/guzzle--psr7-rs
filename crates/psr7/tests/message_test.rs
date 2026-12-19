@@ -8,6 +8,7 @@
 
 use std::sync::Arc;
 
+use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::message::{self, AnyMessage};
 use guzzle_psr7::stream::Stream;
 use guzzle_psr7::utils::{self, StreamSource};
@@ -94,15 +95,15 @@ impl StreamInterface for Decorated {
     fn to_php_string(&self) -> PhpString {
         self.inner().to_php_string()
     }
-    fn close(&self) {
-        self.inner().close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.inner().close()
     }
     fn detach(&self) -> Option<Resource> {
         self.inner().detach()
     }
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         if self.size_is_null {
-            return None;
+            return Ok(None);
         }
         self.inner().get_size()
     }
@@ -163,13 +164,13 @@ impl StreamInterface for ReadSeekOnlyStream {
     fn to_php_string(&self) -> PhpString {
         self.0.to_php_string()
     }
-    fn close(&self) {
-        self.0.close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.0.close()
     }
     fn detach(&self) -> Option<Resource> {
         self.0.detach()
     }
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.0.get_size()
     }
     fn tell(&self) -> Result<i64, Thrown> {
@@ -1157,6 +1158,23 @@ fn test_message_body_summary_throws_when_original_position_cannot_be_determined(
         message::body_summary(&message, None),
         "RuntimeException",
         "tell failed",
+    );
+}
+
+#[test]
+fn test_message_body_summary_propagates_overflow() {
+    let body = FnStream::new(
+        FnMethods::new()
+            .is_seekable(|| Ok(true))
+            .is_readable(|| Ok(true))
+            .get_size(|| Err(exception::new("OverflowException", "size overflow"))),
+    );
+    let message = response_with_body(StreamSource::Stream(body));
+
+    assert_thrown(
+        message::body_summary(&message, None),
+        "OverflowException",
+        "size overflow",
     );
 }
 

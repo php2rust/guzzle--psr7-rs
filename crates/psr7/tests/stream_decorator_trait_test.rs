@@ -33,15 +33,15 @@ impl StreamInterface for Str {
         self.decorated_to_string().unwrap_or_default()
     }
 
-    fn close(&self) {
-        self.decorated_close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.decorated_close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.decorated_detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }
 
@@ -145,7 +145,7 @@ fn test_to_string() {
 #[test]
 fn test_has_size() {
     let f = set_up();
-    assert_eq!(Some(3), f.b.get_size());
+    assert_eq!(Some(3), f.b.get_size().unwrap());
 }
 
 #[test]
@@ -188,7 +188,7 @@ fn test_gets_contents() {
 #[test]
 fn test_closes() {
     let f = set_up();
-    f.b.close();
+    f.b.close().unwrap();
     assert!(!stream::is_resource(&Value::Resource(f.c)));
 }
 

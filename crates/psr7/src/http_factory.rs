@@ -157,7 +157,10 @@ impl UploadedFileFactoryInterface for HttpFactory {
         client_filename: Option<&[u8]>,
         client_media_type: Option<&[u8]>,
     ) -> Result<PsrUploadedFile, Thrown> {
-        let size = size.or_else(|| stream.get_size());
+        let size = match size {
+            Some(size) => Some(size),
+            None => stream.get_size()?,
+        };
         let size = integers::assert_optional_non_negative_size(
             &size.map_or(Value::Null, Value::Int),
             "Uploaded file size",
