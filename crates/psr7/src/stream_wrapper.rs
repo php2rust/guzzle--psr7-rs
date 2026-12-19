@@ -12,6 +12,7 @@
 //! Upstream: guzzlehttp/psr7 src/StreamWrapper.php
 
 use std::fmt;
+use std::sync::OnceLock;
 
 use php_value::error_handler::silence;
 use php_value::stream::{
@@ -93,7 +94,7 @@ impl StreamWrapper {
             stream_wrapper_register("guzzle", Self::CLASS, |context| {
                 Box::new(Instance {
                     context,
-                    opened: None,
+                    opened: OnceLock::new(),
                 })
             })?;
         }
@@ -121,13 +122,13 @@ struct Opened {
 /// An instance as php-value drives it.
 struct Instance {
     context: Option<Resource>,
-    opened: Option<Opened>,
+    opened: OnceLock<Opened>,
 }
 
 impl Instance {
     /// `$this->stream`; PHP never calls a method before `stream_open()`.
     fn stream(&self) -> Result<&PsrStream, Thrown> {
-        self.opened.as_ref().map(|o| &o.stream).ok_or_else(|| {
+        self.opened.get().map(|o| &o.stream).ok_or_else(|| {
             exception::new(
                 "Error",
                 "Typed property GuzzleHttp\\Psr7\\StreamWrapper::$stream must not be accessed before initialization",
@@ -146,7 +147,7 @@ fn caught<T>(result: Result<T, Thrown>, default: T) -> Answer<T> {
 
 impl UserWrapper for Instance {
     /// Takes the stream from the option `stream` of the context.
-    fn stream_open(&mut self, _path: &[u8], mode: &[u8]) -> Answer<bool> {
+    fn stream_open(&self, _path: &[u8], mode: &[u8]) -> Answer<bool> {
         let options = match &self.context {
             Some(context) => stream_context_get_options(context)?,
             None => PhpArray::new(),
@@ -157,40 +158,43 @@ impl UserWrapper for Instance {
                 .and_then(utils::stream_from_value),
             _ => None,
         };
-        self.opened = stream.map(|stream| Opened {
-            object: StreamWrapper::value(stream.clone()),
-            mode: mode.to_vec(),
-            stream,
-        });
-        Ok(self.opened.is_some())
+        // PHP opens an instance once.
+        Ok(stream.is_some_and(|stream| {
+            let opened = Opened {
+                object: StreamWrapper::value(stream.clone()),
+                mode: mode.to_vec(),
+                stream,
+            };
+            self.opened.set(opened).is_ok()
+        }))
     }
 
-    fn stream_read(&mut self, count: usize) -> Answer<Option<Vec<u8>>> {
+    fn stream_read(&self, count: usize) -> Answer<Option<Vec<u8>>> {
         let count = i64::try_from(count).unwrap_or(i64::MAX);
         let read = self.stream()?.read(count);
         caught(read.map(|data| Some(data.as_bytes().to_vec())), None)
     }
 
     /// `-1`, which PHP takes as a failure, is `None`.
-    fn stream_write(&mut self, data: &[u8]) -> Answer<Option<usize>> {
+    fn stream_write(&self, data: &[u8]) -> Answer<Option<usize>> {
         let written = self.stream()?.write(data);
         caught(written.map(|n| usize::try_from(n).ok()), None)
     }
 
-    fn stream_flush(&mut self) -> Answer<bool> {
+    fn stream_flush(&self) -> Answer<bool> {
         Ok(true)
     }
 
-    fn stream_tell(&mut self) -> Answer<Option<i64>> {
+    fn stream_tell(&self) -> Answer<Option<i64>> {
         let position = self.stream()?.tell();
         caught(position.map(Some), None)
     }
 
-    fn stream_eof(&mut self) -> Answer<bool> {
+    fn stream_eof(&self) -> Answer<bool> {
         Ok(self.stream()?.eof())
     }
 
-    fn stream_seek(&mut self, offset: i64, whence: i64) -> Answer<bool> {
+    fn stream_seek(&self, offset: i64, whence: i64) -> Answer<bool> {
         let stream = self.stream()?;
         let Some(whence) = Whence::from_int(whence) else {
             return Ok(false);
@@ -199,11 +203,11 @@ impl UserWrapper for Instance {
         caught(sought.map(|()| true), false)
     }
 
-    fn stream_stat(&mut self) -> Answer<Option<PhpArray>> {
+    fn stream_stat(&self) -> Answer<Option<PhpArray>> {
         let Some(size) = self.stream()?.get_size() else {
             return Ok(None);
         };
-        let mode = self.opened.as_ref().map_or(0, |o| file_mode(&o.mode));
+        let mode = self.opened.get().map_or(0, |o| file_mode(&o.mode));
         let mut stat = PhpArray::new();
         stat.insert("mode", Value::Int(mode));
         stat.insert("size", Value::Int(size));
@@ -211,13 +215,13 @@ impl UserWrapper for Instance {
     }
 
     /// Zeros (php-value gives 0 for the names left out).
-    fn url_stat(&mut self, _path: &[u8]) -> Answer<Option<PhpArray>> {
+    fn url_stat(&self, _path: &[u8]) -> Answer<Option<PhpArray>> {
         Ok(Some(PhpArray::new()))
     }
 
     fn object(&self) -> Value {
         self.opened
-            .as_ref()
+            .get()
             .map_or(Value::Null, |o| o.object.clone())
     }
 }
