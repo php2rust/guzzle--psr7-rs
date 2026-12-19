@@ -1,9 +1,10 @@
 //! Port of tests/StreamTest.php.
 //!
-//! n/a: the tests that use `popen()`, `gzopen()` or a custom stream
-//! wrapper, and the `PhpStreamMock` tests, which replace PHP's stream
-//! functions to inject failures and timeouts (php-value streams neither
-//! fail nor time out). `php://input` and `php://output` are no php-value
+//! n/a: the tests that use `popen()` or `gzopen()`. `PhpStreamMock`, which
+//! replaces PHP's stream functions to inject failures and timeouts, is a
+//! custom stream that gives those answers (`StreamMock`); its failing
+//! `stream_get_meta_data()` is n/a, as php-value's cannot throw for an open
+//! stream. `php://input` and `php://output` are no php-value
 //! streams: the tests that use them for a read-only or write-only stream
 //! use a file opened `r` or `w`.
 //!
@@ -13,12 +14,15 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{env, fs, process};
 
+use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
+use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::stream::Stream;
+use guzzle_psr7::stream_wrapper::StreamWrapper;
 use php_value::stream::{self, Resource};
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{StreamInterface, Whence};
 
-use crate::support::{assert_thrown, message, provider};
+use crate::support::{StreamMock, assert_thrown, message, provider};
 
 const CLASS: &str = "StreamTest";
 
@@ -325,4 +329,220 @@ fn test_cannot_read_unreadable_stream() {
         stream.seek(0, Whence::Set).unwrap();
         assert_thrown(stream.get_contents(), "RuntimeException", "");
     });
+}
+
+/// `new \ErrorException($message)`.
+fn error_exception(message: &str) -> Thrown {
+    exception::new("ErrorException", message)
+}
+
+/// The exception of a call, with its class and message, and what it has as
+/// `getPrevious()`.
+#[track_caller]
+fn assert_failure<T>(
+    result: Result<T, Thrown>,
+    class: &str,
+    expected: &str,
+    previous: Option<&Thrown>,
+) {
+    let e = result.err().unwrap();
+    assert_eq!(class, e.class);
+    assert_eq!(expected, message(&e));
+    assert_eq!(previous, e.previous.as_deref());
+}
+
+const READ: &str = "Unable to read from stream";
+const READ_TIMED_OUT: &str = "Unable to read from stream: timed out";
+const WRITE: &str = "Unable to write to stream";
+const WRITE_TIMED_OUT: &str = "Unable to write to stream: timed out";
+
+fn mocked(mock: StreamMock) -> Arc<Stream> {
+    new_stream(&mock.resource())
+}
+
+#[test]
+fn test_stream_reading_fread_false() {
+    let stream = mocked(StreamMock {
+        read: Ok(None),
+        ..StreamMock::default()
+    });
+    assert_thrown(stream.read(1), "RuntimeException", READ);
+}
+
+#[test]
+fn test_stream_reading_fread_exception() {
+    let stream = FnStream::new(
+        FnMethods::new()
+            .read(|_| Err(error_exception("Some error")))
+            .is_readable(|| Ok(true))
+            .is_writable(|| Ok(false))
+            .eof(|| Ok(false)),
+    );
+    let r = StreamWrapper::get_resource(stream).unwrap();
+
+    let stream = new_stream(&r);
+    let previous = error_exception("Some error");
+    assert_failure(stream.read(1), "RuntimeException", READ, Some(&previous));
+}
+
+/// `catch (TimeoutException $e) { throw $e; }`, and an `\Error`, which
+/// upstream does not catch.
+#[test]
+fn a_timeout_or_error_of_a_wrapper_passes() {
+    for class in [TIMEOUT_EXCEPTION, "Error"] {
+        let thrown = exception::new(class, "from the stream");
+        let mock = StreamMock {
+            read: Err(thrown.clone()),
+            write: Err(thrown.clone()),
+            ..StreamMock::default()
+        };
+        let stream = mocked(mock);
+        assert_eq!(Some(&thrown), stream.read(1).err().as_ref());
+        assert_eq!(Some(&thrown), stream.write(b"x").err().as_ref());
+    }
+}
+
+#[test]
+fn test_stream_reading_fread_false_when_timed_out_throws_timeout_exception() {
+    let stream = mocked(StreamMock {
+        read: Ok(None),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_failure(stream.read(1), TIMEOUT_EXCEPTION, READ_TIMED_OUT, None);
+}
+
+#[test]
+fn test_stream_reading_empty_string_when_timed_out_throws_timeout_exception() {
+    let stream = mocked(StreamMock {
+        read: Ok(Some(Vec::new())),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_failure(stream.read(1), TIMEOUT_EXCEPTION, READ_TIMED_OUT, None);
+}
+
+#[test]
+fn test_stream_reading_fread_exception_when_timed_out_throws_timeout_exception_with_previous() {
+    let previous = error_exception("Some read error");
+    let stream = mocked(StreamMock {
+        read: Err(previous.clone()),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_failure(
+        stream.read(1),
+        TIMEOUT_EXCEPTION,
+        READ_TIMED_OUT,
+        Some(&previous),
+    );
+}
+
+#[test]
+fn test_stream_reading_empty_string_without_timeout_returns_empty_string() {
+    let stream = mocked(StreamMock {
+        read: Ok(Some(Vec::new())),
+        ..StreamMock::default()
+    });
+    assert_eq!("", s(&stream.read(1).unwrap()));
+}
+
+#[test]
+fn test_stream_reading_fread_false_without_timeout_throws_runtime_exception() {
+    let stream = mocked(StreamMock {
+        read: Ok(None),
+        ..StreamMock::default()
+    });
+    assert_failure(stream.read(1), "RuntimeException", READ, None);
+}
+
+#[test]
+fn test_stream_writing_fwrite_false_throws_runtime_exception() {
+    let stream = mocked(StreamMock {
+        write: Ok(None),
+        ..StreamMock::default()
+    });
+    assert_failure(stream.write(b"x"), "RuntimeException", WRITE, None);
+}
+
+#[test]
+fn test_stream_writing_fwrite_false_when_timed_out_throws_timeout_exception() {
+    let stream = mocked(StreamMock {
+        write: Ok(None),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_failure(stream.write(b"x"), TIMEOUT_EXCEPTION, WRITE_TIMED_OUT, None);
+}
+
+#[test]
+fn test_stream_writing_zero_bytes_when_timed_out_throws_timeout_exception() {
+    let stream = mocked(StreamMock {
+        write: Ok(Some(0)),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_failure(stream.write(b"x"), TIMEOUT_EXCEPTION, WRITE_TIMED_OUT, None);
+}
+
+#[test]
+fn test_stream_writing_zero_bytes_without_timeout_returns_zero() {
+    let stream = mocked(StreamMock {
+        write: Ok(Some(0)),
+        ..StreamMock::default()
+    });
+    assert_eq!(0, stream.write(b"x").unwrap());
+}
+
+#[test]
+fn test_stream_writing_empty_string_returns_zero_without_writing_or_invalidating_size() {
+    let stream = mocked(StreamMock {
+        write: Err(error_exception("Some write error")),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_eq!(Some(4), stream.get_size());
+    assert_eq!(0, stream.write(b"").unwrap());
+    assert_eq!(Some(4), stream.get_size());
+}
+
+#[test]
+fn test_stream_writing_positive_bytes_ignores_stale_timeout_metadata() {
+    let stream = mocked(StreamMock {
+        write: Ok(Some(3)),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_eq!(3, stream.write(b"foo").unwrap());
+}
+
+#[test]
+fn test_stream_writing_fwrite_exception_when_timed_out_throws_timeout_exception_with_previous() {
+    let previous = error_exception("Some write error");
+    let stream = mocked(StreamMock {
+        write: Err(previous.clone()),
+        timed_out: true,
+        ..StreamMock::default()
+    });
+    assert_failure(
+        stream.write(b"x"),
+        TIMEOUT_EXCEPTION,
+        WRITE_TIMED_OUT,
+        Some(&previous),
+    );
+}
+
+#[test]
+fn test_stream_writing_fwrite_exception_without_timeout_throws_runtime_exception_with_previous() {
+    let previous = error_exception("Some write error");
+    let stream = mocked(StreamMock {
+        write: Err(previous.clone()),
+        ..StreamMock::default()
+    });
+    assert_failure(
+        stream.write(b"x"),
+        "RuntimeException",
+        WRITE,
+        Some(&previous),
+    );
 }

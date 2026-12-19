@@ -218,7 +218,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=ac94de348492ef3fb3ce19bb7c89407633cdf160#ac94de348492ef3fb3ce19bb7c89407633cdf160"
 dependencies = [
  "fancy-regex",
 ]
@@ -231,7 +231,7 @@ source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=0e9272ee6165d0
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=ac94de348492ef3fb3ce19bb7c89407633cdf160#ac94de348492ef3fb3ce19bb7c89407633cdf160"
 dependencies = [
  "jiff",
 ]

@@ -73,18 +73,18 @@ tests/DroppingStreamTest.php	DroppingStreamTest::testBeginsDroppingWhenSizeExcee
 tests/DroppingStreamTest.php	DroppingStreamTest::testReadRejectsNegativeLength	ported	crates/psr7/tests/dropping_stream_test.rs::test_read_rejects_negative_length
 tests/DroppingStreamTest.php	DroppingStreamTest::testRejectsNegativeMaximumLength	ported	crates/psr7/tests/dropping_stream_test.rs::test_rejects_negative_maximum_length
 tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsForOverlappingScopesThatFinishOutOfOrder	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsRaisedBeneathTheCall	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsSilencedBeforeTheCall	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsSilencedInsideTheCallByDefault	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testCleansUpWhenTheOperationThrows	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsOutsideItsLevels	pending	
+tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsRaisedBeneathTheCall	ported	crates/psr7/tests/error_scope_test.rs::test_captures_errors_raised_beneath_the_call
+tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsSilencedBeforeTheCall	ported	crates/psr7/tests/error_scope_test.rs::test_captures_errors_silenced_before_the_call
+tests/ErrorScopeTest.php	ErrorScopeTest::testCapturesErrorsSilencedInsideTheCallByDefault	ported	crates/psr7/tests/error_scope_test.rs::test_captures_errors_silenced_inside_the_call_by_default
+tests/ErrorScopeTest.php	ErrorScopeTest::testCleansUpWhenTheOperationThrows	ported	crates/psr7/tests/error_scope_test.rs::test_cleans_up_when_the_operation_throws
+tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsOutsideItsLevels	ported	crates/psr7/tests/error_scope_test.rs::test_passes_on_errors_outside_its_levels
 tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsRaisedOnAnotherCallStack	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsSilencedInsideTheCallOnRequest	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsToAHandlerInstalledInsideAnEnclosingScope	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsToAnEnclosingScope	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testRejectsASecondOperationWhileRunning	pending	
+tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsSilencedInsideTheCallOnRequest	ported	crates/psr7/tests/error_scope_test.rs::test_passes_on_errors_silenced_inside_the_call_on_request
+tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsToAHandlerInstalledInsideAnEnclosingScope	ported	crates/psr7/tests/error_scope_test.rs::test_passes_on_errors_to_a_handler_installed_inside_an_enclosing_scope
+tests/ErrorScopeTest.php	ErrorScopeTest::testPassesOnErrorsToAnEnclosingScope	ported	crates/psr7/tests/error_scope_test.rs::test_passes_on_errors_to_an_enclosing_scope
+tests/ErrorScopeTest.php	ErrorScopeTest::testRejectsASecondOperationWhileRunning	ported	crates/psr7/tests/error_scope_test.rs::test_rejects_a_second_operation_while_running
 tests/ErrorScopeTest.php	ErrorScopeTest::testRestoresTheErrorHandlerWhenItsFiberIsDestroyed	pending	
-tests/ErrorScopeTest.php	ErrorScopeTest::testReturnsTheCapturedErrorsInOrder	pending	
+tests/ErrorScopeTest.php	ErrorScopeTest::testReturnsTheCapturedErrorsInOrder	ported	crates/psr7/tests/error_scope_test.rs::test_returns_the_captured_errors_in_order
 tests/ErrorScopeTest.php	ErrorScopeTest::testReturnsTheOperationResult	ported	crates/psr7/tests/error_scope_test.rs::test_returns_the_operation_result
 tests/FnStreamTest.php	FnStreamTest::testCanCloseOnDestruct	ported	crates/psr7/tests/fn_stream_test.rs::test_can_close_on_destruct
 tests/FnStreamTest.php	FnStreamTest::testCanCloseUsingCallable	ported	crates/psr7/tests/fn_stream_test.rs::test_can_close_using_callable
@@ -112,7 +112,7 @@ tests/FnStreamTest.php	FnStreamTest::testThrowsWhenNotImplemented	ported	crates/
 tests/FnStreamTest.php	FnStreamTest::testUnserializationCannotInvokeToStringCallbackFromDestructor	pending	
 tests/HeaderTest.php	HeaderTest::testParseManyQuotedSemicolonParameters	ported	crates/psr7/tests/header_test.rs::test_parse_many_quoted_semicolon_parameters
 tests/HeaderTest.php	HeaderTest::testParseParams	ported	crates/psr7/tests/header_test.rs::test_parse_params
-tests/HeaderTest.php	HeaderTest::testParseReportsPcreFailures	pending	
+tests/HeaderTest.php	HeaderTest::testParseReportsPcreFailures	ported	crates/psr7/tests/header_test.rs::test_parse_reports_pcre_failures
 tests/HeaderTest.php	HeaderTest::testSplitList	ported	crates/psr7/tests/header_test.rs::test_split_list
 tests/HeaderTest.php	HeaderTest::testSplitListRejectsNonStringValues	ported	crates/psr7/tests/header_test.rs::test_split_list_rejects_non_string_values
 tests/HttpFactoryTest.php	HttpFactoryTest::testCreateServerRequestDoesNotTriggerDeprecations	ported	crates/psr7/tests/http_factory_test.rs::test_create_server_request_does_not_trigger_deprecations
@@ -135,9 +135,9 @@ tests/IdnaTest.php	IdnaTest::testUriForRejectsAHostThatCannotBeConverted	pending
 tests/IdnaTest.php	IdnaTest::testUriForRejectsAUriThatCannotBeParsed	ported	crates/psr7/tests/idna_test.rs::test_uri_for_rejects_a_uri_that_cannot_be_parsed
 tests/InflateStreamTest.php	InflateStreamTest::testCloseClosesSourceStream	ported	crates/psr7/tests/inflate_stream_test.rs::test_close_closes_source_stream
 tests/InflateStreamTest.php	InflateStreamTest::testCloseClosesSourceStreamOnlyOnce	ported	crates/psr7/tests/inflate_stream_test.rs::test_close_closes_source_stream_only_once
-tests/InflateStreamTest.php	InflateStreamTest::testClosingDetachedResourceReleasesTheSourceStream	pending	
-tests/InflateStreamTest.php	InflateStreamTest::testDetachDoesNotCloseOrDetachSourceStream	pending	
-tests/InflateStreamTest.php	InflateStreamTest::testDetachedResourceReadsTheSourceDirectly	pending	
+tests/InflateStreamTest.php	InflateStreamTest::testClosingDetachedResourceReleasesTheSourceStream	ported	crates/psr7/tests/inflate_stream_test.rs::test_closing_detached_resource_releases_the_source_stream
+tests/InflateStreamTest.php	InflateStreamTest::testDetachDoesNotCloseOrDetachSourceStream	ported	crates/psr7/tests/inflate_stream_test.rs::test_detach_does_not_close_or_detach_source_stream
+tests/InflateStreamTest.php	InflateStreamTest::testDetachedResourceReadsTheSourceDirectly	ported	crates/psr7/tests/inflate_stream_test.rs::test_detached_resource_reads_the_source_directly
 tests/InflateStreamTest.php	InflateStreamTest::testInflatesRfc1950Streams	ported	crates/psr7/tests/inflate_stream_test.rs::test_inflates_rfc1950_streams
 tests/InflateStreamTest.php	InflateStreamTest::testInflatesRfc1952Streams	ported	crates/psr7/tests/inflate_stream_test.rs::test_inflates_rfc1952_streams
 tests/InflateStreamTest.php	InflateStreamTest::testInflatesRfc1952StreamsWithExtraFlags	ported	crates/psr7/tests/inflate_stream_test.rs::test_inflates_rfc1952_streams_with_extra_flags
@@ -575,47 +575,47 @@ tests/StreamTest.php	StreamTest::testProvidesStreamPosition	ported	crates/psr7/t
 tests/StreamTest.php	StreamTest::testReadOnlyStreamIsNotWritable	ported	crates/psr7/tests/stream_test.rs::test_read_only_stream_is_not_writable
 tests/StreamTest.php	StreamTest::testReadableStream	ported	crates/psr7/tests/stream_test.rs::test_readable_stream
 tests/StreamTest.php	StreamTest::testStreamClosesHandleOnDestruct	ported	crates/psr7/tests/stream_test.rs::test_stream_closes_handle_on_destruct
-tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWithoutTimeoutReturnsEmptyString	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadException	n/a: StreamWrapper::getResource() makes a PHP user stream wrapper over an FnStream; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadFalse	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWithoutTimeoutThrowsRuntimeException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWhenTimedOutThrowsTimeoutException	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_empty_string_when_timed_out_throws_timeout_exception
+tests/StreamTest.php	StreamTest::testStreamReadingEmptyStringWithoutTimeoutReturnsEmptyString	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_empty_string_without_timeout_returns_empty_string
+tests/StreamTest.php	StreamTest::testStreamReadingFreadException	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_fread_exception
+tests/StreamTest.php	StreamTest::testStreamReadingFreadExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_fread_exception_when_timed_out_throws_timeout_exception_with_previous
+tests/StreamTest.php	StreamTest::testStreamReadingFreadFalse	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_fread_false
+tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWhenTimedOutThrowsTimeoutException	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_fread_false_when_timed_out_throws_timeout_exception
+tests/StreamTest.php	StreamTest::testStreamReadingFreadFalseWithoutTimeoutThrowsRuntimeException	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_fread_false_without_timeout_throws_runtime_exception
 tests/StreamTest.php	StreamTest::testStreamReadingWithNegativeLength	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_with_negative_length
 tests/StreamTest.php	StreamTest::testStreamReadingWithZeroLength	ported	crates/psr7/tests/stream_test.rs::test_stream_reading_with_zero_length
-tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringReturnsZeroWithoutWritingOrInvalidatingSize	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringReturnsZeroWithoutWritingOrInvalidatingSize	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_empty_string_returns_zero_without_writing_or_invalidating_size
 tests/StreamTest.php	StreamTest::testStreamWritingEmptyStringStillRequiresWritableStream	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_empty_string_still_requires_writable_stream
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWithoutTimeoutThrowsRuntimeExceptionWithPrevious	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseThrowsRuntimeException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenMetadataProbeFailsPreservesGenericRuntimeException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingPositiveBytesIgnoresStaleTimeoutMetadata	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWhenTimedOutThrowsTimeoutException	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
-tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWithoutTimeoutReturnsZero	n/a: PhpStreamMock is a PHP stream wrapper that fakes fread/fwrite results and timed_out; php-value streams have no user wrappers	
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWhenTimedOutThrowsTimeoutExceptionWithPrevious	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_fwrite_exception_when_timed_out_throws_timeout_exception_with_previous
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteExceptionWithoutTimeoutThrowsRuntimeExceptionWithPrevious	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_fwrite_exception_without_timeout_throws_runtime_exception_with_previous
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseThrowsRuntimeException	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_fwrite_false_throws_runtime_exception
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenMetadataProbeFailsPreservesGenericRuntimeException	n/a: PhpStreamMock makes stream_get_meta_data() throw; php-value's cannot throw for an open stream	
+tests/StreamTest.php	StreamTest::testStreamWritingFwriteFalseWhenTimedOutThrowsTimeoutException	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_fwrite_false_when_timed_out_throws_timeout_exception
+tests/StreamTest.php	StreamTest::testStreamWritingPositiveBytesIgnoresStaleTimeoutMetadata	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_positive_bytes_ignores_stale_timeout_metadata
+tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWhenTimedOutThrowsTimeoutException	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_zero_bytes_when_timed_out_throws_timeout_exception
+tests/StreamTest.php	StreamTest::testStreamWritingZeroBytesWithoutTimeoutReturnsZero	ported	crates/psr7/tests/stream_test.rs::test_stream_writing_zero_bytes_without_timeout_returns_zero
 tests/StreamTest.php	StreamTest::testWritableStream	ported	crates/psr7/tests/stream_test.rs::test_writable_stream
 tests/StreamTest.php	StreamTest::testWriteOnlyStreamIsNotReadable	ported	crates/psr7/tests/stream_test.rs::test_write_only_stream_is_not_readable
-tests/StreamWrapperTest.php	StreamWrapperTest::testCanOpenReadonlyStream	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testEofFailureReturnsTrue	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testGetResourceThrowsWhenFopenFails	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testNonRuntimeReadFailuresStillPropagate	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testReadFailureReturnsFalse	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testResource	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testReturnsFalseWhenStreamContextDoesNotContainStream	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testReturnsFalseWhenStreamDoesNotExist	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testSeekFailureReturnsMinusOne	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testSeekToNegativeTargetReturnsMinusOne	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testSeekToNegativeTargetWithUnknownSizeDoesNotMoveCursor	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testStatFailureReturnsFalse	pending	
+tests/StreamWrapperTest.php	StreamWrapperTest::testCanOpenReadonlyStream	ported	crates/psr7/tests/stream_wrapper_test.rs::test_can_open_readonly_stream
+tests/StreamWrapperTest.php	StreamWrapperTest::testEofFailureReturnsTrue	ported	crates/psr7/tests/stream_wrapper_test.rs::test_eof_failure_returns_true
+tests/StreamWrapperTest.php	StreamWrapperTest::testGetResourceThrowsWhenFopenFails	ported	crates/psr7/tests/stream_wrapper_test.rs::test_get_resource_throws_when_fopen_fails
+tests/StreamWrapperTest.php	StreamWrapperTest::testNonRuntimeReadFailuresStillPropagate	ported	crates/psr7/tests/stream_wrapper_test.rs::test_non_runtime_read_failures_still_propagate
+tests/StreamWrapperTest.php	StreamWrapperTest::testReadFailureReturnsFalse	ported	crates/psr7/tests/stream_wrapper_test.rs::test_read_failure_returns_false
+tests/StreamWrapperTest.php	StreamWrapperTest::testResource	ported	crates/psr7/tests/stream_wrapper_test.rs::test_resource
+tests/StreamWrapperTest.php	StreamWrapperTest::testReturnsFalseWhenStreamContextDoesNotContainStream	ported	crates/psr7/tests/stream_wrapper_test.rs::test_returns_false_when_stream_context_does_not_contain_stream
+tests/StreamWrapperTest.php	StreamWrapperTest::testReturnsFalseWhenStreamDoesNotExist	ported	crates/psr7/tests/stream_wrapper_test.rs::test_returns_false_when_stream_does_not_exist
+tests/StreamWrapperTest.php	StreamWrapperTest::testSeekFailureReturnsMinusOne	ported	crates/psr7/tests/stream_wrapper_test.rs::test_seek_failure_returns_minus_one
+tests/StreamWrapperTest.php	StreamWrapperTest::testSeekToNegativeTargetReturnsMinusOne	ported	crates/psr7/tests/stream_wrapper_test.rs::test_seek_to_negative_target_returns_minus_one
+tests/StreamWrapperTest.php	StreamWrapperTest::testSeekToNegativeTargetWithUnknownSizeDoesNotMoveCursor	ported	crates/psr7/tests/stream_wrapper_test.rs::test_seek_to_negative_target_with_unknown_size_does_not_move_cursor
+tests/StreamWrapperTest.php	StreamWrapperTest::testStatFailureReturnsFalse	ported	crates/psr7/tests/stream_wrapper_test.rs::test_stat_failure_returns_false
 tests/StreamWrapperTest.php	StreamWrapperTest::testStreamCast	pending	
 tests/StreamWrapperTest.php	StreamWrapperTest::testStreamCastFailureRemovesStreamFromSelection	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testStreamContext	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testTellFailureMakesSeekReturnMinusOne	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testUrlStat	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testValidatesStream	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testWrappedNullSizedStreamStaysNullSized	pending	
-tests/StreamWrapperTest.php	StreamWrapperTest::testWriteFailureReturnsFalse	pending	
+tests/StreamWrapperTest.php	StreamWrapperTest::testStreamContext	ported	crates/psr7/tests/stream_wrapper_test.rs::test_stream_context
+tests/StreamWrapperTest.php	StreamWrapperTest::testTellFailureMakesSeekReturnMinusOne	ported	crates/psr7/tests/stream_wrapper_test.rs::test_tell_failure_makes_seek_return_minus_one
+tests/StreamWrapperTest.php	StreamWrapperTest::testUrlStat	ported	crates/psr7/tests/stream_wrapper_test.rs::test_url_stat
+tests/StreamWrapperTest.php	StreamWrapperTest::testValidatesStream	ported	crates/psr7/tests/stream_wrapper_test.rs::test_validates_stream
+tests/StreamWrapperTest.php	StreamWrapperTest::testWrappedNullSizedStreamStaysNullSized	ported	crates/psr7/tests/stream_wrapper_test.rs::test_wrapped_null_sized_stream_stays_null_sized
+tests/StreamWrapperTest.php	StreamWrapperTest::testWriteFailureReturnsFalse	ported	crates/psr7/tests/stream_wrapper_test.rs::test_write_failure_returns_false
 tests/StreamWrapperTest.php	StreamWrapperTest::testXmlReaderWithStream	pending	
 tests/StreamWrapperTest.php	StreamWrapperTest::testXmlWriterWithStream	pending	
 tests/UploadedFileTest.php	UploadedFileTest::testCannotRetrieveStreamAfterMove	ported	crates/psr7/tests/uploaded_file_test.rs::test_cannot_retrieve_stream_after_move
@@ -963,12 +963,12 @@ tests/UtilsTest.php	UtilsTest::testThrowsExceptionForUnknown	ported	crates/psr7/
 tests/UtilsTest.php	UtilsTest::testThrowsExceptionNotValueError	ported	crates/psr7/tests/utils_test.rs::test_throws_exception_not_value_error
 tests/UtilsTest.php	UtilsTest::testThrowsExceptionNotWarning	ported	crates/psr7/tests/utils_test.rs::test_throws_exception_not_warning
 tests/UtilsTest.php	UtilsTest::testTryFopenEscapesFilenameInException	ported	crates/psr7/tests/utils_test.rs::test_try_fopen_escapes_filename_in_exception
-tests/UtilsTest.php	UtilsTest::testTryFopenPassesOnDeprecationsRaisedWhileOpening	pending	
+tests/UtilsTest.php	UtilsTest::testTryFopenPassesOnDeprecationsRaisedWhileOpening	ported	crates/psr7/tests/utils_test.rs::test_try_fopen_passes_on_deprecations_raised_while_opening
 tests/UtilsTest.php	UtilsTest::testTryGetContentsPassesOnErrorsRaisedInOtherFibers	pending	
-tests/UtilsTest.php	UtilsTest::testTryGetContentsPassesOnErrorsThatAreNotFailures	pending	
-tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsOnWarningsRaisedWhileReading	pending	
-tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsTimeoutWhenPartialReadTimesOut	pending	
-tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsTimeoutWhenReadReturnsFalseAndResourceTimedOut	pending	
-tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsWhenTheCallItselfIsSilenced	pending	
-tests/UtilsTest.php	UtilsTest::testTryGetContentsWrapsReadFailureWhenResourceTimedOut	pending	
+tests/UtilsTest.php	UtilsTest::testTryGetContentsPassesOnErrorsThatAreNotFailures	ported	crates/psr7/tests/utils_test.rs::test_try_get_contents_passes_on_errors_that_are_not_failures
+tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsOnWarningsRaisedWhileReading	ported	crates/psr7/tests/utils_test.rs::test_try_get_contents_throws_on_warnings_raised_while_reading
+tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsTimeoutWhenPartialReadTimesOut	ported	crates/psr7/tests/utils_test.rs::test_try_get_contents_throws_timeout_when_partial_read_times_out
+tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsTimeoutWhenReadReturnsFalseAndResourceTimedOut	ported	crates/psr7/tests/utils_test.rs::test_try_get_contents_throws_timeout_when_read_returns_false_and_resource_timed_out
+tests/UtilsTest.php	UtilsTest::testTryGetContentsThrowsWhenTheCallItselfIsSilenced	ported	crates/psr7/tests/utils_test.rs::test_try_get_contents_throws_when_the_call_itself_is_silenced
+tests/UtilsTest.php	UtilsTest::testTryGetContentsWrapsReadFailureWhenResourceTimedOut	ported	crates/psr7/tests/utils_test.rs::test_try_get_contents_wraps_read_failure_when_resource_timed_out
 tests/UtilsTest.php	UtilsTest::testValidatesUri	ported	crates/psr7/tests/utils_test.rs::test_validates_uri

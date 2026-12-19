@@ -17,9 +17,10 @@ pub const MALFORMED_URI_EXCEPTION: &str = "GuzzleHttp\\Psr7\\Exception\\Malforme
 /// `\RuntimeException`.
 pub const TIMEOUT_EXCEPTION: &str = "GuzzleHttp\\Psr7\\Exception\\TimeoutException";
 
-/// The parents of the exception classes this package throws, for
+/// The parents of the exception classes this package throws and of PHP's
+/// own, which a stream, a callable or an error handler may throw, for
 /// `instanceof` checks: each class with its parent class.
-pub const PARENTS: [(&str, &str); 12] = [
+pub const PARENTS: [(&str, &str); 24] = [
     (MALFORMED_URI_EXCEPTION, "InvalidArgumentException"),
     (TIMEOUT_EXCEPTION, "RuntimeException"),
     ("InvalidArgumentException", "LogicException"),
@@ -29,9 +30,21 @@ pub const PARENTS: [(&str, &str); 12] = [
     ("RuntimeException", "Exception"),
     ("OverflowException", "RuntimeException"),
     ("UnexpectedValueException", "RuntimeException"),
+    ("OutOfBoundsException", "RuntimeException"),
+    ("RangeException", "RuntimeException"),
+    ("UnderflowException", "RuntimeException"),
+    ("DomainException", "LogicException"),
+    ("LengthException", "LogicException"),
+    ("OutOfRangeException", "LogicException"),
+    ("ErrorException", "Exception"),
+    ("JsonException", "Exception"),
     ("TypeError", "Error"),
+    ("ArgumentCountError", "TypeError"),
     ("ValueError", "Error"),
+    ("ArithmeticError", "Error"),
+    ("DivisionByZeroError", "ArithmeticError"),
     ("Exception", ""),
+    ("Error", ""),
 ];
 
 /// `$e instanceof $class`, following [`PARENTS`].
@@ -47,6 +60,12 @@ pub fn instance_of(thrown: &Thrown, class: &str) -> bool {
             _ => return false,
         }
     }
+}
+
+/// `$e instanceof \Exception`: every class but `\Error` and the ones known
+/// to extend it, as a class unknown here is an application's exception.
+pub fn is_exception(thrown: &Thrown) -> bool {
+    !instance_of(thrown, "Error")
 }
 
 /// `new $class($message)`.

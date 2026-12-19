@@ -1,9 +1,5 @@
 //! Port of Utils.php: stream, message and URI helpers.
 //!
-//! `tryFopen()` and `tryGetContents()` collect PHP's warnings with an
-//! `ErrorScope`; here they are php-value's stream warnings
-//! ([`stream::take_warnings`]).
-//!
 //! `hash()` computes the algorithms `md5`, `sha1`, `sha224`, `sha256`,
 //! `sha384`, `sha512` and `crc32b` (with the `RustCrypto` and `crc32fast`
 //! crates); any other name throws the `ValueError` PHP throws for an
@@ -16,8 +12,9 @@
 
 use std::fmt;
 
+use php_value::error_handler::{E_ALL, E_DEPRECATED, E_USER_DEPRECATED};
 use php_value::object::Closure;
-use php_value::stream::{self, Resource};
+use php_value::stream::{self, Resource, StreamError};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, RequestInterface, Stream as PsrStream, StreamInterface, Uri as PsrUri, Whence,
@@ -26,6 +23,7 @@ use sha2::Digest;
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::diagnostic_value::escape;
+use crate::error_scope::ErrorScope;
 use crate::exception::{self, TIMEOUT_EXCEPTION};
 use crate::pump_stream::{PumpSource, PumpStream};
 use crate::stream::Stream;
@@ -384,77 +382,74 @@ fn iterator_chunk(result: &Value) -> Result<PhpString, Thrown> {
     }
 }
 
+/// `new ErrorScope(\E_ALL & ~\E_DEPRECATED & ~\E_USER_DEPRECATED, false)`:
+/// deprecations and silenced errors are no failures.
+fn failures() -> ErrorScope {
+    ErrorScope::new(E_ALL & !E_DEPRECATED & !E_USER_DEPRECATED, false)
+}
+
 /// `Utils::tryFopen($filename, $mode)`: `fopen()`, with a failure or a
 /// warning as a `RuntimeException`.
 pub fn try_fopen(filename: &[u8], mode: &[u8]) -> Result<Resource, Thrown> {
-    let _ = stream::take_warnings();
-    let prefix = || {
-        format!(
-            "Unable to open {} using mode {}: ",
-            escape(filename),
-            escape(mode)
-        )
+    let failed = |reason: &[u8]| {
+        exception::concat(&[
+            b"Unable to open ",
+            escape(filename).as_bytes(),
+            b" using mode ",
+            escape(mode).as_bytes(),
+            b": ",
+            reason,
+        ])
     };
-    let handle = stream::fopen(filename, mode)
-        .map_err(|unsupported| exception::runtime(format!("{}{}", prefix(), unsupported.0)))?;
-    let warnings = stream::take_warnings();
-    if let Some(error) = warnings.last() {
-        return Err(exception::runtime(format!(
-            "{}{}",
-            prefix(),
-            escape(error.as_bytes())
+    let scope = failures();
+    let opened = scope.run(|| stream::fopen_with_context(filename, mode, None))?;
+    // The errors are the scope's; php-value also lists them.
+    let _ = stream::take_warnings();
+    let handle = opened.map_err(|error| match error {
+        StreamError::Unsupported(unsupported) => {
+            exception::runtime(failed(unsupported.0.as_bytes()))
+        }
+        StreamError::Thrown(e) => {
+            exception::with_previous("RuntimeException", failed(e.message.as_bytes()), e)
+        }
+    })?;
+    if let Some(error) = scope.get_error() {
+        return Err(exception::runtime(failed(
+            escape(error.as_bytes()).as_bytes(),
         )));
     }
-    handle.ok_or_else(|| exception::runtime(format!("{}fopen() failed", prefix())))
+    handle.ok_or_else(|| exception::runtime(failed(b"fopen() failed")))
 }
 
 /// `Utils::tryGetContents($stream)`: `stream_get_contents()`, with a
 /// failure, a timeout or a warning as an exception.
 pub fn try_get_contents(stream: &Resource) -> Result<PhpString, Thrown> {
-    let _ = stream::take_warnings();
-    let contents = match stream::stream_get_contents(stream, None, -1) {
-        Ok(contents) => contents,
-        Err(e) => {
-            let message = String::from_utf8_lossy(e.message.as_bytes()).into_owned();
-            return Err(if stream_timeout::is_resource_read_timed_out(stream) {
-                exception::with_previous(
-                    TIMEOUT_EXCEPTION,
-                    "Unable to read stream contents: timed out",
-                    e,
-                )
-            } else {
-                exception::with_previous(
-                    "RuntimeException",
-                    format!("Unable to read stream contents: {message}"),
-                    e,
-                )
-            });
+    const TIMED_OUT: &str = "Unable to read stream contents: timed out";
+    let scope = failures();
+    let result = scope.run(|| {
+        let timed_out = || stream_timeout::is_resource_read_timed_out(stream);
+        match stream::stream_get_contents(stream, None, -1) {
+            Ok(_) if timed_out() => Err(exception::new(TIMEOUT_EXCEPTION, TIMED_OUT)),
+            Ok(Some(contents)) => Ok(contents),
+            Ok(None) => Err(exception::runtime("Unable to read stream contents")),
+            Err(e) if exception::instance_of(&e, TIMEOUT_EXCEPTION) => Err(e),
+            Err(e) if timed_out() => Err(exception::with_previous(TIMEOUT_EXCEPTION, TIMED_OUT, e)),
+            Err(e) => Err(exception::with_previous(
+                "RuntimeException",
+                exception::concat(&[b"Unable to read stream contents: ", e.message.as_bytes()]),
+                e,
+            )),
         }
-    };
-    let warnings = stream::take_warnings();
-    let Some(contents) = contents else {
-        return Err(if stream_timeout::is_resource_read_timed_out(stream) {
-            exception::new(
-                TIMEOUT_EXCEPTION,
-                "Unable to read stream contents: timed out",
-            )
-        } else {
-            exception::runtime("Unable to read stream contents")
-        });
-    };
-    if stream_timeout::is_resource_read_timed_out(stream) {
-        return Err(exception::new(
-            TIMEOUT_EXCEPTION,
-            "Unable to read stream contents: timed out",
-        ));
-    }
-    if let Some(error) = warnings.last() {
-        return Err(exception::runtime(format!(
+    })?;
+    // The errors are the scope's; php-value also lists them.
+    let _ = stream::take_warnings();
+    let contents = result?;
+    scope.get_error().map_or(Ok(contents), |error| {
+        Err(exception::runtime(format!(
             "Unable to read stream contents: {}",
             escape(error.as_bytes())
-        )));
-    }
-    Ok(contents)
+        )))
+    })
 }
 
 /// A running hash of `hash_init()`.

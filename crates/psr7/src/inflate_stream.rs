@@ -2,8 +2,8 @@
 //! or gzip (RFC 1952) data.
 //!
 //! Upstream reads the stream through a `StreamWrapper` resource with PHP's
-//! `zlib.inflate` read filter, as a `Stream`. php-value has neither user
-//! stream wrappers nor filters, so [`Inflated`] is that `Stream`: it reads
+//! `zlib.inflate` read filter, as a `Stream`. php-value has no stream
+//! filters, so [`Inflated`] is that `Stream`: it reads
 //! the source in 8192-byte chunks, as PHP reads a user stream, and passes
 //! them through zlib (flate2 over zlib-rs) as the filter does, with the
 //! window detection of `window => 15 + 32` (the first two bytes tell gzip
@@ -12,8 +12,8 @@
 //! the source's size. PHP's notice for corrupt data is not raised; the
 //! read fails as it does in PHP.
 //!
-//! `detach()` gives no resource: php-value cannot make one over a PSR
-//! stream.
+//! `detach()` gives the resource as a php-value custom stream over the
+//! same state ([`InflatedResource`]).
 //!
 //! Upstream: guzzlehttp/psr7 src/InflateStream.php
 
@@ -26,7 +26,7 @@ use std::mem;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use flate2::{Decompress, FlushDecompress, Status};
-use php_value::stream::Resource;
+use php_value::stream::{CustomStream, Resource};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
@@ -36,6 +36,7 @@ use crate::no_seek_stream::NoSeekStream;
 use crate::non_serializable_stream_trait::NonSerializableStreamTrait;
 use crate::read_failure_capturing_stream::ReadFailureCapturingStream;
 use crate::stream_decorator_trait::StreamDecoratorTrait;
+use crate::stream_wrapper::{StreamWrapper, stat_of};
 use crate::{integers, stream_timeout};
 
 /// The chunk size PHP reads a stream with.
@@ -61,6 +62,14 @@ struct Filter {
 
 /// The filter failed: PHP's `PSFS_ERR_FATAL`.
 struct Fatal;
+
+/// Why a fill of the read buffer failed.
+enum FillError {
+    /// The filter failed, or the wrapper's `stream_read()` gave false.
+    Failed,
+    /// The wrapper's `stream_read()` threw.
+    Thrown(Thrown),
+}
 
 impl Filter {
     /// Filters one bucket; `close` is PHP's `PSFS_FLAG_FLUSH_CLOSE`.
@@ -140,9 +149,10 @@ impl Filter {
     }
 }
 
-#[expect(clippy::struct_excessive_bools, reason = "the flags of PHP's stream")]
+#[derive(Default)]
 struct InflatedState {
-    attached: bool,
+    /// The stream read, while the resource is attached and open.
+    source: Option<Arc<ReadFailureCapturingStream>>,
     /// PHP's read buffer: decoded bytes not yet read.
     buffer: Vec<u8>,
     /// PHP's `stream->position`.
@@ -157,7 +167,6 @@ struct InflatedState {
 /// The PHP `Stream` over a `StreamWrapper` resource of the source with the
 /// `zlib.inflate` filter.
 struct Inflated {
-    source: Arc<ReadFailureCapturingStream>,
     writable: bool,
     state: Mutex<InflatedState>,
 }
@@ -166,6 +175,11 @@ struct Inflated {
 fn detached() -> Thrown {
     exception::runtime("Stream is detached")
 }
+
+type Attached<'a> = (
+    MutexGuard<'a, InflatedState>,
+    Arc<ReadFailureCapturingStream>,
+);
 
 impl Inflated {
     #[expect(
@@ -181,41 +195,49 @@ impl Inflated {
             ));
         }
         Ok(Arc::new(Self {
-            source,
             writable,
             state: Mutex::new(InflatedState {
-                attached: true,
-                buffer: Vec::new(),
-                position: 0,
-                eof: false,
-                filter: Filter::default(),
-                size: None,
+                source: Some(source),
+                ..InflatedState::default()
             }),
         }))
     }
 
-    fn attached(&self) -> Result<MutexGuard<'_, InflatedState>, Thrown> {
+    /// The state and the source, or "Stream is detached".
+    fn attached(&self) -> Result<Attached<'_>, Thrown> {
         let state = lock(&self.state);
-        if !state.attached {
-            return Err(detached());
-        }
-        Ok(state)
+        let source = state.source.clone().ok_or_else(detached)?;
+        Ok((state, source))
+    }
+
+    fn is_attached(&self) -> bool {
+        lock(&self.state).source.is_some()
     }
 
     /// PHP's `php_stream_fill_read_buffer()`: reads chunks of the source
     /// through the filter until `size` bytes are buffered, the source
     /// gives nothing or it ends.
-    fn fill(&self, state: &mut InflatedState, size: usize) -> Result<(), Fatal> {
+    fn fill(
+        state: &mut InflatedState,
+        source: &ReadFailureCapturingStream,
+        size: usize,
+    ) -> Result<(), FillError> {
         while !state.eof && state.buffer.len() < size {
-            // The wrapper's stream_read() gives false (-1) on a
-            // RuntimeException, which the capturing source never throws.
-            let chunk = self.source.read(int(CHUNK)).unwrap_or_default();
+            // The wrapper's stream_read() gives false on a
+            // RuntimeException.
+            let chunk = source.read(int(CHUNK)).map_err(|e| {
+                if exception::instance_of(&e, "RuntimeException") {
+                    FillError::Failed
+                } else {
+                    FillError::Thrown(e)
+                }
+            })?;
             let mut chunk = chunk.as_bytes();
             if chunk.len() > CHUNK {
                 // PHP warns and keeps what it asked for.
                 chunk = &chunk[..CHUNK];
             }
-            if self.source.eof() {
+            if source.eof() {
                 state.eof = true;
             }
             if !chunk.is_empty() || state.eof {
@@ -224,7 +246,7 @@ impl Inflated {
                 state.buffer.extend_from_slice(&out);
                 if result.is_err() {
                     state.eof = true;
-                    return Err(Fatal);
+                    return Err(FillError::Failed);
                 }
             }
             if chunk.is_empty() {
@@ -246,50 +268,50 @@ impl StreamInterface for Inflated {
     /// `fclose()`: the wrapper has no `stream_close()`, so the source
     /// stays open.
     fn close(&self) {
-        lock(&self.state).attached = false;
+        lock(&self.state).source = None;
     }
 
-    /// The resource of the PHP stream, which php-value cannot make.
+    /// The resource of the PHP stream, with what it has buffered.
     fn detach(&self) -> Option<Resource> {
-        lock(&self.state).attached = false;
-        None
+        let state = mem::take(&mut *lock(&self.state));
+        state.source.is_some().then(|| {
+            Resource::custom(InflatedResource(Self {
+                writable: self.writable,
+                state: Mutex::new(state),
+            }))
+        })
     }
 
     /// `fstat()`: the wrapper's `stream_stat()` gives the source's size.
     fn get_size(&self) -> Option<i64> {
-        let mut state = lock(&self.state);
-        if state.size.is_some() || !state.attached {
-            return state.size;
+        let (mut state, source) = self.attached().ok()?;
+        if state.size.is_none() {
+            state.size = source.get_size();
         }
-        state.size = self.source.get_size();
         state.size
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
-        Ok(self.attached()?.position)
+        Ok(self.attached()?.0.position)
     }
 
     /// `feof()`: no buffered bytes, and a read saw the end.
     fn eof(&self) -> bool {
-        let Ok(state) = self.attached() else {
+        let Ok((state, _)) = self.attached() else {
             return true;
         };
         state.buffer.is_empty() && state.eof
     }
 
     fn is_seekable(&self) -> bool {
-        lock(&self.state).attached
+        self.is_attached()
     }
 
     /// `fseek()`: within the buffer when the target is in it; otherwise
     /// the source is sought and the buffer dropped (the filter keeps its
     /// state, as in PHP).
-    #[expect(
-        clippy::significant_drop_tightening,
-        reason = "the state stays locked while the source moves"
-    )]
     fn seek(&self, offset: i64, whence: Whence) -> Result<(), Thrown> {
-        let mut state = self.attached()?;
+        let (mut state, source) = self.attached()?;
         let buffered = int(state.buffer.len());
         let skip = match whence {
             Whence::Cur if offset > 0 && offset <= buffered => Some(offset),
@@ -314,10 +336,7 @@ impl StreamInterface for Inflated {
             ),
             _ => (offset, whence),
         };
-        let result = self
-            .source
-            .seek(target, whence_set)
-            .and_then(|()| self.source.tell());
+        let result = source.seek(target, whence_set).and_then(|()| source.tell());
         state.buffer.clear();
         let Ok(position) = result else {
             return Err(exception::runtime(format!(
@@ -331,17 +350,13 @@ impl StreamInterface for Inflated {
     }
 
     fn is_writable(&self) -> bool {
-        self.writable && lock(&self.state).attached
+        self.writable && self.is_attached()
     }
 
     /// `fwrite()` through the wrapper's `stream_write()`: unread buffered
     /// bytes are dropped and the source sought to the position first.
-    #[expect(
-        clippy::significant_drop_tightening,
-        reason = "the state stays locked while the source moves"
-    )]
     fn write(&self, string: &[u8]) -> Result<i64, Thrown> {
-        let mut state = self.attached()?;
+        let (mut state, source) = self.attached()?;
         if !self.writable {
             return Err(exception::runtime("Cannot write to a non-writable stream"));
         }
@@ -351,13 +366,13 @@ impl StreamInterface for Inflated {
         state.size = None;
         if !state.buffer.is_empty() {
             state.buffer.clear();
-            if self.source.seek(state.position, Whence::Set).is_ok()
-                && let Ok(position) = self.source.tell()
+            if source.seek(state.position, Whence::Set).is_ok()
+                && let Ok(position) = source.tell()
             {
                 state.position = position;
             }
         }
-        match self.source.write(string) {
+        match source.write(string) {
             Ok(written) if written > 0 => {
                 state.position += written;
                 Ok(written)
@@ -371,13 +386,13 @@ impl StreamInterface for Inflated {
     }
 
     fn is_readable(&self) -> bool {
-        lock(&self.state).attached
+        self.is_attached()
     }
 
     /// `fread()`: the buffered bytes, then one fill of the buffer; a
     /// filter failure with nothing read is "Unable to read from stream".
     fn read(&self, length: i64) -> Result<PhpString, Thrown> {
-        let mut state = self.attached()?;
+        let (mut state, source) = self.attached()?;
         if length < 0 {
             return Err(exception::runtime("Length parameter cannot be negative"));
         }
@@ -390,8 +405,12 @@ impl StreamInterface for Inflated {
         take(&mut state, &mut data, length);
         if data.len() < length {
             let want = length - data.len();
-            if self.fill(&mut state, want).is_err() && data.is_empty() {
-                return Err(exception::runtime("Unable to read from stream"));
+            match Self::fill(&mut state, &source, want) {
+                Err(FillError::Thrown(e)) => return Err(e),
+                Err(FillError::Failed) if data.is_empty() => {
+                    return Err(exception::runtime("Unable to read from stream"));
+                }
+                Err(FillError::Failed) | Ok(()) => {}
             }
             take(&mut state, &mut data, want);
         }
@@ -413,17 +432,16 @@ impl StreamInterface for Inflated {
         Ok(PhpString::from(contents))
     }
 
-    /// `stream_get_meta_data()` of the user-space stream (without its
-    /// `wrapper_data`, the wrapper object).
+    /// `stream_get_meta_data()` of the user-space stream.
     fn get_metadata(&self, key: Option<&[u8]>) -> Value {
-        let state = lock(&self.state);
-        if !state.attached {
+        let Ok((state, source)) = self.attached() else {
             return key.map_or_else(|| Value::Array(PhpArray::new()), |_| Value::Null);
-        }
+        };
         let mut meta = PhpArray::new();
         meta.insert("timed_out", Value::Bool(false));
         meta.insert("blocked", Value::Bool(true));
         meta.insert("eof", Value::Bool(state.eof));
+        meta.insert("wrapper_data", StreamWrapper::value(source));
         meta.insert("wrapper_type", Value::from("user-space"));
         meta.insert("stream_type", Value::from("user-space"));
         meta.insert("mode", Value::from(if self.writable { "r+" } else { "r" }));
@@ -438,6 +456,78 @@ impl StreamInterface for Inflated {
                 .cloned()
                 .unwrap_or(Value::Null),
         }
+    }
+}
+
+/// The resource of the PHP stream, once `detach()` gave it away.
+struct InflatedResource(Inflated);
+
+/// PHP's `false` for a `RuntimeException`, which `Inflated` makes of a
+/// failed stream function.
+fn or_false<T>(result: Result<T, Thrown>) -> Result<Option<T>, Thrown> {
+    match result {
+        Err(e) if exception::instance_of(&e, "RuntimeException") => Ok(None),
+        result => result.map(Some),
+    }
+}
+
+impl CustomStream for InflatedResource {
+    fn read(&mut self, length: usize) -> Result<Option<Vec<u8>>, Thrown> {
+        let data = or_false(self.0.read(int(length)))?;
+        Ok(data.map(|data| data.as_bytes().to_vec()))
+    }
+
+    fn write(&mut self, data: &[u8]) -> Result<Option<i64>, Thrown> {
+        or_false(self.0.write(data))
+    }
+
+    fn eof(&mut self) -> Result<bool, Thrown> {
+        Ok(self.0.eof())
+    }
+
+    fn tell(&mut self) -> Option<i64> {
+        self.0.tell().ok()
+    }
+
+    fn seek(&mut self, offset: i64, whence: i64) -> Result<i64, Thrown> {
+        let Some(whence) = Whence::from_int(whence) else {
+            return Ok(-1);
+        };
+        Ok(or_false(self.0.seek(offset, whence))?.map_or(-1, |()| 0))
+    }
+
+    /// `stream_get_contents()`: a failed read ends it.
+    fn contents(&mut self, length: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        let length = length.unwrap_or(usize::MAX);
+        let mut contents = Vec::new();
+        while contents.len() < length && !self.0.eof() {
+            let want = (length - contents.len()).min(CHUNK);
+            match self.read(want)? {
+                Some(data) if !data.is_empty() => contents.extend(data),
+                _ => break,
+            }
+        }
+        Ok(Some(contents))
+    }
+
+    fn meta_data(&mut self) -> PhpArray {
+        match self.0.get_metadata(None) {
+            Value::Array(meta) => meta,
+            _ => PhpArray::new(),
+        }
+    }
+
+    fn flush(&mut self) -> Result<bool, Thrown> {
+        Ok(true)
+    }
+
+    fn stat(&mut self) -> Result<Option<PhpArray>, Thrown> {
+        let mode: &[u8] = if self.0.writable { b"r+" } else { b"r" };
+        let size = lock(&self.0.state)
+            .source
+            .as_ref()
+            .and_then(|s| s.get_size());
+        Ok(size.map(|size| stat_of(mode, size)))
     }
 }
 

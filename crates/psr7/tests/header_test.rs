@@ -4,6 +4,7 @@
 
 use guzzle_psr7::header;
 use php_value::{Key, PhpArray, Value};
+use php2rust_regex::ini_set;
 
 use crate::support::{assert_thrown, provider};
 
@@ -19,6 +20,19 @@ fn test_parse_params() {
             case.name
         );
     }
+}
+
+#[test]
+fn test_parse_reports_pcre_failures() {
+    let limit = ini_set("pcre.backtrack_limit", "0").unwrap();
+    let parsed = header::parse(&Value::from("rel=front"));
+    ini_set("pcre.backtrack_limit", &limit).unwrap();
+
+    assert_thrown(
+        parsed,
+        "RuntimeException",
+        "Unable to parse header parameters: Backtrack limit exhausted",
+    );
 }
 
 #[test]

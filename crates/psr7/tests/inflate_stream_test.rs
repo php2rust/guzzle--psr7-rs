@@ -4,9 +4,6 @@
 //! flate2 encoders: the compressed bytes may differ from PHP's, the data
 //! they hold does not.
 //!
-//! Not ported: the tests of the resource `detach()` gives, a PHP user
-//! stream wrapper resource with a filter, which php-value cannot make.
-//!
 //! Upstream: guzzlehttp/psr7 tests/InflateStreamTest.php
 
 use std::collections::VecDeque;
@@ -20,8 +17,10 @@ use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::inflate_stream::InflateStream;
 use guzzle_psr7::no_seek_stream::NoSeekStream;
+use guzzle_psr7::stream::Stream;
+use guzzle_psr7::stream_wrapper::StreamWrapper;
 use guzzle_psr7::utils;
-use php_value::{PhpArray, PhpString, Thrown, Value, stream};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::{assert_thrown, message};
@@ -407,6 +406,84 @@ fn test_read_returns_decoded_bytes_before_source_logic_exception() {
     let e = stream.read(1024).unwrap_err();
     assert!(exception::instance_of(&e, "RuntimeException"));
     assert_eq!(Some(&failure), e.previous.as_deref());
+}
+
+#[test]
+fn test_detached_resource_reads_the_source_directly() {
+    let source = FnStream::new(
+        source(false)
+            .eof(|| Ok(false))
+            .read(|_| Err(exception::runtime("Connection reset"))),
+    );
+
+    let resource = InflateStream::new(source).unwrap().detach().unwrap();
+
+    assert_eq!(None, stream::fread(&resource, 1024).unwrap());
+}
+
+#[test]
+fn test_detach_does_not_close_or_detach_source_stream() {
+    let closed = Arc::new(AtomicUsize::new(0));
+    let detached = Arc::new(AtomicUsize::new(0));
+    let (on_close, on_detach) = (closed.clone(), detached.clone());
+    let source: PsrStream = FnStream::new(
+        source(false)
+            .eof(|| Ok(true))
+            .read(|_| Ok(PhpString::default()))
+            .close(move || {
+                on_close.fetch_add(1, Ordering::SeqCst);
+                Ok(())
+            })
+            .detach(move || {
+                on_detach.fetch_add(1, Ordering::SeqCst);
+                Ok(None)
+            }),
+    );
+
+    let stream = InflateStream::new(source.clone()).unwrap();
+    let resource = stream.detach().unwrap();
+
+    assert!(resource.is_open());
+    assert_eq!(0, closed.load(Ordering::SeqCst));
+    assert_eq!(0, detached.load(Ordering::SeqCst));
+    stream::fclose(&resource).unwrap();
+    source.close();
+}
+
+#[test]
+fn test_closing_detached_resource_releases_the_source_stream() {
+    let handle = utils::try_fopen(b"php://temp", b"r+").unwrap();
+    stream::fwrite(&handle, &gzencode(b"test")).unwrap();
+    stream::rewind(&handle).unwrap();
+    let source = Stream::new(&Value::Resource(handle.clone()), &PhpArray::new()).unwrap();
+    let stream = InflateStream::new(source).unwrap();
+
+    stream::fclose(&stream.detach().unwrap()).unwrap();
+
+    assert!(!handle.is_open());
+}
+
+/// The detached resource goes on where the stream was, and is a
+/// `StreamWrapper` resource.
+#[test]
+fn a_detached_resource_goes_on_inflating() {
+    let source = stream_for(&gzencode(b"decoded data"));
+    let stream = InflateStream::new(source).unwrap();
+    assert_eq!(b"decoded", stream.read(7).unwrap().as_bytes());
+
+    let resource = stream.detach().unwrap();
+    assert!(stream.detach().is_none());
+    assert_thrown(stream.read(1), "RuntimeException", "Stream is detached");
+
+    assert_eq!(Some(7), stream::ftell(&resource).unwrap());
+    let contents = stream::stream_get_contents(&resource, None, -1).unwrap();
+    assert_eq!(Some(PhpString::from(" data")), contents);
+    assert!(stream::feof(&resource).unwrap());
+    let meta = stream::stream_get_meta_data(&resource).unwrap();
+    let Some(Value::Object(wrapper)) = meta.get(&Key::from("wrapper_data")) else {
+        panic!("no wrapper_data");
+    };
+    assert_eq!(StreamWrapper::CLASS, wrapper.class());
 }
 
 /// `getGzipStringWithFilename($original_string)`: the gzip data with the
