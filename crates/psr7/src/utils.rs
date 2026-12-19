@@ -433,9 +433,7 @@ pub fn try_get_contents(stream: &Resource) -> Result<PhpString, Thrown> {
             Ok(Some(contents)) => Ok(contents),
             Ok(None) => Err(exception::runtime("Unable to read stream contents")),
             Err(e) if exception::instance_of(&e, TIMEOUT_EXCEPTION) => Err(e),
-            Err(e) if timed_out() => {
-                Err(exception::with_previous(TIMEOUT_EXCEPTION, TIMED_OUT, e))
-            }
+            Err(e) if timed_out() => Err(exception::with_previous(TIMEOUT_EXCEPTION, TIMED_OUT, e)),
             Err(e) => Err(exception::with_previous(
                 "RuntimeException",
                 exception::concat(&[b"Unable to read stream contents: ", e.message.as_bytes()]),

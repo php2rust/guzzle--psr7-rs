@@ -12,11 +12,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use guzzle_psr7::caching_stream::CachingStream;
-use guzzle_psr7::exception;
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use guzzle_psr7::pump_stream::PumpStream;
 use guzzle_psr7::stream_wrapper::StreamWrapper;
-use guzzle_psr7::utils;
+use guzzle_psr7::{exception, utils};
 use php_value::error_handler::silence;
 use php_value::stream::{
     Resource, SEEK_END, SEEK_SET, fclose, feof, fflush, fopen_with_context, fread, fseek, fstat,

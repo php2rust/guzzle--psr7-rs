@@ -10,9 +10,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::error_handler;
 use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, error_handler};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::exception::{self, TIMEOUT_EXCEPTION};

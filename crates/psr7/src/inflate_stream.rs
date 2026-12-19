@@ -340,9 +340,7 @@ impl StreamInterface for Inflated {
             ),
             _ => (offset, whence),
         };
-        let result = source
-            .seek(target, whence_set)
-            .and_then(|()| source.tell());
+        let result = source.seek(target, whence_set).and_then(|()| source.tell());
         state.buffer.clear();
         let Ok(position) = result else {
             return Err(exception::runtime(format!(

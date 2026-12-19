@@ -7,11 +7,10 @@ use std::fs;
 use std::path::Path;
 
 use guzzle_psr7::exception;
-use php_value::error_handler;
 use php_value::json::decode_assoc;
 use php_value::object::StdClass;
 use php_value::stream::{CustomStream, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, error_handler};
 
 /// One data set of a provider: its key and its arguments.
 pub struct Case {
