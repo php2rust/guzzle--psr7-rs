@@ -3,10 +3,14 @@ members = ["crates/*"]
 resolver = "3"
 
 [workspace.dependencies]
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "ac94de348492ef3fb3ce19bb7c89407633cdf160" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
+# ext-curl, for a test that upstream writes with curl.
+php2rust-curl = { git = "https://github.com/php2rust/compatibility-tools", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
+# ext-intl's idn_to_ascii(), for Idna.
+php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
 # PHP's preg_* patterns, for the message and header patterns upstream
 # matches with PCRE.
-php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools", rev = "ac94de348492ef3fb3ce19bb7c89407633cdf160" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
 # psr/http-factory (PSR-17), the factory interfaces HttpFactory implements.
 psr-http-factory = { git = "https://github.com/php2rust/php-fig--http-factory-rs", rev = "f0b120c47a994442007602e49f17e260afd7c5be" }
 # psr/http-message, the interfaces this package implements.
@@ -19,8 +23,10 @@ symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contra
 # above pin older ones, whose types are others. Cargo refuses a patch that
 # names the same URL, so this is the repository's earlier name.
 [patch."https://github.com/php2rust/compatibility-tools"]
-php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "ac94de348492ef3fb3ce19bb7c89407633cdf160" }
-php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "ac94de348492ef3fb3ce19bb7c89407633cdf160" }
+php2rust-curl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
+php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "ab1f1529b2546e589bebfc8a54e84cd8e1bd4934" }
 
 # Lints for every member (`[lints] workspace = true`), the same rule set as
 # symfony-rs and php2rust-compatibility-tools, plus the Google Rust style

@@ -676,7 +676,7 @@ fn test_gets_contents_throw_exception_when_c_losed() {
 struct DeprecatedWrapper;
 
 impl UserWrapper for DeprecatedWrapper {
-    fn stream_open(&mut self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
+    fn stream_open(&self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
         trigger_error("deprecated", E_USER_DEPRECATED);
         Ok(true)
     }
