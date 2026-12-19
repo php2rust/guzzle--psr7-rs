@@ -159,7 +159,7 @@ fn test_returns_false_when_stream_context_does_not_contain_stream() {
 struct FailingGuzzleStreamWrapper;
 
 impl UserWrapper for FailingGuzzleStreamWrapper {
-    fn stream_open(&mut self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
+    fn stream_open(&self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
         Ok(false)
     }
 }

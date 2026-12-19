@@ -220,9 +220,7 @@ impl UserWrapper for Instance {
     }
 
     fn object(&self) -> Value {
-        self.opened
-            .get()
-            .map_or(Value::Null, |o| o.object.clone())
+        self.opened.get().map_or(Value::Null, |o| o.object.clone())
     }
 }
 

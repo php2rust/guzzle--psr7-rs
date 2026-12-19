@@ -124,8 +124,5 @@ fn test_body_exists() {
     };
     let expected = Value::Array(PhpArray::list([Value::from("header-value")]));
     assert_eq!(Some(&expected), headers.get(&Key::from("X-Guzzle-Test")));
-    assert_eq!(
-        Some(&Value::from("foobar")),
-        data.get(&Key::from("body"))
-    );
+    assert_eq!(Some(&Value::from("foobar")), data.get(&Key::from("body")));
 }
