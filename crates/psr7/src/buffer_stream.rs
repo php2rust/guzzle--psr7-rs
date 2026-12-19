@@ -76,6 +76,10 @@ impl StreamInterface for BufferStream {
         None
     }
 
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Ok(None)
+    }
+
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         Ok(Some(int(self.len())))
     }

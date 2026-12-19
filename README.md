@@ -25,8 +25,8 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 952 | 6 | 15 |
-| **Total** | 973 | 952 | 6 | 15 |
+| guzzlehttp/psr7 | 973 | 958 | 6 | 9 |
+| **Total** | 973 | 958 | 6 | 9 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the whole package:
 `Uri` (with `UriParser`, `UriResolver`, `UriRedactor` and `Idna`), the
@@ -61,8 +61,10 @@ filter does over a `StreamWrapper` resource; php-value has no stream
 filters, so the resource `InflateStream::detach()` gives is a php-value
 custom stream over the same state. `StreamWrapper` is a php-value user
 stream wrapper, registered per thread; the `wrapper_data` of its resources
-is the `StreamWrapper`, which gives its stream (`stream()`) but has no
-`stream_cast()`. `ErrorScope` runs on php-value's error handlers; its errors
+is the `StreamWrapper`, which gives its stream (`stream()`). Its
+`stream_cast()` detaches a clone of the stream, for which the stream answers
+(`StreamInterface::detach_clone()`): a stream of another crate that does not
+answer, and the stream inside an `InflateStream`, are a `LogicException`. `ErrorScope` runs on php-value's error handlers; its errors
 have no file and line (`''` and `0`), and there are no fibers.
 
 An exception of a class that `exception::PARENTS` does not know is an
@@ -86,8 +88,7 @@ methods that return the error. The MIME type table is data
 (`crates/psr7/src/mime_types.tsv`, recorded from upstream with
 `oracle/recorders/mime_types.php`).
 
-Pending: four tests that run fibers; two of
-`stream_select()` and two of `XMLReader` and `XMLWriter` on a
+Pending: four tests that run fibers; two of `XMLReader` and `XMLWriter` on a
 `StreamWrapper` resource; `unserialize()` of an object whose destructor
 uses the stream (2); and `CachingStreamTest::testEnsuresValidWhence` (`Whence` has no invalid
 value). `ServerRequestFromGlobalsTest` runs against a small server in the

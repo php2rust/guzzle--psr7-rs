@@ -189,6 +189,7 @@ impl FnMethods {
     }
 }
 
+#[derive(Clone)]
 struct State {
     methods: FnMethods,
     detached: bool,
@@ -350,6 +351,15 @@ impl StreamInterface for FnStream {
 
     fn detach(&self) -> Option<Resource> {
         self.try_detach().ok().flatten()
+    }
+
+    /// A copy has the same callables; when its `detach` throws, its
+    /// destructor calls `close`.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let copy = Self {
+            state: Mutex::new(lock(&self.state).clone()),
+        };
+        copy.try_detach()
     }
 
     fn get_size(&self) -> Result<Option<i64>, Thrown> {

@@ -126,6 +126,13 @@ impl StreamInterface for LazyOpenStream {
         self.decorated_detach()
     }
 
+    /// A copy made before the stream is opened opens its own.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let opened = lock(&self.stream).clone();
+        let stream = opened.map_or_else(|| self.create_stream(), Ok)?;
+        Ok(stream.detach())
+    }
+
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }

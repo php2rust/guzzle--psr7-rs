@@ -632,6 +632,19 @@ impl StreamInterface for InflateStream {
         stream.detach()
     }
 
+    /// A copy shares the inflated stream, which is detached, and the
+    /// capturing source, which stops capturing.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let (stream, capturing_source) = {
+            let state = lock(&self.state);
+            (state.stream.clone(), state.capturing_source.clone())
+        };
+        if let Some(capturing_source) = capturing_source {
+            capturing_source.stop_capturing();
+        }
+        Ok(stream.detach())
+    }
+
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }

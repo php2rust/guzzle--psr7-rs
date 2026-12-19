@@ -6,8 +6,10 @@
 //! that cannot throw (`eof()`) gives what upstream makes of its exception:
 //! the end.
 //!
-//! `stream_cast()` is not ported: php-value has no `stream_select()`, and
-//! a PSR-7 stream handle cannot be cloned as upstream clones the stream.
+//! `stream_cast()` detaches a clone of the stream. A PSR-7 stream handle
+//! cannot be cloned, so the stream answers for its copy
+//! ([`detach_clone`](psr_http_message::StreamInterface::detach_clone));
+//! a stream of another crate that does not is a `LogicException`.
 //!
 //! Upstream: guzzlehttp/psr7 src/StreamWrapper.php
 
@@ -201,6 +203,11 @@ impl UserWrapper for Instance {
         };
         let sought = stream.seek(offset, whence);
         caught(sought.map(|()| true), false)
+    }
+
+    /// `$resource ?? false` of the clone's `detach()`.
+    fn stream_cast(&self, _cast_as: i64) -> Answer<Option<Resource>> {
+        caught(self.stream()?.detach_clone(), None)
     }
 
     fn stream_stat(&self) -> Answer<Option<PhpArray>> {

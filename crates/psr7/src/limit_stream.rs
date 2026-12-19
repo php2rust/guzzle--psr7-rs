@@ -159,6 +159,10 @@ impl StreamInterface for LimitStream {
         self.decorated_detach()
     }
 
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        self.decorated_detach_clone()
+    }
+
     /// The size of the part: what is left after the offset, at most the
     /// limit.
     fn get_size(&self) -> Result<Option<i64>, Thrown> {

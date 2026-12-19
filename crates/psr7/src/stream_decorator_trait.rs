@@ -79,6 +79,12 @@ pub trait StreamDecoratorTrait {
         self.stream().ok()?.detach()
     }
 
+    /// `(clone $this)->detach()`: a copy shares the decorated stream, so
+    /// that stream is detached.
+    fn decorated_detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Ok(self.stream()?.detach())
+    }
+
     /// `getSize()`.
     fn decorated_get_size(&self) -> Result<Option<i64>, Thrown> {
         self.stream()?.get_size()

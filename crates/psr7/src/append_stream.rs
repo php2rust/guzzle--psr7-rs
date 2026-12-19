@@ -126,6 +126,15 @@ impl StreamInterface for AppendStream {
         None
     }
 
+    /// A copy shares the streams, which are detached.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let streams = lock(&self.state).streams.clone();
+        for stream in streams {
+            stream.detach();
+        }
+        Ok(None)
+    }
+
     /// The sum of the sizes, unknown when one is.
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let streams = lock(&self.state).streams.clone();

@@ -16,7 +16,7 @@ use crate::stream::Stream;
 use crate::stream_decorator_trait::StreamDecoratorTrait;
 use crate::{exception, integers, stream_timeout, utils};
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "the flags of PHP's properties"
@@ -136,6 +136,17 @@ impl StreamInterface for CachingStream {
     /// position is kept.
     fn detach(&self) -> Option<Resource> {
         self.try_detach().ok().flatten()
+    }
+
+    /// A copy shares the cache, which is filled and detached, but not
+    /// this stream's own state.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let copy = Self {
+            remote_stream: self.remote_stream.clone(),
+            stream: self.stream.clone(),
+            state: Mutex::new(lock(&self.state).clone()),
+        };
+        copy.try_detach()
     }
 
     /// The larger of the cache's and the remote stream's sizes; unknown

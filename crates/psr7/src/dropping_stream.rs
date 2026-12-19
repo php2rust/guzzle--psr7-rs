@@ -69,6 +69,10 @@ impl StreamInterface for DroppingStream {
         self.decorated_detach()
     }
 
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        self.decorated_detach_clone()
+    }
+
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }

@@ -122,6 +122,12 @@ impl StreamInterface for PumpStream {
         None
     }
 
+    /// A copy shares the buffer, which is emptied.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        self.buffer.clear();
+        Ok(None)
+    }
+
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         Ok(self.size)
     }

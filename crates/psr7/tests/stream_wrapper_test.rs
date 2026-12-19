@@ -3,8 +3,8 @@
 //! PHPUnit mocks are `FnStream`s with the mocked methods. Registrations
 //! are per thread, and the test harness gives each test its own.
 //!
-//! Not ported: the tests of `stream_select()`, `XMLReader` and
-//! `XMLWriter` on a wrapper's resource, none of which php-value has.
+//! Not ported: the tests of `XMLReader` and `XMLWriter` on a wrapper's
+//! resource, neither of which php-value has.
 //!
 //! Upstream: guzzlehttp/psr7 tests/StreamWrapperTest.php
 
@@ -13,13 +13,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use guzzle_psr7::caching_stream::CachingStream;
 use guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use guzzle_psr7::no_seek_stream::NoSeekStream;
 use guzzle_psr7::pump_stream::PumpStream;
 use guzzle_psr7::stream_wrapper::StreamWrapper;
 use guzzle_psr7::{exception, utils};
 use php_value::error_handler::silence;
 use php_value::stream::{
     Resource, SEEK_END, SEEK_SET, fclose, feof, fflush, fopen_with_context, fread, fseek, fstat,
-    ftell, fwrite, stream_context_create, stream_get_meta_data,
+    ftell, fwrite, stream_context_create, stream_get_meta_data, stream_select,
 };
 use php_value::stream_wrapper::{
     self, Answer, StreamWrapper as UserWrapper, stream_get_wrappers, stream_wrapper_register,
@@ -86,6 +87,56 @@ fn test_resource() {
 
     assert!(fclose(&handle).unwrap());
     assert_eq!(b"foobar", stream.to_php_string().as_bytes());
+}
+
+#[test]
+fn test_stream_cast() {
+    let mut streams = vec![
+        StreamWrapper::get_resource(stream_for("foo")).unwrap(),
+        StreamWrapper::get_resource(stream_for("bar")).unwrap(),
+    ];
+    stream_select(&mut streams, Some(0), 0).unwrap();
+}
+
+#[test]
+fn test_stream_cast_failure_removes_stream_from_selection() {
+    let failing = resource(readable().detach(|| failed("detach")));
+    let valid = StreamWrapper::get_resource(stream_for("foo")).unwrap();
+    let mut streams = vec![failing, valid.clone()];
+
+    let selected = silence(|| stream_select(&mut streams, Some(0), 0)).unwrap();
+
+    assert_eq!(1, selected);
+    let [selected] = streams.as_slice() else {
+        panic!("{} streams are left", streams.len());
+    };
+    assert!(Value::Resource(selected.clone()).identical(&Value::Resource(valid)));
+}
+
+/// A cast leaves the stream usable: its copy is detached, not the stream.
+#[test]
+fn stream_cast_keeps_the_stream() {
+    let stream = stream_for("foo");
+    let mut streams = vec![StreamWrapper::get_resource(stream.clone()).unwrap()];
+
+    stream_select(&mut streams, Some(0), 0).unwrap();
+
+    assert!(stream.is_readable());
+    assert_eq!(b"foo", stream.to_php_string().as_bytes());
+}
+
+/// Only the copy of a stream is detached; a copy of a decorator shares the
+/// decorated stream, so that one is.
+#[test]
+fn detach_clone_detaches_what_a_copy_shares() {
+    let stream = stream_for("foo");
+    assert!(stream.detach_clone().unwrap().is_some());
+    assert!(stream.is_readable());
+
+    let decorated = NoSeekStream::new(stream.clone());
+    assert!(decorated.detach_clone().unwrap().is_some());
+    assert!(!stream.is_readable());
+    assert!(decorated.detach_clone().unwrap().is_none());
 }
 
 /// `wrapper_data` is the `StreamWrapper`, with its stream.

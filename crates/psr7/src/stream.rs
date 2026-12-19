@@ -251,6 +251,11 @@ impl StreamInterface for Stream {
         result
     }
 
+    /// A copy holds the same resource.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Ok(lock(&self.state).stream.clone())
+    }
+
     fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let mut state = lock(&self.state);
         if state.size.is_some() {
