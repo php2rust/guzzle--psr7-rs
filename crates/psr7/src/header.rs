@@ -76,9 +76,12 @@ fn trim(s: &[u8]) -> &[u8] {
     &s[start..end.max(start)]
 }
 
+/// The two groups of [`PARAMETER`].
+type NameAndValue<'a> = (&'a [u8], &'a [u8]);
+
 /// `preg_match()` of [`PARAMETER`]: the two groups, or `None` when there
 /// is no match.
-fn match_parameter(kvp: &[u8]) -> Result<Option<(&[u8], &[u8])>, Thrown> {
+fn match_parameter(kvp: &[u8]) -> Result<Option<NameAndValue<'_>>, Thrown> {
     let failed =
         |reason: &str| exception::runtime(format!("Unable to parse header parameters: {reason}"));
     let pattern = PARAMETER.as_ref().map_err(|e| failed(&e.to_string()))?;

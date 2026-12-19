@@ -751,7 +751,7 @@ fn test_try_get_contents_throws_when_the_call_itself_is_silenced() {
 }
 
 /// `stream_get_contents()` gives `contents`, and the stream timed out.
-fn timed_out(contents: Result<Option<Vec<u8>>, Thrown>) -> Thrown {
+fn timed_out_contents(contents: Result<Option<Vec<u8>>, Thrown>) -> Thrown {
     let mock = StreamMock {
         contents,
         timed_out: true,
@@ -765,18 +765,18 @@ fn timed_out(contents: Result<Option<Vec<u8>>, Thrown>) -> Thrown {
 
 #[test]
 fn test_try_get_contents_throws_timeout_when_read_returns_false_and_resource_timed_out() {
-    timed_out(Ok(None));
+    timed_out_contents(Ok(None));
 }
 
 #[test]
 fn test_try_get_contents_throws_timeout_when_partial_read_times_out() {
-    timed_out(Ok(Some(b"partial".to_vec())));
+    timed_out_contents(Ok(Some(b"partial".to_vec())));
 }
 
 #[test]
 fn test_try_get_contents_wraps_read_failure_when_resource_timed_out() {
     let previous = exception::new("ErrorException", "read failed");
-    let e = timed_out(Err(previous.clone()));
+    let e = timed_out_contents(Err(previous.clone()));
     assert_eq!(Some(&previous), e.previous.as_deref());
 }
 

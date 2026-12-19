@@ -310,10 +310,6 @@ impl StreamInterface for Inflated {
     /// `fseek()`: within the buffer when the target is in it; otherwise
     /// the source is sought and the buffer dropped (the filter keeps its
     /// state, as in PHP).
-    #[expect(
-        clippy::significant_drop_tightening,
-        reason = "the state stays locked while the source moves"
-    )]
     fn seek(&self, offset: i64, whence: Whence) -> Result<(), Thrown> {
         let (mut state, source) = self.attached()?;
         let buffered = int(state.buffer.len());
@@ -359,10 +355,6 @@ impl StreamInterface for Inflated {
 
     /// `fwrite()` through the wrapper's `stream_write()`: unread buffered
     /// bytes are dropped and the source sought to the position first.
-    #[expect(
-        clippy::significant_drop_tightening,
-        reason = "the state stays locked while the source moves"
-    )]
     fn write(&self, string: &[u8]) -> Result<i64, Thrown> {
         let (mut state, source) = self.attached()?;
         if !self.writable {

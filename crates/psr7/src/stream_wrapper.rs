@@ -223,7 +223,7 @@ impl UserWrapper for Instance {
 }
 
 /// `$modeMap[$mode] ?? 0`: the `mode` of `fstat()`.
-fn file_mode(mode: &[u8]) -> i64 {
+const fn file_mode(mode: &[u8]) -> i64 {
     match mode {
         b"r" | b"rb" => 33060,
         b"r+" => 33206,
