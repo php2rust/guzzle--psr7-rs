@@ -97,7 +97,7 @@ fn test_default_constructor() {
     assert_eq!("1.1", t(&r.get_protocol_version()));
     assert_eq!("OK", t(&r.get_reason_phrase()));
     assert_eq!(expected(&[]), headers_of(&r));
-    assert_eq!("", t(&r.get_body().to_php_string()));
+    assert_eq!("", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
@@ -115,9 +115,9 @@ pub struct ToStringSpy {
 }
 
 impl StreamInterface for ToStringSpy {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         *self.read.lock().unwrap() = true;
-        PhpString::default()
+        Ok(PhpString::default())
     }
     fn close(&self) -> Result<(), Thrown> {
         self.inner.close()
@@ -197,7 +197,10 @@ fn test_can_construct_with_headers_as_array() {
 
 #[test]
 fn test_can_construct_with_body() {
-    assert_eq!("baz", t(&with_body("baz").get_body().to_php_string()));
+    assert_eq!(
+        "baz",
+        t(&with_body("baz").get_body().to_php_string().unwrap())
+    );
 }
 
 #[test]
@@ -210,12 +213,12 @@ fn test_null_body() {
         None,
     )
     .unwrap();
-    assert_eq!("", t(&r.get_body().to_php_string()));
+    assert_eq!("", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
 fn test_falsey_body() {
-    assert_eq!("0", t(&with_body("0").get_body().to_php_string()));
+    assert_eq!("0", t(&with_body("0").get_body().to_php_string().unwrap()));
 }
 
 #[test]
@@ -310,7 +313,7 @@ fn test_same_instance_when_same_protocol() {
 fn test_with_body() {
     let b = utils::stream_for(StreamSource::from("0"), &PhpArray::new()).unwrap();
     let r = Response::ok().with_body(b).unwrap();
-    assert_eq!("0", t(&r.get_body().to_php_string()));
+    assert_eq!("0", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]

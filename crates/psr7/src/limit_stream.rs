@@ -129,11 +129,6 @@ impl LimitStream {
         }
         Ok(self.stream.tell()? >= integers::add(self.offset(), limit)?)
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 impl StreamDecoratorTrait for LimitStream {
@@ -147,8 +142,8 @@ impl NonSerializableStreamTrait for LimitStream {
 }
 
 impl StreamInterface for LimitStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     fn close(&self) -> Result<(), Thrown> {

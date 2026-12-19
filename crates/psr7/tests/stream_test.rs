@@ -107,8 +107,8 @@ fn test_converts_to_string() {
     let handle = fopen("php://temp", "w+");
     stream::fwrite(&handle, b"data").unwrap();
     let stream = new_stream(&handle);
-    assert_eq!("data", s(&stream.to_php_string()));
-    assert_eq!("data", s(&stream.to_php_string()));
+    assert_eq!("data", s(&stream.to_php_string().unwrap()));
+    assert_eq!("data", s(&stream.to_php_string().unwrap()));
     stream.close().unwrap();
 }
 
@@ -206,7 +206,7 @@ fn assert_stream_state_after_closed_or_detached(stream: &Stream) {
     throws(stream.tell().err());
     throws(stream.try_eof().err());
     throws(stream.get_contents().err());
-    throws(stream.try_to_string().err());
+    throws(stream.to_php_string().err());
 }
 
 #[test]

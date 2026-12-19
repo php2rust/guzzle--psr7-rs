@@ -129,7 +129,7 @@ fn assert_emptied(a: &AppendStream) {
     assert_eq!(Some(0), a.get_size().unwrap());
     assert!(a.eof());
     assert!(a.is_readable());
-    assert_eq!(b"", a.to_php_string().as_bytes());
+    assert_eq!(b"", a.to_php_string().unwrap().as_bytes());
     assert!(a.is_seekable());
     assert!(!a.is_writable());
 }
@@ -190,7 +190,7 @@ fn test_is_not_writable() {
 #[test]
 fn test_does_not_need_streams() {
     let a = empty();
-    assert_eq!(b"", a.to_php_string().as_bytes());
+    assert_eq!(b"", a.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -237,7 +237,7 @@ fn test_can_read_from_multiple_streams() {
     assert_eq!(b"", a.read(1).unwrap().as_bytes());
     assert!(a.eof());
     assert_eq!(9, a.tell().unwrap());
-    assert_eq!(b"foobarbaz", a.to_php_string().as_bytes());
+    assert_eq!(b"foobarbaz", a.to_php_string().unwrap().as_bytes());
 }
 
 /// The non-seekable stream of the timeout tests: `read` fails or gives
@@ -399,7 +399,7 @@ fn test_throws_exceptions_when_casting_to_string() {
     let a = AppendStream::new([s]).unwrap();
     assert!(!a.eof());
 
-    assert_thrown(a.try_to_string(), "RuntimeException", "foo");
+    assert_thrown(a.to_php_string(), "RuntimeException", "foo");
     assert_eq!(1, seekable_calls.load(Ordering::SeqCst));
     assert_eq!(1, readable_calls.load(Ordering::SeqCst));
     assert_eq!(1, reads.load(Ordering::SeqCst));

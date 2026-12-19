@@ -263,7 +263,7 @@ fn assert_fn_stream_is_detached(stream: &FnStream) {
         stream.try_get_metadata(None).unwrap()
     );
     assert_eq!(Value::Null, stream.try_get_metadata(Some(b"foo")).unwrap());
-    assert_detached_operation_throws(stream.try_to_string());
+    assert_detached_operation_throws(stream.to_php_string());
     assert_detached_operation_throws(stream.get_contents());
     assert_detached_operation_throws(stream.read(1));
     assert_detached_operation_throws(stream.read(-1));
@@ -413,13 +413,13 @@ fn test_decorates_stream() {
     assert!(b.eof());
     assert!(a.eof());
     b.seek(0, Whence::Set).unwrap();
-    assert_eq!("foo", s(&b.to_php_string()));
+    assert_eq!("foo", s(&b.to_php_string().unwrap()));
     b.seek(0, Whence::Set).unwrap();
     assert_eq!("foo", s(&b.get_contents().unwrap()));
     assert_eq!(a.get_metadata(None), b.get_metadata(None));
     b.seek(0, Whence::End).unwrap();
     b.write(b"bar").unwrap();
-    assert_eq!("foobar", s(&b.to_php_string()));
+    assert_eq!("foobar", s(&b.to_php_string().unwrap()));
     let resource = b.try_detach().unwrap().unwrap();
     assert!(stream::is_resource(&Value::Resource(resource.clone())));
     b.close().unwrap();
@@ -454,5 +454,5 @@ fn test_do_not_allow_unserialization() {
 #[test]
 fn test_that_converting_stream_to_string_will_throw_exception() {
     let a = FnStream::new(FnMethods::new().to_string(|| Err(exception::new("Exception", "foo"))));
-    assert_thrown(a.try_to_string(), "Exception", "foo");
+    assert_thrown(a.to_php_string(), "Exception", "foo");
 }

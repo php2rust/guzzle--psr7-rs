@@ -92,10 +92,10 @@ struct NoSeek(PsrStream);
 
 impl StreamInterface for NoSeek {
     forward! {
-        to_php_string() -> PhpString;
-        close() -> ();
+        to_php_string() -> Result<PhpString, Thrown>;
+        close() -> Result<(), Thrown>;
         detach() -> Option<Resource>;
-        get_size() -> Option<i64>;
+        get_size() -> Result<Option<i64>, Thrown>;
         tell() -> Result<i64, Thrown>;
         eof() -> bool;
         is_writable() -> bool;
@@ -119,10 +119,10 @@ struct RewindFails(PsrStream);
 
 impl StreamInterface for RewindFails {
     forward! {
-        to_php_string() -> PhpString;
-        close() -> ();
+        to_php_string() -> Result<PhpString, Thrown>;
+        close() -> Result<(), Thrown>;
         detach() -> Option<Resource>;
-        get_size() -> Option<i64>;
+        get_size() -> Result<Option<i64>, Thrown>;
         tell() -> Result<i64, Thrown>;
         eof() -> bool;
         seek(offset: i64, whence: Whence) -> Result<(), Thrown>;
@@ -233,7 +233,7 @@ fn test_successful() {
     let to = TempFile::new("successful");
     upload.move_to(&to.name()).unwrap();
     assert!(to.0.exists());
-    assert_eq!(stream.to_php_string().as_bytes(), to.contents());
+    assert_eq!(stream.to_php_string().unwrap().as_bytes(), to.contents());
 }
 
 #[test]

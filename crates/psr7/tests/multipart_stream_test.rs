@@ -51,7 +51,7 @@ fn try_multipart(list: Vec<Value>) -> Result<Arc<MultipartStream>, Thrown> {
 
 /// `(string) $stream`.
 fn string(stream: &MultipartStream) -> String {
-    String::from_utf8(stream.to_php_string().as_bytes().to_vec()).unwrap()
+    String::from_utf8(stream.to_php_string().unwrap().as_bytes().to_vec()).unwrap()
 }
 
 /// `FnStream::decorate(Utils::streamFor($contents), ['getMetadata' =>

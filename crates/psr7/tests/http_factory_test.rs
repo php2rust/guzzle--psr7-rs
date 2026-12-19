@@ -55,8 +55,8 @@ fn test_create_stream_from_file_escapes_invalid_mode() {
 struct NegativeSize;
 
 impl StreamInterface for NegativeSize {
-    fn to_php_string(&self) -> PhpString {
-        PhpString::default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        Ok(PhpString::default())
     }
     fn close(&self) -> Result<(), Thrown> {
         Ok(())

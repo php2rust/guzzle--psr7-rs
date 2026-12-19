@@ -32,7 +32,10 @@ fn server_php(globals: &Globals) -> String {
     output.insert("method", Value::String(request.get_method()));
     output.insert("uri", Value::String(request.get_uri().to_php_string()));
     output.insert("headers", Value::Array(headers));
-    output.insert("body", Value::String(request.get_body().to_php_string()));
+    output.insert(
+        "body",
+        Value::String(request.get_body().to_php_string().unwrap()),
+    );
     let encoded = json::encode(&Value::Array(output), 0, 512).unwrap();
     encoded.json.unwrap()
 }

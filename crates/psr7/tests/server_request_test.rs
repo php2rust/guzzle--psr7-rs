@@ -870,7 +870,7 @@ fn test_from_globals() {
     expected.sort();
     // assertEquals() of arrays with string keys ignores their order.
     assert_eq!(expected, headers);
-    assert_eq!("", t(&request.get_body().to_php_string()));
+    assert_eq!("", t(&request.get_body().to_php_string().unwrap()));
     assert_eq!("1.1", t(&request.get_protocol_version()));
     assert!(Value::Array(cookie).identical(&Value::Array(request.get_cookie_params())));
     assert!(Value::Array(post).identical(&request.get_parsed_body()));

@@ -52,7 +52,8 @@ PHP 8.4.27 with ICU 72.1 does; a newer ICU differs for a few characters
 (that crate's README lists them). The ini setting `intl.use_exceptions`
 does not exist here. Data providers of the
 upstream tests are recorded with `oracle/recorders/providers.php` into
-`crates/psr7/tests/data/providers/`. The manifest does not list the
+`crates/psr7/tests/data/providers/`, and what `(string) $stream` gives or
+throws for every stream class with `oracle/recorders/stream_to_string.php`. The manifest does not list the
 tests that upstream inherits from php-http/psr7-integration-tests and
 http-interop/http-factory-tests (those packages are not checked out).
 

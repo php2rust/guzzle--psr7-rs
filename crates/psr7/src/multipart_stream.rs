@@ -64,11 +64,6 @@ impl MultipartStream {
     pub fn get_boundary(&self) -> &[u8] {
         self.boundary.as_bytes()
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 /// `random_bytes($length)`.
@@ -384,8 +379,8 @@ impl NonSerializableStreamTrait for MultipartStream {
 }
 
 impl StreamInterface for MultipartStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     fn close(&self) -> Result<(), Thrown> {

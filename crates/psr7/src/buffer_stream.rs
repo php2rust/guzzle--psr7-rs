@@ -62,8 +62,8 @@ impl NonSerializableStreamTrait for BufferStream {
 }
 
 impl StreamInterface for BufferStream {
-    fn to_php_string(&self) -> PhpString {
-        self.get_contents().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.get_contents()
     }
 
     fn close(&self) -> Result<(), Thrown> {

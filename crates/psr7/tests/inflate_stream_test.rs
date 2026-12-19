@@ -82,19 +82,19 @@ impl GzipDeflate {
 #[test]
 fn test_inflates_rfc1952_streams() {
     let b = InflateStream::new(stream_for(&gzencode(b"test"))).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_inflates_streams_rfc1952_with_filename() {
     let b = InflateStream::new(stream_for(&get_gzip_string_with_filename(b"test"))).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_inflates_rfc1950_streams() {
     let b = InflateStream::new(stream_for(&gzcompress(b"test"))).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -119,7 +119,7 @@ fn test_inflates_rfc1952_streams_with_extra_flags() {
 
     header.extend_from_slice(&content);
     let b = InflateStream::new(stream_for(&header)).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -128,12 +128,18 @@ fn test_inflates_streams_preserve_seekable() {
 
     let seekable_inflate = InflateStream::new(stream_for(&content)).unwrap();
     assert!(seekable_inflate.is_seekable());
-    assert_eq!(b"test", seekable_inflate.to_php_string().as_bytes());
+    assert_eq!(
+        b"test",
+        seekable_inflate.to_php_string().unwrap().as_bytes()
+    );
 
     let non_seekable = NoSeekStream::new(stream_for(&content));
     let non_seekable_inflate = InflateStream::new(non_seekable).unwrap();
     assert!(!non_seekable_inflate.is_seekable());
-    assert_eq!(b"test", non_seekable_inflate.to_php_string().as_bytes());
+    assert_eq!(
+        b"test",
+        non_seekable_inflate.to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -145,7 +151,7 @@ fn test_rewind_restarts_inflation() {
 
     assert_eq!(0, stream.tell().unwrap());
     assert_eq!(b"test", stream.get_contents().unwrap().as_bytes());
-    assert_eq!(b"test", stream.to_php_string().as_bytes());
+    assert_eq!(b"test", stream.to_php_string().unwrap().as_bytes());
 }
 
 /// The methods every source of these tests has.
@@ -241,7 +247,7 @@ fn test_read_surfaces_source_read_timeout() {
 #[test]
 fn test_read_returns_empty_string_on_clean_eof_without_timeout() {
     let stream = InflateStream::new(stream_for(&gzencode(b"test"))).unwrap();
-    assert_eq!(b"test", stream.to_php_string().as_bytes());
+    assert_eq!(b"test", stream.to_php_string().unwrap().as_bytes());
     assert_eq!(b"", stream.read(1024).unwrap().as_bytes());
 }
 

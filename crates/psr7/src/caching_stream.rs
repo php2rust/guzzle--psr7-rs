@@ -67,11 +67,6 @@ impl CachingStream {
         }))
     }
 
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
-
     /// `cacheEntireStream()`: reads the remote stream to its end and
     /// gives the position then.
     fn cache_entire_stream(&self) -> Result<i64, Thrown> {
@@ -105,8 +100,8 @@ impl NonSerializableStreamTrait for CachingStream {
 }
 
 impl StreamInterface for CachingStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     /// Closes the remote stream, and the cache unless it was detached;

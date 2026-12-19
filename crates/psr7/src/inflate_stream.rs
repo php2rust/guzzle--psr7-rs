@@ -267,11 +267,11 @@ fn stat_size(source: &PsrStream) -> Result<Option<i64>, Thrown> {
 }
 
 impl StreamInterface for Inflated {
-    fn to_php_string(&self) -> PhpString {
-        if self.is_seekable() && self.seek(0, Whence::Set).is_err() {
-            return PhpString::default();
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        if self.is_seekable() {
+            self.seek(0, Whence::Set)?;
         }
-        self.get_contents().unwrap_or_default()
+        self.get_contents()
     }
 
     /// `fclose()`: the wrapper has no `stream_close()`, so the source
@@ -584,11 +584,6 @@ impl InflateStream {
     fn inner(&self) -> PsrStream {
         lock(&self.state).stream.clone()
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 impl StreamDecoratorTrait for InflateStream {
@@ -602,8 +597,8 @@ impl NonSerializableStreamTrait for InflateStream {
 }
 
 impl StreamInterface for InflateStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     /// Closes the inflated stream and the source, the latter also when the

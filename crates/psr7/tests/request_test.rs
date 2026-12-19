@@ -179,19 +179,19 @@ fn with_body(body: Option<&str>) -> Request {
 #[test]
 fn test_can_construct_with_body() {
     let r = with_body(Some("baz"));
-    assert_eq!("baz", t(&r.get_body().to_php_string()));
+    assert_eq!("baz", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
 fn test_null_body() {
     let r = with_body(None);
-    assert_eq!("", t(&r.get_body().to_php_string()));
+    assert_eq!("", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
 fn test_falsey_body() {
     let r = with_body(Some("0"));
-    assert_eq!("0", t(&r.get_body().to_php_string()));
+    assert_eq!("0", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]

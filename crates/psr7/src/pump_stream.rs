@@ -103,8 +103,8 @@ impl NonSerializableStreamTrait for PumpStream {
 }
 
 impl StreamInterface for PumpStream {
-    fn to_php_string(&self) -> PhpString {
-        utils::copy_to_string(self, -1).unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        utils::copy_to_string(self, -1)
     }
 
     fn close(&self) -> Result<(), Thrown> {

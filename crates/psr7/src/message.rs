@@ -89,7 +89,7 @@ pub fn to_string(message: AnyMessage<'_>) -> Result<PhpString, Thrown> {
         }
     }
     msg.extend_from_slice(b"\r\n\r\n");
-    msg.extend_from_slice(message.get_body().to_php_string().as_bytes());
+    msg.extend_from_slice(message.get_body().to_php_string()?.as_bytes());
     Ok(PhpString::from(msg))
 }
 

@@ -34,7 +34,7 @@ fn set_up() -> (Arc<LimitStream>, Arc<Stream>) {
 #[test]
 fn test_returns_subset() {
     let body = LimitStream::new(stream_for("foo"), -1, 1).unwrap();
-    assert_eq!(b"oo", body.to_php_string().as_bytes());
+    assert_eq!(b"oo", body.to_php_string().unwrap().as_bytes());
     assert!(body.eof());
     body.seek(0, Whence::Set).unwrap();
     assert!(!body.eof());
@@ -46,19 +46,19 @@ fn test_returns_subset() {
 #[test]
 fn test_returns_subset_when_cast_to_string() {
     let limited = LimitStream::new(stream_for("foo_baz_bar"), 3, 4).unwrap();
-    assert_eq!(b"baz", limited.to_php_string().as_bytes());
+    assert_eq!(b"baz", limited.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_returns_subset_of_empty_body_when_cast_to_string() {
     let limited = LimitStream::new(stream_for("01234567891234"), 0, 10).unwrap();
-    assert_eq!(b"", limited.to_php_string().as_bytes());
+    assert_eq!(b"", limited.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_returns_specific_subset_o_body_when_cast_to_string() {
     let limited = LimitStream::new(stream_for("0123456789abcdef"), 3, 10).unwrap();
-    assert_eq!(b"abc", limited.to_php_string().as_bytes());
+    assert_eq!(b"abc", limited.to_php_string().unwrap().as_bytes());
 }
 
 #[test]

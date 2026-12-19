@@ -253,9 +253,23 @@ impl PhpObject for StreamObject {
         class == STREAM_INTERFACE
     }
 
-    /// `__toString()`.
+    /// `__toString()`. A php-value object cannot throw here: one whose
+    /// stream throws has no string, so the conversion is refused rather
+    /// than empty. [`call_method`](PhpObject::call_method) gives the
+    /// exception.
     fn to_php_string(&self) -> Option<PhpString> {
-        Some(self.stream.to_php_string())
+        self.stream.to_php_string().ok()
+    }
+
+    /// Without reading the stream.
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    /// `__toString()`, with what it throws.
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("__toString")
+            .then(|| self.stream.to_php_string().map(Value::String))
     }
 }
 

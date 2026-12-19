@@ -86,7 +86,7 @@ fn test_resource() {
     assert!(stat(33206, 6).identical(&Value::Array(fstat(&handle).unwrap().unwrap())));
 
     assert!(fclose(&handle).unwrap());
-    assert_eq!(b"foobar", stream.to_php_string().as_bytes());
+    assert_eq!(b"foobar", stream.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -122,7 +122,7 @@ fn stream_cast_keeps_the_stream() {
     stream_select(&mut streams, Some(0), 0).unwrap();
 
     assert!(stream.is_readable());
-    assert_eq!(b"foo", stream.to_php_string().as_bytes());
+    assert_eq!(b"foo", stream.to_php_string().unwrap().as_bytes());
 }
 
 /// Only the copy of a stream is detached; a copy of a decorator shares the
@@ -148,7 +148,7 @@ fn wrapper_data_is_the_wrapper() {
         panic!("no wrapper_data");
     };
     let wrapper = wrapper.downcast_ref::<StreamWrapper>().unwrap();
-    assert_eq!(b"foo", wrapper.stream().to_php_string().as_bytes());
+    assert_eq!(b"foo", wrapper.stream().to_php_string().unwrap().as_bytes());
 }
 
 #[test]

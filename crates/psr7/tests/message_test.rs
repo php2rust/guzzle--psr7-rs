@@ -59,7 +59,7 @@ fn uri_of(request: &Request) -> String {
 }
 
 fn body_of(message: &dyn MessageInterface) -> String {
-    t(&message.get_body().to_php_string())
+    t(&message.get_body().to_php_string().unwrap())
 }
 
 fn summary(message: &dyn MessageInterface, truncate_at: Option<i64>) -> Option<String> {
@@ -92,7 +92,7 @@ impl Decorated {
 }
 
 impl StreamInterface for Decorated {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         self.inner().to_php_string()
     }
     fn close(&self) -> Result<(), Thrown> {
@@ -161,7 +161,7 @@ impl ReadSeekOnlyStream {
 }
 
 impl StreamInterface for ReadSeekOnlyStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         self.0.to_php_string()
     }
     fn close(&self) -> Result<(), Thrown> {

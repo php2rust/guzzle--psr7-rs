@@ -339,7 +339,7 @@ fn test_writes_to_buffer_stream() {
     f.body.read(2).unwrap();
     f.body.write(b"hi").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"tehiing", f.body.to_php_string().as_bytes());
+    assert_eq!(b"tehiing", f.body.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -348,7 +348,7 @@ fn test_repeated_writes_skip_only_overwritten_bytes() {
     f.body.write(b"X").unwrap();
     f.body.write(b"Y").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"XYsting", f.body.to_php_string().as_bytes());
+    assert_eq!(b"XYsting", f.body.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -358,7 +358,7 @@ fn test_rewriting_pending_bytes_does_not_skip_more() {
     f.body.seek(0, Whence::Set).unwrap();
     f.body.write(b"A").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"AYZting", f.body.to_php_string().as_bytes());
+    assert_eq!(b"AYZting", f.body.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -463,7 +463,7 @@ fn test_skips_overwritten_bytes() {
     assert_eq!(expected.as_bytes(), body.read(50).unwrap().as_bytes());
 
     // Ensure that casting it to a string does not include the bit that was overwritten
-    let string = body.to_php_string();
+    let string = body.to_php_string().unwrap();
     assert!(String::from_utf8_lossy(string.as_bytes()).contains(expected));
 }
 

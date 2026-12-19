@@ -63,11 +63,6 @@ impl ReadFailureCapturingStream {
     pub fn take_read_failure(&self) -> Option<Thrown> {
         lock(&self.state).read_failure.take()
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 impl StreamDecoratorTrait for ReadFailureCapturingStream {
@@ -81,8 +76,8 @@ impl NonSerializableStreamTrait for ReadFailureCapturingStream {
 }
 
 impl StreamInterface for ReadFailureCapturingStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     fn close(&self) -> Result<(), Thrown> {

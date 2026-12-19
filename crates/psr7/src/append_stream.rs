@@ -81,12 +81,6 @@ impl AppendStream {
         drop(state);
         Ok(())
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.rewind()?;
-        self.get_contents()
-    }
 }
 
 impl NonSerializableStreamTrait for AppendStream {
@@ -94,8 +88,9 @@ impl NonSerializableStreamTrait for AppendStream {
 }
 
 impl StreamInterface for AppendStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.rewind()?;
+        self.get_contents()
     }
 
     /// Closes each stream. After one that throws, the append stream still

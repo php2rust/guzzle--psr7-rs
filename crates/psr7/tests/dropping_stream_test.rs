@@ -31,7 +31,7 @@ fn test_begins_dropping_when_size_exceeded() {
     drop.write(b"12345678910").unwrap();
     assert_eq!(Some(5), stream.get_size().unwrap());
     assert_eq!(Some(5), drop.get_size().unwrap());
-    assert_eq!(b"12345", drop.to_php_string().as_bytes());
+    assert_eq!(b"12345", drop.to_php_string().unwrap().as_bytes());
     assert_eq!(Some(0), drop.get_size().unwrap());
     drop.write(b"hello").unwrap();
     assert_eq!(0, drop.write(b"test").unwrap());

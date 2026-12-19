@@ -30,11 +30,6 @@ impl NoSeekStream {
     pub fn new(stream: PsrStream) -> Arc<Self> {
         Arc::new(Self { stream })
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 impl StreamDecoratorTrait for NoSeekStream {
@@ -48,8 +43,8 @@ impl NonSerializableStreamTrait for NoSeekStream {
 }
 
 impl StreamInterface for NoSeekStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     fn close(&self) -> Result<(), Thrown> {

@@ -220,7 +220,7 @@ fn test_describes_capabilities() {
     assert!(!p.is_writable());
     assert_eq!(None, p.get_size().unwrap());
     assert_eq!("", s(&p.get_contents().unwrap()));
-    assert_eq!("", s(&p.to_php_string()));
+    assert_eq!("", s(&p.to_php_string().unwrap()));
     p.close().unwrap();
     assert_eq!("", s(&p.read(10).unwrap()));
     assert!(p.eof());
@@ -273,5 +273,5 @@ fn test_inifinite_stream_wrapped_in_limit_stream() {
     )
     .unwrap();
     let s = LimitStream::new(p, 5, 0).unwrap();
-    assert_eq!(b"aaaaa", s.to_php_string().as_bytes());
+    assert_eq!(b"aaaaa", s.to_php_string().unwrap().as_bytes());
 }

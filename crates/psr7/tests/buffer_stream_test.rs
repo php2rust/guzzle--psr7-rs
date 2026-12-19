@@ -13,7 +13,7 @@ fn buffer(hwm: i64) -> BufferStream {
 }
 
 fn text(stream: &dyn StreamInterface) -> String {
-    String::from_utf8_lossy(stream.to_php_string().as_bytes()).into_owned()
+    String::from_utf8_lossy(stream.to_php_string().unwrap().as_bytes()).into_owned()
 }
 
 #[test]

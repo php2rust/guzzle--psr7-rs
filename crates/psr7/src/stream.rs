@@ -148,16 +148,6 @@ impl Stream {
     pub fn try_eof(&self) -> Result<bool, Thrown> {
         stream::feof(&self.resource()?)
     }
-
-    /// `__toString()`, with the exception it can throw (the PSR trait's
-    /// [`to_php_string`](StreamInterface::to_php_string) gives an empty
-    /// string then).
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        if self.is_seekable() {
-            self.seek(0, Whence::Set)?;
-        }
-        self.get_contents()
-    }
 }
 
 impl Drop for Stream {
@@ -220,11 +210,12 @@ impl NonSerializableStreamTrait for Stream {
 
 impl StreamInterface for Stream {
     /// `__toString()`: the whole stream from the start (from the current
-    /// position when it cannot seek). PHP lets an exception out of
-    /// `__toString()`; the PSR trait returns a string, so a failure gives
-    /// what was read: nothing.
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    /// position when it cannot seek), or what seeking or reading throws.
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        if self.is_seekable() {
+            self.seek(0, Whence::Set)?;
+        }
+        self.get_contents()
     }
 
     fn close(&self) -> Result<(), Thrown> {

@@ -167,7 +167,7 @@ impl FnMethods {
                 }
             };
         }
-        proxy!(to_string, Nullary<PhpString>, |s| Ok(s.to_php_string()));
+        proxy!(to_string, Nullary<PhpString>, |s| s.to_php_string());
         proxy!(close, Nullary<()>, |s| s.close());
         proxy!(detach, Nullary<Option<Resource>>, |s| Ok(s.detach()));
         proxy!(rewind, Nullary<()>, |s| s.rewind());
@@ -259,12 +259,6 @@ impl FnStream {
         Ok(())
     }
 
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.assert_attached()?;
-        self.callable("__toString", |m| &m.to_string)?()
-    }
-
     /// `detach()`, with what it throws. A failed detach leaves the stream
     /// attached.
     pub fn try_detach(&self) -> Result<Option<Resource>, Thrown> {
@@ -334,8 +328,9 @@ impl NonSerializableStreamTrait for FnStream {
 }
 
 impl StreamInterface for FnStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.assert_attached()?;
+        self.callable("__toString", |m| &m.to_string)?()
     }
 
     /// The stream is detached before the callable runs: a failed close is

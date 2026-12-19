@@ -42,6 +42,7 @@ mod server_request_globals_factory_test;
 mod server_request_test;
 mod stream_decorator_trait_test;
 mod stream_test;
+mod stream_to_string_test;
 mod stream_wrapper_test;
 mod uploaded_file_test;
 mod uri_comparator_test;

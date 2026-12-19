@@ -233,13 +233,13 @@ fn test_copies_to_stream() {
     let s1 = stream_for("foobaz");
     let s2 = stream_for("");
     assert_eq!(6, utils::copy_to_stream(&*s1, &*s2, -1).unwrap());
-    assert_eq!(b"foobaz", s2.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", s2.to_php_string().unwrap().as_bytes());
     let s2 = stream_for("");
     s1.seek(0, Whence::Set).unwrap();
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
-    assert_eq!(b"foo", s2.to_php_string().as_bytes());
+    assert_eq!(b"foo", s2.to_php_string().unwrap().as_bytes());
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
-    assert_eq!(b"foobaz", s2.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", s2.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -249,7 +249,7 @@ fn test_copy_to_stream_returns_actual_bytes_when_source_shorter_than_max_len() {
         2,
         utils::copy_to_stream(&*stream_for("ab"), &*dest, 5).unwrap()
     );
-    assert_eq!(b"ab", dest.to_php_string().as_bytes());
+    assert_eq!(b"ab", dest.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -259,7 +259,7 @@ fn test_copy_to_stream_with_zero_max_len_copies_nothing() {
         0,
         utils::copy_to_stream(&*stream_for("abc"), &*dest, 0).unwrap()
     );
-    assert_eq!(b"", dest.to_php_string().as_bytes());
+    assert_eq!(b"", dest.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -269,7 +269,7 @@ fn test_copy_to_stream_with_negative_max_len_other_than_minus_one_copies_nothing
         0,
         utils::copy_to_stream(&*stream_for("abc"), &*dest, -2).unwrap()
     );
-    assert_eq!(b"", dest.to_php_string().as_bytes());
+    assert_eq!(b"", dest.to_php_string().unwrap().as_bytes());
 }
 
 /// A sink whose `write` writes one byte at a time, counting the calls.
@@ -293,7 +293,7 @@ fn test_copy_to_stream_retries_short_writes() {
 
     assert_eq!(6, utils::copy_to_stream(&*s1, &*s2, -1).unwrap());
 
-    assert_eq!(b"foobaz", sink.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", sink.to_php_string().unwrap().as_bytes());
     assert_eq!(6, writes.load(Ordering::SeqCst));
 }
 
@@ -306,7 +306,7 @@ fn test_copy_to_stream_retries_short_writes_with_max_len() {
 
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
 
-    assert_eq!(b"foo", sink.to_php_string().as_bytes());
+    assert_eq!(b"foo", sink.to_php_string().unwrap().as_bytes());
     assert_eq!(3, writes.load(Ordering::SeqCst));
 }
 
@@ -397,7 +397,7 @@ fn test_copy_to_stream_ignores_stale_timeout_metadata_after_max_len_is_satisfied
 
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
 
-    assert_eq!(b"foo", s2.to_php_string().as_bytes());
+    assert_eq!(b"foo", s2.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -432,7 +432,7 @@ fn test_copy_to_stream_throws_when_destination_buffer_stream_reaches_high_water_
     assert_eq!("Unable to write to stream", message(&e));
 
     // The bytes are buffered even though copyToStream reports failure.
-    assert_eq!(b"foobaz", dest.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", dest.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -446,7 +446,7 @@ fn test_copy_to_stream_throws_when_destination_dropping_stream_is_full() {
     assert_eq!("Unable to write to stream", message(&e));
 
     // The destination kept up to maxLength bytes and dropped the rest.
-    assert_eq!(b"foo", underlying.to_php_string().as_bytes());
+    assert_eq!(b"foo", underlying.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -475,7 +475,7 @@ fn test_stops_copy_to_steam_when_read_fails_with_max_len() {
     );
     let s2 = stream_for("");
     assert_eq!(0, utils::copy_to_stream(&*s1, &*s2, 10).unwrap());
-    assert_eq!(b"", s2.to_php_string().as_bytes());
+    assert_eq!(b"", s2.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -839,7 +839,10 @@ fn test_factory_creates_from_resource() {
     let r = stream::fopen(FILE.as_bytes(), b"r").unwrap().unwrap();
     let s = utils::stream_for(r.into(), &PhpArray::new()).unwrap();
     assert!(is_stream(&s));
-    assert_eq!(fs::read(FILE).unwrap(), s.to_php_string().as_bytes());
+    assert_eq!(
+        fs::read(FILE).unwrap(),
+        s.to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -847,7 +850,7 @@ fn test_factory_creates_from_object_with_to_string() {
     let r = StringableObject::object("GuzzleHttp\\Tests\\Psr7\\HasToString", "foo");
     let s = utils::stream_for(r.into(), &PhpArray::new()).unwrap();
     assert!(is_stream(&s));
-    assert_eq!(b"foo", s.to_php_string().as_bytes());
+    assert_eq!(b"foo", s.to_php_string().unwrap().as_bytes());
 }
 
 /// What a `\Closure` throws comes out of `read()`, as the same object.
@@ -1422,7 +1425,10 @@ fn test_modify_request_preserves_provided_stream_implementation_for_body() {
     )
     .unwrap();
     assert!(Arc::ptr_eq(&body, &modified.get_body()));
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -1459,7 +1465,10 @@ fn test_modify_request_preserves_request_uri_and_body_implementations_together()
     assert_eq!(b"www.example.com".to_vec(), line(&modified, "Host"));
     assert_eq!(b"1".to_vec(), line(&modified, "X-Test"));
     assert!(Arc::ptr_eq(&body, &modified.get_body()));
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
     assert_eq!(b"2", modified.get_protocol_version().as_bytes());
     assert_eq!(b"GET", request.get_method().as_bytes());
     assert_eq!(
@@ -1476,7 +1485,10 @@ fn test_modify_request_converts_body_with_stream_for() {
         changes().with("body", "payload"),
     )
     .unwrap();
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -2031,7 +2043,10 @@ fn test_modify_request_preserves_concrete_request_subclass() {
         modified.get_header_line(b"Host").as_bytes()
     );
     assert_eq!(b"1", modified.get_header_line(b"X-Test").as_bytes());
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
     assert_eq!(b"2", modified.get_protocol_version().as_bytes());
 
     assert_eq!(b"GET", request.get_method().as_bytes());

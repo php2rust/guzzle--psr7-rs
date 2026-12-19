@@ -29,8 +29,8 @@ impl StreamDecoratorTrait for Str {
 }
 
 impl StreamInterface for Str {
-    fn to_php_string(&self) -> PhpString {
-        self.decorated_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     fn close(&self) -> Result<(), Thrown> {
@@ -139,7 +139,7 @@ fn test_throws_exceptions_when_casting_to_string() {
 #[test]
 fn test_to_string() {
     let f = set_up();
-    assert_eq!(b"foo", f.b.to_php_string().as_bytes());
+    assert_eq!(b"foo", f.b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -214,7 +214,7 @@ fn test_wraps_writes() {
     let f = set_up();
     f.b.seek(0, Whence::End).unwrap();
     f.b.write(b"foo").unwrap();
-    assert_eq!(b"foofoo", f.a.to_php_string().as_bytes());
+    assert_eq!(b"foofoo", f.a.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
