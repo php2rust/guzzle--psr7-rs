@@ -7,8 +7,10 @@ use std::fs;
 use std::path::Path;
 
 use guzzle_psr7::exception;
+use php_value::error_handler;
 use php_value::json::decode_assoc;
 use php_value::object::StdClass;
+use php_value::stream::{CustomStream, Resource};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 
 /// One data set of a provider: its key and its arguments.
@@ -135,6 +137,98 @@ fn decode(value: &Value) -> Value {
 /// The text of `$e->getMessage()`.
 pub fn message(thrown: &Thrown) -> String {
     String::from_utf8_lossy(thrown.message.as_bytes()).into_owned()
+}
+
+/// The result of `f` and the messages of the errors it passed on to the
+/// handler installed around it.
+pub fn passed_on<R>(f: impl FnOnce() -> R) -> (R, Vec<String>) {
+    let (result, errors) = error_handler::collect(f);
+    let messages = errors
+        .iter()
+        .map(|e| String::from_utf8_lossy(e.message.as_bytes()).into_owned())
+        .collect();
+    (result, messages)
+}
+
+/// `trigger_error($message, $level)`, where no handler throws.
+#[track_caller]
+pub fn trigger_error(message: &str, level: i64) {
+    error_handler::trigger_error(message, level).unwrap();
+}
+
+/// What upstream's `PhpStreamMock` makes PHP's stream functions answer for
+/// a `php://temp` stream, as a custom stream.
+pub struct StreamMock {
+    /// `fread()`.
+    pub read: Result<Option<Vec<u8>>, Thrown>,
+    /// `fwrite()`.
+    pub write: Result<Option<i64>, Thrown>,
+    /// `stream_get_contents()`.
+    pub contents: Result<Option<Vec<u8>>, Thrown>,
+    /// The `timed_out` of `stream_get_meta_data()`.
+    pub timed_out: bool,
+}
+
+impl Default for StreamMock {
+    /// Answers that no test expects to see.
+    fn default() -> Self {
+        let unexpected = || Thrown::new("Error", "unexpected call", 0);
+        Self {
+            read: Err(unexpected()),
+            write: Err(unexpected()),
+            contents: Err(unexpected()),
+            timed_out: false,
+        }
+    }
+}
+
+impl StreamMock {
+    /// The resource.
+    pub fn resource(self) -> Resource {
+        Resource::custom(self)
+    }
+}
+
+impl CustomStream for StreamMock {
+    fn read(&mut self, _length: usize) -> Result<Option<Vec<u8>>, Thrown> {
+        self.read.clone()
+    }
+
+    fn write(&mut self, _data: &[u8]) -> Result<Option<i64>, Thrown> {
+        self.write.clone()
+    }
+
+    fn eof(&mut self) -> Result<bool, Thrown> {
+        Ok(false)
+    }
+
+    fn tell(&mut self) -> Option<i64> {
+        Some(0)
+    }
+
+    fn seek(&mut self, _offset: i64, _whence: i64) -> Result<i64, Thrown> {
+        Ok(0)
+    }
+
+    fn contents(&mut self, _length: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        self.contents.clone()
+    }
+
+    fn meta_data(&mut self) -> PhpArray {
+        let mut meta = PhpArray::new();
+        meta.insert("timed_out", Value::Bool(self.timed_out));
+        meta.insert("mode", Value::from("w+b"));
+        meta.insert("seekable", Value::Bool(true));
+        meta.insert("uri", Value::from("php://temp"));
+        meta
+    }
+
+    /// Four bytes, as after upstream's `fwrite($r, 'data')`.
+    fn stat(&mut self) -> Result<Option<PhpArray>, Thrown> {
+        let mut stat = PhpArray::new();
+        stat.insert("size", Value::Int(4));
+        Ok(Some(stat))
+    }
 }
 
 /// A byte as PHP's `chr($byte)`.

@@ -50,6 +50,7 @@ pub mod server_request_globals_factory;
 pub mod stream;
 pub mod stream_decorator_trait;
 pub mod stream_timeout;
+pub mod stream_wrapper;
 pub mod uploaded_file;
 mod uploaded_file_normalizer;
 pub mod uri;

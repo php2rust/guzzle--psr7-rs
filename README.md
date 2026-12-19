@@ -25,8 +25,8 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 885 | 21 | 67 |
-| **Total** | 973 | 885 | 21 | 67 |
+| guzzlehttp/psr7 | 973 | 939 | 6 | 28 |
+| **Total** | 973 | 939 | 6 | 28 |
 
 The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
 symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
@@ -36,8 +36,8 @@ and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
 `BufferStream`, `StreamTimeout`, `TimeoutException`, the stream
 decorators (`AppendStream`, `CachingStream`, `DroppingStream`, `FnStream`,
 `InflateStream`, `LazyOpenStream`, `LimitStream`, `NoSeekStream`, with
-`StreamDecoratorTrait` and `NonSerializableStreamTrait`), `ErrorScope`,
-`Utils`, `Message` (with `MessageParser`), `Header`, `Query`, `MimeType`,
+`StreamDecoratorTrait` and `NonSerializableStreamTrait`),
+`StreamWrapper`, `ErrorScope`, `Utils`, `Message` (with `MessageParser`), `Header`, `Query`, `MimeType`,
 `MultipartStream`, `UriNormalizer`, `UriComparator`, `ServerRequest` (with
 `ServerRequestGlobalsFactory` and `UploadedFileNormalizer`),
 `UploadedFile` and `HttpFactory`. A
@@ -63,11 +63,17 @@ tests that upstream inherits from php-http/psr7-integration-tests and
 http-interop/http-factory-tests (those packages are not checked out).
 
 `InflateStream` inflates with flate2 (zlib-rs) as PHP's `zlib.inflate`
-filter does over a `StreamWrapper` resource, which php-value cannot make:
-`InflateStream::detach()` gives no resource. `StreamWrapper` itself is not
-ported. `ErrorScope` has php-value's `E_WARNING`, `E_NOTICE` and
-`E_DEPRECATED` errors only, and no `@`, `error_reporting()` or previous
-handler.
+filter does over a `StreamWrapper` resource; php-value has no stream
+filters, so the resource `InflateStream::detach()` gives is a php-value
+custom stream over the same state. `StreamWrapper` is a php-value user
+stream wrapper, registered per thread; the `wrapper_data` of its resources
+is the `StreamWrapper`, which gives its stream (`stream()`) but has no
+`stream_cast()`. `ErrorScope` runs on php-value's error handlers; its errors
+have no file and line (`''` and `0`), and there are no fibers.
+
+An exception of a class that `exception::PARENTS` does not know is an
+`\Exception` and no `\RuntimeException`: a `catch (\RuntimeException)` of
+upstream does not catch it.
 
 `ServerRequest::fromGlobals()` reads no process state: the caller passes
 the superglobals, the `php://input` body and what
@@ -86,12 +92,16 @@ methods that return the error. The MIME type table is data
 (`crates/psr7/src/mime_types.tsv`, recorded from upstream with
 `oracle/recorders/mime_types.php`).
 
-Pending besides the classes not ported yet:
-`HeaderTest::testParseReportsPcreFailures` (`pcre.backtrack_limit` has no
-equivalent), `MessageTest::testMessageBodySummaryPropagatesOverflow`
-(psr-http-message's `StreamInterface::get_size()` cannot throw) and
-`ServerRequestFromGlobalsTest::testBodyExists` (needs PHP's built-in web
-server). `UploadedFileTest::testGetStreamReturnsStreamForFile` reads
+Pending besides `IdnaTest`: four tests that run fibers; two of
+`stream_select()` and two of `XMLReader` and `XMLWriter` on a
+`StreamWrapper` resource; `unserialize()` of an object whose destructor
+uses the stream (2);
+`MessageTest::testMessageBodySummaryPropagatesOverflow` and the three
+`CachingStreamTest` tests of a failing `close()` (psr-http-message's
+`StreamInterface::get_size()` and `close()` cannot throw);
+`CachingStreamTest::testEnsuresValidWhence` (`Whence` has no invalid
+value); and `ServerRequestFromGlobalsTest::testBodyExists` (needs PHP's
+built-in web server). `UploadedFileTest::testGetStreamReturnsStreamForFile` reads
 `LazyOpenStream`'s private `filename` by reflection: here
 `LazyOpenStream::downcast()` and `filename()`.
 
@@ -100,9 +110,14 @@ stream in it is a `utils::stream_to_value()` object and a callable a
 php-value `Closure`, which `Utils::streamFor()` accepts. The default
 boundary comes from `getrandom` (`random_bytes()`).
 
-Not applicable: stream tests that need `popen()`, `gzopen()`, a PHP user
-stream wrapper (`PhpStreamMock`, `StreamWrapper`) or `unserialize()`,
-since `php_value` streams have none of these.
+Not applicable: stream tests that need `popen()`, `gzopen()`, a
+`stream_get_meta_data()` that throws or `unserialize()`, since `php_value`
+streams have none of these.
+
+The git dependencies pin an older compatibility-tools revision, so
+`Cargo.toml` patches it to the one this crate uses. A crate that depends on
+this one needs the same `[patch]` (it applies only in the workspace being
+built), or its php-value types are not this crate's.
 
 ## Checks
 

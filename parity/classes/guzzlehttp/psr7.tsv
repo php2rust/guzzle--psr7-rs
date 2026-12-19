@@ -35,7 +35,7 @@ src/ServerRequestGlobalsFactory.php	ServerRequestGlobalsFactory	357	ported	crate
 src/Stream.php	Stream	239	ported	crates/psr7/src/stream.rs
 src/StreamDecoratorTrait.php	StreamDecoratorTrait	94	ported	crates/psr7/src/stream_decorator_trait.rs
 src/StreamTimeout.php	StreamTimeout	77	ported	crates/psr7/src/stream_timeout.rs
-src/StreamWrapper.php	StreamWrapper	155	pending	
+src/StreamWrapper.php	StreamWrapper	155	ported	crates/psr7/src/stream_wrapper.rs
 src/UploadedFile.php	UploadedFile	133	ported	crates/psr7/src/uploaded_file.rs
 src/UploadedFileNormalizer.php	UploadedFileNormalizer	79	ported	crates/psr7/src/uploaded_file_normalizer.rs
 src/Uri.php	Uri	528	ported	crates/psr7/src/uri.rs

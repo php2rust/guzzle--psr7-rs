@@ -19,11 +19,17 @@ use guzzle_psr7::request::Request;
 use guzzle_psr7::response::Response;
 use guzzle_psr7::server_request::ServerRequest;
 use guzzle_psr7::stream::Stream;
+use guzzle_psr7::stream_wrapper::StreamWrapper;
 use guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
 use guzzle_psr7::uri::{self, Uri};
 use guzzle_psr7::utils::{self, ModifyRequestChanges, StreamSource};
 use md5::{Digest, Md5};
+use php_value::error_handler::{E_USER_DEPRECATED, E_USER_WARNING, silence};
 use php_value::object::{StdClass, StringableObject};
+use php_value::stream::Resource;
+use php_value::stream_wrapper::{
+    Answer, StreamWrapper as UserWrapper, stream_wrapper_register, stream_wrapper_unregister,
+};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{
     HeaderValue, Headers, MessageInterface, RequestInterface, ServerRequestInterface,
@@ -32,7 +38,7 @@ use psr_http_message::{
 };
 use rstest::rstest;
 
-use crate::support::{assert_thrown, message};
+use crate::support::{StreamMock, assert_thrown, message, passed_on, trigger_error};
 
 fn stream_for(contents: &str) -> PsrStream {
     utils::stream_for(contents.into(), &PhpArray::new()).unwrap()
@@ -665,6 +671,113 @@ fn test_gets_contents_throw_exception_when_c_losed() {
         "Unable to read stream contents",
     );
     fs::remove_file(path).unwrap();
+}
+
+struct DeprecatedWrapper;
+
+impl UserWrapper for DeprecatedWrapper {
+    fn stream_open(&mut self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
+        trigger_error("deprecated", E_USER_DEPRECATED);
+        Ok(true)
+    }
+}
+
+#[test]
+fn test_try_fopen_passes_on_deprecations_raised_while_opening() {
+    stream_wrapper_register("psr7-deprecated", "class@anonymous", |_| {
+        Box::new(DeprecatedWrapper)
+    })
+    .unwrap();
+    let (resource, passed_on) =
+        passed_on(|| utils::try_fopen(b"psr7-deprecated://stream", b"r").unwrap());
+    stream_wrapper_unregister("psr7-deprecated").unwrap();
+
+    assert!(resource.is_open());
+    assert_eq!(["deprecated"], passed_on.as_slice());
+}
+
+/// `resourceRaisingOnRead($raise)`: its first read calls `raise`.
+fn resource_raising_on_read(raise: fn()) -> Resource {
+    let source = stream_for("contents");
+    let raised = AtomicBool::new(false);
+    let read_source = source.clone();
+    let methods = FnMethods::new().read(move |length| {
+        if !raised.swap(true, Ordering::Relaxed) {
+            raise();
+        }
+        read_source.read(length)
+    });
+    StreamWrapper::get_resource(FnStream::decorate(&source, methods)).unwrap()
+}
+
+#[rstest]
+#[case::deprecation(|| trigger_error("raised", E_USER_DEPRECATED))]
+#[case::silenced_warning(|| silence(|| trigger_error("raised", E_USER_WARNING)))]
+fn test_try_get_contents_passes_on_errors_that_are_not_failures(#[case] raise: fn()) {
+    let resource = resource_raising_on_read(raise);
+    let (contents, passed_on) = passed_on(|| utils::try_get_contents(&resource).unwrap());
+    stream::fclose(&resource).unwrap();
+
+    assert_eq!(b"contents", contents.as_bytes());
+    assert_eq!(["raised"], passed_on.as_slice());
+}
+
+#[test]
+fn test_try_get_contents_throws_on_warnings_raised_while_reading() {
+    let resource = resource_raising_on_read(|| trigger_error("raised", E_USER_WARNING));
+    let (result, passed_on) = passed_on(|| utils::try_get_contents(&resource));
+
+    assert_thrown(
+        result,
+        "RuntimeException",
+        "Unable to read stream contents: raised",
+    );
+    assert!(passed_on.is_empty());
+    stream::fclose(&resource).unwrap();
+}
+
+#[test]
+fn test_try_get_contents_throws_when_the_call_itself_is_silenced() {
+    let path = tempnam("silenced");
+    let r = stream::fopen(path.as_bytes(), b"w").unwrap().unwrap();
+
+    assert_thrown(
+        silence(|| utils::try_get_contents(&r)),
+        "RuntimeException",
+        "Unable to read stream contents",
+    );
+    stream::fclose(&r).unwrap();
+    fs::remove_file(path).unwrap();
+}
+
+/// `stream_get_contents()` gives `contents`, and the stream timed out.
+fn timed_out(contents: Result<Option<Vec<u8>>, Thrown>) -> Thrown {
+    let mock = StreamMock {
+        contents,
+        timed_out: true,
+        ..StreamMock::default()
+    };
+    let e = utils::try_get_contents(&mock.resource()).unwrap_err();
+    assert_eq!(TIMEOUT_EXCEPTION, e.class);
+    assert_eq!("Unable to read stream contents: timed out", message(&e));
+    e
+}
+
+#[test]
+fn test_try_get_contents_throws_timeout_when_read_returns_false_and_resource_timed_out() {
+    timed_out(Ok(None));
+}
+
+#[test]
+fn test_try_get_contents_throws_timeout_when_partial_read_times_out() {
+    timed_out(Ok(Some(b"partial".to_vec())));
+}
+
+#[test]
+fn test_try_get_contents_wraps_read_failure_when_resource_timed_out() {
+    let previous = exception::new("ErrorException", "read failed");
+    let e = timed_out(Err(previous.clone()));
+    assert_eq!(Some(&previous), e.previous.as_deref());
 }
 
 #[test]

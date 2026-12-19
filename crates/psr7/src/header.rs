@@ -1,19 +1,21 @@
 //! Port of Header.php: parsing of header values into parameters and
 //! comma-separated lists.
 //!
-//! `parse()` matches each parameter with `/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds`;
-//! the pattern needs no backtracking past its first alternative, so it is
-//! matched by hand here. PHP's `pcre.backtrack_limit` failure, which only a
-//! limit of 0 can reach, has no equivalent.
-//!
 //! Upstream: guzzlehttp/psr7 src/Header.php
 
+use std::sync::LazyLock;
+
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rust_regex::{Pcre, PcreError};
 
 use crate::exception;
 
 /// The characters `parse()` trims from names and values.
 const TRIMMED: &[u8] = b"\"'  \n\t\r";
+
+/// The pattern `parse()` matches a parameter with.
+static PARAMETER: LazyLock<Result<Pcre, PcreError>> =
+    LazyLock::new(|| Pcre::new(b"/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds"));
 
 /// `Header::parse($header)`: the parameters of each value of a header.
 ///
@@ -26,7 +28,7 @@ pub fn parse(header: &Value) -> Result<PhpArray, Thrown> {
         for val in split_list(&value)? {
             let mut part = PhpArray::new();
             for kvp in split_parameters(val.as_bytes()) {
-                let Some((name, value)) = match_parameter(kvp) else {
+                let Some((name, value)) = match_parameter(kvp)? else {
                     continue;
                 };
                 if value.is_empty() {
@@ -74,27 +76,26 @@ fn trim(s: &[u8]) -> &[u8] {
     &s[start..end.max(start)]
 }
 
-/// `preg_match('/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds', $kvp)`: the two groups,
-/// or `None` when there is no match.
-fn match_parameter(kvp: &[u8]) -> Option<(&[u8], &[u8])> {
-    let start = kvp.iter().take_while(|&&b| b == b'=').count();
-    let rest = &kvp[start..];
-    let name_len = match rest {
-        [b'<', tail @ ..] => tail
-            .iter()
-            .position(|&b| b == b'>')
-            .filter(|&close| close > 0)
-            .map(|close| close + 2),
-        _ => None,
-    }
-    .or_else(|| {
-        let len = rest.iter().take_while(|&&b| b != b'=').count();
-        (len > 0).then_some(len)
-    })?;
-    let name = &rest[..name_len];
-    let after = &rest[name_len..];
-    let equals = after.iter().take_while(|&&b| b == b'=').count();
-    Some((name, &after[equals..]))
+/// `preg_match()` of [`PARAMETER`]: the two groups, or `None` when there
+/// is no match.
+fn match_parameter(kvp: &[u8]) -> Result<Option<(&[u8], &[u8])>, Thrown> {
+    let failed =
+        |reason: &str| exception::runtime(format!("Unable to parse header parameters: {reason}"));
+    let pattern = PARAMETER.as_ref().map_err(|e| failed(&e.to_string()))?;
+    let groups = pattern
+        .captures_from(kvp, 0)
+        .map_err(|e| failed(&e.to_string()))?;
+    let Some(groups) = groups else {
+        return Ok(None);
+    };
+    let group = |i: usize| {
+        groups
+            .get(i)
+            .copied()
+            .flatten()
+            .map_or(&[][..], |(start, end)| &kvp[start..end])
+    };
+    Ok(Some((group(1), group(2))))
 }
 
 /// `Header::splitParameters($value)`: the value split on the semicolons

@@ -1,14 +1,16 @@
 //! Port of Stream.php: a PSR-7 stream over a PHP stream resource.
 //!
-//! The resource is a php-value [`Resource`]. PHP's `fstat()` size is the
-//! end offset of the stream, found by seeking (php-value streams are
-//! memory, temp, data and file streams, which all seek); the position and
-//! end-of-file state are put back afterwards.
+//! The resource is a php-value [`Resource`]. `getSize()` is its `fstat()`
+//! size. php-value has no `fstat()` for a file on a system other than Unix
+//! and for another crate's stream that does not answer it: there the size
+//! is the end offset, found by seeking, and the position and end-of-file
+//! state are put back afterwards.
 //!
 //! Upstream: guzzlehttp/psr7 src/Stream.php
 
 use std::sync::{Arc, Mutex};
 
+use php_value::error_handler;
 use php_value::stream::{self, Resource};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
@@ -166,9 +168,24 @@ impl Drop for Stream {
     }
 }
 
-/// `fstat($stream)['size']`: the end offset; the position and end-of-file
-/// state are kept.
+/// `fstat($stream)['size']`, `None` when `fstat()` fails.
 fn fstat_size(resource: &Resource) -> Option<i64> {
+    match stream::fstat(resource) {
+        Ok(stats) => match stats?.get(&Key::from("size")) {
+            Some(&Value::Int(size)) => Some(size),
+            _ => None,
+        },
+        // php-value's answer where it has no fstat().
+        Err(e) if e.class == "LogicException" && e.message.as_bytes().starts_with(b"fstat(): ") => {
+            error_handler::collect(|| end_offset(resource)).0
+        }
+        Err(_) => None,
+    }
+}
+
+/// The end offset of the stream; the position and end-of-file state are
+/// kept.
+fn end_offset(resource: &Resource) -> Option<i64> {
     let position = stream::ftell(resource).ok()??;
     let eof = stream::feof(resource).ok()?;
     if stream::fseek(resource, 0, 2).ok()? != 0 {
@@ -182,6 +199,20 @@ fn fstat_size(resource: &Resource) -> Option<i64> {
         let _ = stream::take_warnings();
     }
     size
+}
+
+/// What `read()` and `write()` make of an exception of `fread()` or
+/// `fwrite()`: an `\Exception` is the previous one of a
+/// `RuntimeException`, or of a `TimeoutException` when the stream timed
+/// out; a `TimeoutException` and an `\Error` pass.
+fn failure(e: Thrown, message: &str, timed_out: impl FnOnce() -> bool) -> Thrown {
+    if exception::instance_of(&e, TIMEOUT_EXCEPTION) || !exception::is_exception(&e) {
+        return e;
+    }
+    if timed_out() {
+        return exception::with_previous(TIMEOUT_EXCEPTION, format!("{message}: timed out"), e);
+    }
+    exception::with_previous("RuntimeException", message, e)
 }
 
 impl NonSerializableStreamTrait for Stream {
@@ -288,23 +319,15 @@ impl StreamInterface for Stream {
             state.size = None;
             resource
         };
-        // A TypeError (a closed resource) is no \Exception: upstream lets
-        // it through.
-        let result = stream::fwrite(&resource, string)?;
+        let timed_out = || stream_timeout::is_resource_write_timed_out(&resource);
+        let result = stream::fwrite(&resource, string);
         let _ = stream::take_warnings();
-        match result {
-            None => {
-                if stream_timeout::is_resource_write_timed_out(&resource) {
-                    return Err(exception::new(
-                        TIMEOUT_EXCEPTION,
-                        "Unable to write to stream: timed out",
-                    ));
-                }
-                Err(exception::runtime("Unable to write to stream"))
-            }
-            Some(0) if stream_timeout::is_resource_write_timed_out(&resource) => Err(
-                exception::new(TIMEOUT_EXCEPTION, "Unable to write to stream: timed out"),
-            ),
+        match result.map_err(|e| failure(e, "Unable to write to stream", timed_out))? {
+            None | Some(0) if timed_out() => Err(exception::new(
+                TIMEOUT_EXCEPTION,
+                "Unable to write to stream: timed out",
+            )),
+            None => Err(exception::runtime("Unable to write to stream")),
             Some(written) => Ok(written),
         }
     }
@@ -321,10 +344,10 @@ impl StreamInterface for Stream {
         if length == 0 {
             return Ok(PhpString::default());
         }
-        let string = stream::fread(&resource, length)?;
-        let _ = stream::take_warnings();
         let timed_out = || stream_timeout::is_resource_read_timed_out(&resource);
-        match string {
+        let string = stream::fread(&resource, length);
+        let _ = stream::take_warnings();
+        match string.map_err(|e| failure(e, "Unable to read from stream", timed_out))? {
             None if timed_out() => Err(exception::new(
                 TIMEOUT_EXCEPTION,
                 "Unable to read from stream: timed out",

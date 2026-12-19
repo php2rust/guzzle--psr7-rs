@@ -132,7 +132,7 @@ impl StreamInterface for ReadFailureCapturingStream {
             return self.stream.read(length);
         }
         match self.stream.read(length) {
-            Err(e) if exception::instance_of(&e, "Exception") => {
+            Err(e) if exception::is_exception(&e) => {
                 lock(&self.state).read_failure = Some(e);
                 Ok(PhpString::default())
             }
