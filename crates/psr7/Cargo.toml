@@ -29,6 +29,7 @@ sha2 = "0.10"
 symfony-deprecation-contracts = { workspace = true }
 
 [dev-dependencies]
+php2rust-curl = { workspace = true }
 rstest = { version = "0.25", default-features = false }
 
 [lints]

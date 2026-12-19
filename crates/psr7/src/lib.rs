@@ -1,11 +1,10 @@
 //! Port of guzzlehttp/psr7 3.6.1: PSR-7 message, URI and stream
 //! implementations, with the RFC 3986, 9110 and 9112 checks they use.
 //!
-//! This port holds the parts that symfony/http-client's
-//! `GuzzleHttpHandler` uses; the other classes are pending (see
-//! `parity/classes/`). Byte strings are `&[u8]` and php-value
-//! [`PhpString`](php_value::PhpString)s; errors are the exceptions
-//! upstream throws, as php-value [`Thrown`](php_value::Thrown)s.
+//! Every class of the package is here (see `parity/classes/`). Byte
+//! strings are `&[u8]` and php-value [`PhpString`](php_value::PhpString)s;
+//! errors are the exceptions upstream throws, as php-value
+//! [`Thrown`](php_value::Thrown)s.
 //!
 //! guzzlehttp/psr7 copyright (c) 2015-2016 Michael Dowling, Graham Campbell,
 //! Márk Sági-Kazár, Tobias Schultze and George Mponos; MIT.

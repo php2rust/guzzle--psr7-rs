@@ -71,6 +71,8 @@ crates/psr7/tests/response_test.rs	guzzlehttp/psr7	tests/ResponseTest.php	6f2339
 crates/psr7/tests/rfc3986_test.rs	guzzlehttp/psr7	tests/Rfc3986Test.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/rfc9110_test.rs	guzzlehttp/psr7	tests/Rfc9110Test.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/rfc9112_test.rs	guzzlehttp/psr7	tests/Rfc9112Test.php	6f23394b2526b93712bd77d2036243304c90beaa
+crates/psr7/tests/server_request_from_globals_test.rs	guzzlehttp/psr7	tests/Integration/ServerRequestFromGlobalsTest.php	6f23394b2526b93712bd77d2036243304c90beaa
+crates/psr7/tests/server_request_from_globals_test.rs	guzzlehttp/psr7	tests/Integration/server.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/server_request_globals_factory_test.rs	guzzlehttp/psr7	tests/ServerRequestGlobalsFactoryTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/server_request_test.rs	guzzlehttp/psr7	tests/ServerRequestTest.php	6f23394b2526b93712bd77d2036243304c90beaa
 crates/psr7/tests/stream_decorator_trait_test.rs	guzzlehttp/psr7	tests/StreamDecoratorTraitTest.php	6f23394b2526b93712bd77d2036243304c90beaa

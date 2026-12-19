@@ -37,6 +37,7 @@ mod response_test;
 mod rfc3986_test;
 mod rfc9110_test;
 mod rfc9112_test;
+mod server_request_from_globals_test;
 mod server_request_globals_factory_test;
 mod server_request_test;
 mod stream_decorator_trait_test;

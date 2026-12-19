@@ -25,11 +25,10 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 951 | 6 | 16 |
-| **Total** | 973 | 951 | 6 | 16 |
+| guzzlehttp/psr7 | 973 | 952 | 6 | 15 |
+| **Total** | 973 | 952 | 6 | 15 |
 
-The crate `guzzle-psr7` (`crates/psr7`) ports the whole package,
-in steps. Ported now:
+The crate `guzzle-psr7` (`crates/psr7`) ports the whole package:
 `Uri` (with `UriParser`, `UriResolver`, `UriRedactor` and `Idna`), the
 RFC 3986, 9110 and 9112 checks, `DiagnosticValue`, `Integers`, `Request`
 and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
@@ -94,9 +93,10 @@ uses the stream (2);
 `MessageTest::testMessageBodySummaryPropagatesOverflow` and the three
 `CachingStreamTest` tests of a failing `close()` (psr-http-message's
 `StreamInterface::get_size()` and `close()` cannot throw);
-`CachingStreamTest::testEnsuresValidWhence` (`Whence` has no invalid
-value); and `ServerRequestFromGlobalsTest::testBodyExists` (needs PHP's
-built-in web server). `UploadedFileTest::testGetStreamReturnsStreamForFile` reads
+and `CachingStreamTest::testEnsuresValidWhence` (`Whence` has no invalid
+value). `ServerRequestFromGlobalsTest` runs against a small server in the
+test in place of PHP's built-in web server.
+`UploadedFileTest::testGetStreamReturnsStreamForFile` reads
 `LazyOpenStream`'s private `filename` by reflection: here
 `LazyOpenStream::downcast()` and `filename()`.
 
