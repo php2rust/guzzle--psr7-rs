@@ -18,6 +18,7 @@ getrandom = "0.3"
 # Utils::hash(): md5, sha1 and sha2.
 md-5 = "0.10"
 php-value = { workspace = true }
+php2rust-intl = { workspace = true }
 php2rust-regex = { workspace = true }
 psr-http-factory = { workspace = true }
 psr-http-message = { workspace = true }

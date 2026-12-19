@@ -25,11 +25,11 @@ An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6
 
 | Package | Tests | Ported | n/a | Pending |
 |---|---:|---:|---:|---:|
-| guzzlehttp/psr7 | 973 | 939 | 6 | 28 |
-| **Total** | 973 | 939 | 6 | 28 |
+| guzzlehttp/psr7 | 973 | 951 | 6 | 16 |
+| **Total** | 973 | 951 | 6 | 16 |
 
-The crate `guzzle-psr7` (`crates/psr7`) ports the parts that
-symfony/http-client's `GuzzleHttpHandler` needs, in steps. Ported now:
+The crate `guzzle-psr7` (`crates/psr7`) ports the whole package,
+in steps. Ported now:
 `Uri` (with `UriParser`, `UriResolver`, `UriRedactor` and `Idna`), the
 RFC 3986, 9110 and 9112 checks, `DiagnosticValue`, `Integers`, `Request`
 and `Response` (with `MessageTrait`), `Stream`, `PumpStream`,
@@ -48,15 +48,10 @@ is a `psr_http_message::Uri` (`Arc<dyn UriInterface>`); a PHP subclass of
 `Uri` that changes no behavior is `Uri::subclass()`. Errors are the
 exceptions upstream throws, as `php_value::Thrown`.
 
-`Idna` behaves as upstream does without ext-intl (the oracle PHP has no
-intl): converting a non-ASCII host throws `RuntimeException`. The 12
-`IdnaTest` tests that require intl stay pending: the `idna` crate does
-not give what PHP 8.4 with intl (ICU 72.1) gives. It has no transitional
-processing (`faß.de` without `IDNA_NONTRANSITIONAL_TO_ASCII`), always
-checks bidi and CONTEXTJ (`aא.example`, `exam\u{200D}ple.com` with
-options that leave them out), follows a newer Unicode (`ẞ.example` is
-`xn--zca.example`, ICU 72 gives `ss.example`) and does not report the
-`IDNA_ERROR_*` flags upstream puts in its message. Data providers of the
+`Idna` converts with php2rust-intl's `idn_to_ascii()`, which answers as
+PHP 8.4.27 with ICU 72.1 does; a newer ICU differs for a few characters
+(that crate's README lists them). The ini setting `intl.use_exceptions`
+does not exist here. Data providers of the
 upstream tests are recorded with `oracle/recorders/providers.php` into
 `crates/psr7/tests/data/providers/`. The manifest does not list the
 tests that upstream inherits from php-http/psr7-integration-tests and
@@ -92,7 +87,7 @@ methods that return the error. The MIME type table is data
 (`crates/psr7/src/mime_types.tsv`, recorded from upstream with
 `oracle/recorders/mime_types.php`).
 
-Pending besides `IdnaTest`: four tests that run fibers; two of
+Pending: four tests that run fibers; two of
 `stream_select()` and two of `XMLReader` and `XMLWriter` on a
 `StreamWrapper` resource; `unserialize()` of an object whose destructor
 uses the stream (2);
