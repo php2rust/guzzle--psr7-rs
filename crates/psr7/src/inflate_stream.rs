@@ -259,7 +259,7 @@ impl Inflated {
 
 /// The size that the wrapper's `stream_stat()` gives: the source's,
 /// unknown on a `RuntimeException`.
-fn stat_size(source: &PsrStream) -> Result<Option<i64>, Thrown> {
+fn stat_size(source: &ReadFailureCapturingStream) -> Result<Option<i64>, Thrown> {
     match source.get_size() {
         Err(e) if exception::instance_of(&e, "RuntimeException") => Ok(None),
         size => size,
@@ -537,7 +537,7 @@ impl CustomStream for InflatedResource {
         let mode: &[u8] = if self.0.writable { b"r+" } else { b"r" };
         let size = lock(&self.0.state)
             .source
-            .as_ref()
+            .as_deref()
             .map_or(Ok(None), stat_size)?;
         Ok(size.map(|size| stat_of(mode, size)))
     }
