@@ -25,7 +25,7 @@ struct State {
 impl State {
     /// Back to the state without streams, which the caller still has to
     /// take (`close()` and `detach()`).
-    fn reset(&mut self) {
+    const fn reset(&mut self) {
         self.pos = 0;
         self.current = 0;
         self.seekable = true;

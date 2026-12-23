@@ -27,7 +27,7 @@ use php_value::stream_wrapper::{
     stream_wrapper_unregister,
 };
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use psr_http_message::Stream as PsrStream;
+use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::assert_thrown;
 
