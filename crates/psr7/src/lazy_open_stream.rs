@@ -109,7 +109,11 @@ impl NonSerializableStreamTrait for LazyOpenStream {
 }
 
 impl StreamInterface for LazyOpenStream {
+    /// PHP's `isSeekable()` reads `$this->stream` first, and `__get()`
+    /// throws what opening throws; `is_seekable()` cannot, so the stream is
+    /// opened here.
     fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.stream()?;
         self.decorated_to_string()
     }
 
@@ -164,7 +168,10 @@ impl StreamInterface for LazyOpenStream {
         self.decorated_read(length)
     }
 
+    /// As [`Self::to_php_string()`]: `copyToString()` asks `eof()` first,
+    /// which throws in PHP what opening throws.
     fn get_contents(&self) -> Result<PhpString, Thrown> {
+        self.stream()?;
         self.decorated_get_contents()
     }
 
