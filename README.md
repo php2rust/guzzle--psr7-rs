@@ -109,11 +109,6 @@ Not applicable: stream tests that need `popen()`, `gzopen()`, a
 `stream_get_meta_data()` that throws or `unserialize()`, since `php_value`
 streams have none of these.
 
-The git dependencies pin an older compatibility-tools revision, so
-`Cargo.toml` patches it to the one this crate uses. A crate that depends on
-this one needs the same `[patch]` (it applies only in the workspace being
-built), or its php-value types are not this crate's.
-
 ## Checks
 
 There is no hosted CI. Run every gate locally, from any directory:
