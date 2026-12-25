@@ -25,6 +25,7 @@ use crate::diagnostic_value::escape;
 use crate::lazy_open_stream::LazyOpenStream;
 use crate::lock::lock;
 use crate::stream::Stream;
+use crate::uri_redactor::redact_user_info_in_filename;
 use crate::utils::{self, StreamSource};
 use crate::{exception, integers};
 
@@ -251,7 +252,7 @@ impl UploadedFileInterface for UploadedFile {
         if !moved {
             return Err(exception::runtime(format!(
                 "Uploaded file could not be moved to {}",
-                escape(target_path)
+                escape(&redact_user_info_in_filename(target_path, target_path))
             )));
         }
         *lock(&self.moved) = true;

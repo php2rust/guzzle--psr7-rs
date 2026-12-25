@@ -28,7 +28,8 @@ use php_value::error_handler::{E_USER_DEPRECATED, E_USER_WARNING, silence};
 use php_value::object::{StdClass, StringableObject};
 use php_value::stream::Resource;
 use php_value::stream_wrapper::{
-    Answer, StreamWrapper as UserWrapper, stream_wrapper_register, stream_wrapper_unregister,
+    Answer, NewWrapper, StreamWrapper as UserWrapper, stream_wrapper_register,
+    stream_wrapper_unregister,
 };
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use psr_http_message::{
@@ -624,8 +625,115 @@ fn test_try_fopen_escapes_filename_in_exception() {
     assert_thrown(
         utils::try_fopen(b"/path/to/does\nnot-exist", b"r"),
         "RuntimeException",
-        "Unable to open /path/to/does\\x0Anot-exist using mode r",
+        "Unable to open /path/to/does\\x0Anot-exist using mode r: fopen(/path/to/does\\x0Anot-exist): ",
     );
+}
+
+#[test]
+fn test_try_fopen_escapes_mode_in_exception() {
+    assert_thrown(
+        utils::try_fopen(b"/path/to/does/not/exist", b"r\n"),
+        "RuntimeException",
+        "Unable to open /path/to/does/not/exist using mode r\\x0A: ",
+    );
+}
+
+/// `try_fopen()` of a file of a wrapper that exists for this call only.
+fn try_fopen_with(scheme: &str, wrapper: NewWrapper, filename: &[u8]) -> Result<Resource, Thrown> {
+    stream_wrapper_register(scheme, "class@anonymous", wrapper).unwrap();
+    let result = utils::try_fopen(filename, b"r");
+    stream_wrapper_unregister(scheme).unwrap();
+    result
+}
+
+struct FailingWrapper;
+
+impl UserWrapper for FailingWrapper {
+    fn stream_open(&self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
+        Ok(false)
+    }
+}
+
+/// `userInfoFilenameProvider`.
+#[rstest]
+#[case::password(
+    "psr7-failing-a",
+    "://***@host/key?versionId=1#entry",
+    "://user:pass@host/key?versionId=1#entry"
+)]
+#[case::raw_at_sign_in_password("psr7-failing-b", "://***@host/key", "://user:p@ss@host/key")]
+#[case::raw_at_sign_and_control_byte_in_password(
+    "psr7-failing-c",
+    "://***@host/key",
+    "://user:p@s\ns@host/key"
+)]
+fn test_try_fopen_redacts_user_info_in_exception(
+    #[case] scheme: &str,
+    #[case] expected: &str,
+    #[case] filename: &str,
+) {
+    let error = try_fopen_with(
+        scheme,
+        |_| Box::new(FailingWrapper),
+        format!("{scheme}{filename}").as_bytes(),
+    )
+    .unwrap_err();
+
+    let expected = format!("{scheme}{expected}");
+    let start = format!("Unable to open {expected} using mode r: fopen({expected}): ");
+    let message = message(&error);
+    assert!(message.starts_with(&start), "{message}");
+    assert_eq!("RuntimeException", error.class);
+}
+
+/// Its `stream_open()` throws a message with the path.
+struct DenyingWrapper;
+
+impl UserWrapper for DenyingWrapper {
+    fn stream_open(&self, path: &[u8], _mode: &[u8]) -> Answer<bool> {
+        let path = String::from_utf8_lossy(path);
+        Err(exception::runtime(format!("Access denied for {path}")).into())
+    }
+}
+
+#[test]
+fn test_try_fopen_redacts_user_info_in_embedded_exception_message() {
+    assert_thrown(
+        try_fopen_with(
+            "psr7-denying",
+            |_| Box::new(DenyingWrapper),
+            b"psr7-denying://user:pass@host/key",
+        ),
+        "RuntimeException",
+        "Unable to open psr7-denying://***@host/key using mode r: Access denied for psr7-denying://***@host/key",
+    );
+}
+
+/// Its `stream_open()` raises a warning, then throws.
+struct ThrowingWrapper;
+
+impl UserWrapper for ThrowingWrapper {
+    fn stream_open(&self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
+        trigger_error("warning", E_USER_WARNING);
+        Err(Thrown::new("LogicException", "exception", 0).into())
+    }
+}
+
+#[test]
+fn test_try_fopen_prefers_exception_over_warning_raised_while_opening() {
+    let error = try_fopen_with(
+        "psr7-throwing",
+        |_| Box::new(ThrowingWrapper),
+        b"psr7-throwing://host/key",
+    )
+    .unwrap_err();
+
+    assert_eq!("RuntimeException", error.class);
+    assert_eq!(
+        "Unable to open psr7-throwing://host/key using mode r: exception",
+        message(&error)
+    );
+    assert_eq!("LogicException", error.previous.unwrap().class);
 }
 
 #[test]

@@ -19,7 +19,7 @@ they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
 
-An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.6.1, the PSR-7 message, stream and URI implementation. The upstream revision is pinned in `parity/packages.tsv`; `parity/classes/` lists every upstream file and whether it is ported yet.
+An unofficial Rust port of [guzzlehttp/psr7](https://github.com/guzzle/psr7) 3.7.0, the PSR-7 message, stream and URI implementation. The upstream revision is pinned in `parity/packages.tsv`; `parity/classes/` lists every upstream file and whether it is ported yet.
 
 ## Status
 

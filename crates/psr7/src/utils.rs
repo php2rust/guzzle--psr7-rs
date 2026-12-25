@@ -28,7 +28,8 @@ use crate::exception::{self, TIMEOUT_EXCEPTION};
 use crate::pump_stream::{PumpSource, PumpStream};
 use crate::stream::Stream;
 use crate::uri::{self, Uri};
-use crate::{integers, stream_timeout, uri_redactor};
+use crate::uri_redactor::{self, redact_user_info_in_filename};
+use crate::{integers, stream_timeout};
 
 /// `Utils::asciiToLower($string)`: ASCII letters only, whatever the
 /// locale.
@@ -389,12 +390,13 @@ fn failures() -> ErrorScope {
 }
 
 /// `Utils::tryFopen($filename, $mode)`: `fopen()`, with a failure or a
-/// warning as a `RuntimeException`.
+/// warning as a `RuntimeException`, whose message hides the user info of
+/// the filename.
 pub fn try_fopen(filename: &[u8], mode: &[u8]) -> Result<Resource, Thrown> {
     let failed = |reason: &[u8]| {
         exception::concat(&[
             b"Unable to open ",
-            escape(filename).as_bytes(),
+            escape(&redact_user_info_in_filename(filename, filename)).as_bytes(),
             b" using mode ",
             escape(mode).as_bytes(),
             b": ",
@@ -410,12 +412,13 @@ pub fn try_fopen(filename: &[u8], mode: &[u8]) -> Result<Resource, Thrown> {
             exception::runtime(failed(unsupported.0.as_bytes()))
         }
         StreamError::Thrown(e) => {
-            exception::with_previous("RuntimeException", failed(e.message.as_bytes()), e)
+            let error = redact_user_info_in_filename(e.message.as_bytes(), filename);
+            exception::with_previous("RuntimeException", failed(&error), e)
         }
     })?;
     if let Some(error) = scope.get_error() {
         return Err(exception::runtime(failed(
-            escape(error.as_bytes()).as_bytes(),
+            escape(&redact_user_info_in_filename(error.as_bytes(), filename)).as_bytes(),
         )));
     }
     handle.ok_or_else(|| exception::runtime(failed(b"fopen() failed")))

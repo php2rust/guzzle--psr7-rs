@@ -13,6 +13,7 @@ use php_value::stream::Resource;
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
+use crate::exception::TIMEOUT_EXCEPTION;
 use crate::fn_stream::{FnMethods, FnStream};
 use crate::lock::lock;
 use crate::non_serializable_stream_trait::NonSerializableStreamTrait;
@@ -194,13 +195,9 @@ impl StreamInterface for CachingStream {
             // Read the remote stream until the byte is cached, or its end.
             while diff > 0 && !self.remote_stream.eof() {
                 let previous_size = self.stream.get_size();
-                let previous_skip_read_bytes = lock(&self.state).skip_read_bytes;
                 let data = self.read(diff)?;
                 let current_size = self.stream.get_size();
-                if data.as_bytes().is_empty()
-                    && current_size == previous_size
-                    && lock(&self.state).skip_read_bytes == previous_skip_read_bytes
-                {
+                if data.as_bytes().is_empty() && current_size == previous_size {
                     break;
                 }
                 diff = byte - current_size.unwrap_or(0);
@@ -235,6 +232,9 @@ impl StreamInterface for CachingStream {
 
     /// Reads from the cache, then from the remote stream, caching what
     /// it gives.
+    ///
+    /// A timeout after some cached bytes were read returns those bytes, and
+    /// the next read waits on the remote stream again.
     fn read(&self, length: i64) -> Result<PhpString, Thrown> {
         if length < 0 {
             return Err(exception::runtime("Length parameter cannot be negative"));
@@ -243,24 +243,35 @@ impl StreamInterface for CachingStream {
         let mut data = data.as_bytes().to_vec();
         let remaining = length - int(data.len());
         if remaining != 0 {
-            let skip_read_bytes = lock(&self.state).skip_read_bytes;
-            let remote_data = stream_timeout::read(
-                &*self.remote_stream,
-                integers::add(remaining, skip_read_bytes)?,
-                "Unable to read from stream: timed out",
-            )?;
-            let mut remote_data = remote_data.as_bytes();
-            if skip_read_bytes != 0 {
-                let len = int(remote_data.len());
+            // An empty result for skipped bytes alone would stop callers
+            // early.
+            let remote_data = loop {
+                let skip_read_bytes = lock(&self.state).skip_read_bytes;
+                let remote_data = match stream_timeout::read(
+                    &*self.remote_stream,
+                    integers::add(remaining, skip_read_bytes)?,
+                    "Unable to read from stream: timed out",
+                ) {
+                    Err(e) if !data.is_empty() && exception::instance_of(&e, TIMEOUT_EXCEPTION) => {
+                        return Ok(PhpString::from(data));
+                    }
+                    remote_data => remote_data?,
+                };
+                let remote_data = remote_data.as_bytes();
+                let len = remote_data.len();
                 let skip = usize::try_from(skip_read_bytes)
                     .unwrap_or(usize::MAX)
-                    .min(remote_data.len());
-                remote_data = &remote_data[skip..];
-                lock(&self.state).skip_read_bytes = (skip_read_bytes - len).max(0);
-            }
-            data.extend_from_slice(remote_data);
+                    .min(len);
+                if skip_read_bytes != 0 {
+                    lock(&self.state).skip_read_bytes = (skip_read_bytes - int(len)).max(0);
+                }
+                if !data.is_empty() || skip < len || len == 0 {
+                    break remote_data[skip..].to_vec();
+                }
+            };
+            data.extend_from_slice(&remote_data);
             // A short cache write would corrupt later replays.
-            if self.stream.write(remote_data)? != int(remote_data.len()) {
+            if self.stream.write(&remote_data)? != int(remote_data.len()) {
                 return Err(exception::runtime(
                     "Unable to cache the entire read from the remote stream",
                 ));

@@ -271,6 +271,26 @@ fn test_constructor_does_not_raise_exception_for_invalid_stream_when_error_statu
     }
 }
 
+/// The port renames only local files, so the target needs no wrapper whose
+/// `rename()` fails.
+#[test]
+fn test_move_to_redacts_user_info_in_exception() {
+    let uploaded_file = UploadedFile::new(
+        StreamSource::from("psr7-upload://host/from"),
+        Some(0),
+        UPLOAD_ERR_OK,
+        None,
+        None,
+    )
+    .unwrap();
+
+    assert_thrown(
+        uploaded_file.move_to(b"psr7-upload://user:pass@host/to?versionId=1"),
+        "RuntimeException",
+        "Uploaded file could not be moved to psr7-upload://***@host/to?versionId=1",
+    );
+}
+
 #[test]
 fn test_move_to_raises_exception_when_error_status_present() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");

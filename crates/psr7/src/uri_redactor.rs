@@ -28,6 +28,47 @@ pub fn redact_user_info_in_string(subject: &[u8], uri: &[u8]) -> Vec<u8> {
     )
 }
 
+/// `UriRedactor::redactUserInfoInFilename($subject, $filename)`: `$subject`
+/// with the user info of a stream filename replaced by `***`.
+///
+/// It is replaced wherever it appears, including as PHP prints the filename
+/// in its own messages, where it is masked only up to the first `@`.
+///
+/// A filename carries user info when it starts with a scheme of two or more
+/// characters, `://`, and a non-empty authority. Any other filename leaves
+/// the subject unchanged. This errs on the side of masking: a relative path
+/// that follows a scheme and `://` is read as an authority, a filename that
+/// does not parse is redacted from its scheme to its last `@`, and the user
+/// info is replaced everywhere in the subject, not only in the authority. A
+/// URL nested in the filename of another wrapper, such as a `php://filter`
+/// resource, is not redacted.
+pub fn redact_user_info_in_filename(subject: &[u8], filename: &[u8]) -> Vec<u8> {
+    if !has_scheme_and_authority(filename) {
+        return subject.to_vec();
+    }
+    let Some(needle) = needle(filename) else {
+        return subject.to_vec();
+    };
+    let at = find(&needle, b"@").unwrap_or(0);
+    // PHP writes up to three dots over the user info before its first "@".
+    let mut masked = vec![b'.'; at.min(3)];
+    masked.extend_from_slice(&needle[at..]);
+    replace_all(&replace_all(subject, &needle, b"***@"), &masked, b"***@")
+}
+
+/// `preg_match('%\A[A-Za-z0-9+.-]{2,}://[^/?#]%', $filename) !== 0`. PHP
+/// reads a one-letter scheme as a Windows drive letter.
+fn has_scheme_and_authority(filename: &[u8]) -> bool {
+    let scheme = filename
+        .iter()
+        .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'.' | b'-'))
+        .count();
+    scheme >= 2
+        && filename[scheme..]
+            .strip_prefix(b"://")
+            .is_some_and(|rest| authority_end(rest) > 0)
+}
+
 /// `str_replace($search, $replace, $subject)`.
 fn replace_all(subject: &[u8], search: &[u8], replace: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(subject.len());
