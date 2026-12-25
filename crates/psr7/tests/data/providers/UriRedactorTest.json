@@ -87,6 +87,184 @@
             ]
         }
     ],
+    "redactUserInfoInFilenameProvider": [
+        {
+            "name": "url",
+            "args": [
+                "ftp://***@localhost/file",
+                "ftp://user:pass@localhost/file",
+                "ftp://user:pass@localhost/file"
+            ]
+        },
+        {
+            "name": "url embedded in an error",
+            "args": [
+                "Unable to copy /tmp/a@b to ftp://***@localhost/file",
+                "Unable to copy /tmp/a@b to ftp://user:pass@localhost/file",
+                "ftp://user:pass@localhost/file"
+            ]
+        },
+        {
+            "name": "username only",
+            "args": [
+                "ftp://***@localhost/file",
+                "ftp://token@localhost/file",
+                "ftp://token@localhost/file"
+            ]
+        },
+        {
+            "name": "raw at sign in credentials",
+            "args": [
+                "ftp://***@localhost/file",
+                "ftp://user:p@ss@localhost/file",
+                "ftp://user:p@ss@localhost/file"
+            ]
+        },
+        {
+            "name": "url as php masks it",
+            "args": [
+                "fopen(ftp://***@localhost/file)",
+                "fopen(ftp://...@localhost/file)",
+                "ftp://user:pass@localhost/file"
+            ]
+        },
+        {
+            "name": "short userinfo as php masks it",
+            "args": [
+                "fopen(ftp://***@localhost/file)",
+                "fopen(ftp://..@localhost/file)",
+                "ftp://ab@localhost/file"
+            ]
+        },
+        {
+            "name": "raw at sign in credentials as php masks it",
+            "args": [
+                "fopen(ftp://***@localhost/file)",
+                "fopen(ftp://...@ss@localhost/file)",
+                "ftp://user:p@ss@localhost/file"
+            ]
+        },
+        {
+            "name": "uppercase scheme",
+            "args": [
+                "FTP://***@localhost/file",
+                "FTP://user:pass@localhost/file",
+                "FTP://user:pass@localhost/file"
+            ]
+        },
+        {
+            "name": "scheme with punctuation",
+            "args": [
+                "ssh2.sftp://***@localhost/file",
+                "ssh2.sftp://user:pass@localhost/file",
+                "ssh2.sftp://user:pass@localhost/file"
+            ]
+        },
+        {
+            "name": "query and fragment",
+            "args": [
+                "s3://***@bucket/key?versionId=1#entry",
+                "s3://key:secret@bucket/key?versionId=1#entry",
+                "s3://key:secret@bucket/key?versionId=1#entry"
+            ]
+        },
+        {
+            "name": "at sign only past the authority",
+            "args": [
+                "Unable to open s3://bucket/a@b?c=d@e#f@g",
+                "Unable to open s3://bucket/a@b?c=d@e#f@g",
+                "s3://bucket/a@b?c=d@e#f@g"
+            ]
+        },
+        {
+            "name": "empty authority",
+            "args": [
+                "s3://?c=d@e",
+                "s3://?c=d@e",
+                "s3://?c=d@e"
+            ]
+        },
+        {
+            "name": "authority that does not parse",
+            "args": [
+                "ftp://***@b",
+                "ftp://localhost:99999999/a@b",
+                "ftp://localhost:99999999/a@b"
+            ]
+        },
+        {
+            "name": "absolute path",
+            "args": [
+                "/tmp/a@b?c#d",
+                "/tmp/a@b?c#d",
+                "/tmp/a@b?c#d"
+            ]
+        },
+        {
+            "name": "relative path",
+            "args": [
+                "Unable to open a@b.txt",
+                "Unable to open a@b.txt",
+                "a@b.txt"
+            ]
+        },
+        {
+            "name": "relative path before a scheme",
+            "args": [
+                "a@b/cd://e",
+                "a@b/cd://e",
+                "a@b/cd://e"
+            ]
+        },
+        {
+            "name": "windows path",
+            "args": [
+                "C:\\dir\\a@b.txt",
+                "C:\\dir\\a@b.txt",
+                "C:\\dir\\a@b.txt"
+            ]
+        },
+        {
+            "name": "windows path with forward slashes",
+            "args": [
+                "C://a@b.txt",
+                "C://a@b.txt",
+                "C://a@b.txt"
+            ]
+        },
+        {
+            "name": "file url",
+            "args": [
+                "file:///a@b?c#d",
+                "file:///a@b?c#d",
+                "file:///a@b?c#d"
+            ]
+        },
+        {
+            "name": "local path after a scheme",
+            "args": [
+                "zip:///a@b.zip#entry",
+                "zip:///a@b.zip#entry",
+                "zip:///a@b.zip#entry"
+            ]
+        },
+        {
+            "name": "php filter",
+            "args": [
+                "php://filter/read=string.rot13/resource=a@b.txt",
+                "php://filter/read=string.rot13/resource=a@b.txt",
+                "php://filter/read=string.rot13/resource=a@b.txt"
+            ]
+        },
+        {
+            "name": "data uri",
+            "args": [
+                "data:text/plain,a@b",
+                "data:text/plain,a@b",
+                "data:text/plain,a@b"
+            ]
+        }
+    ],
     "redactUserInfoInStringProvider": [
         {
             "name": "full uri embedded",

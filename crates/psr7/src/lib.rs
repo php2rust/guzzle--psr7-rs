@@ -1,4 +1,4 @@
-//! Port of guzzlehttp/psr7 3.6.1: PSR-7 message, URI and stream
+//! Port of guzzlehttp/psr7 3.7.0: PSR-7 message, URI and stream
 //! implementations, with the RFC 3986, 9110 and 9112 checks they use.
 //!
 //! Every class of the package is here (see `parity/classes/`). Byte

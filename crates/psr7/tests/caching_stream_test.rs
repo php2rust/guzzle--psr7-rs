@@ -10,7 +10,7 @@
 //! Upstream: guzzlehttp/psr7 tests/CachingStreamTest.php
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use guzzle_psr7::caching_stream::CachingStream;
@@ -263,6 +263,46 @@ fn test_read_throws_timeout_when_remote_exception_times_out() {
 }
 
 #[test]
+fn test_read_returns_cached_bytes_read_before_remote_stream_times_out() {
+    let reads = Arc::new(Mutex::new(VecDeque::from(["abc", "", "", "def"])));
+    let timed_out = Arc::new(AtomicBool::new(false));
+    let (left, set_timed_out) = (reads.clone(), timed_out.clone());
+    let remote = FnStream::new(
+        FnMethods::new()
+            .read(move |_| {
+                let data = reads.lock().unwrap().pop_front().unwrap();
+                set_timed_out.store(data.is_empty(), Ordering::SeqCst);
+                Ok(PhpString::from(data))
+            })
+            .get_metadata(move |key| {
+                Ok(if key == Some(b"timed_out".as_slice()) {
+                    Value::Bool(timed_out.load(Ordering::SeqCst))
+                } else {
+                    Value::Null
+                })
+            })
+            .eof(move || Ok(left.lock().unwrap().is_empty())),
+    );
+    let stream = CachingStream::new(remote, None).unwrap();
+
+    assert_eq!(b"abc", stream.read(3).unwrap().as_bytes());
+    stream.seek(1, Whence::Set).unwrap();
+
+    assert_eq!(b"bc", stream.read(5).unwrap().as_bytes());
+    assert_eq!(3, stream.tell().unwrap());
+
+    assert_thrown(
+        stream.read(5),
+        TIMEOUT_EXCEPTION,
+        "Unable to read from stream: timed out",
+    );
+
+    assert_eq!(b"def", stream.read(5).unwrap().as_bytes());
+    assert_eq!(6, stream.tell().unwrap());
+    assert!(stream.eof());
+}
+
+#[test]
 fn test_read_throws_when_cache_target_does_not_persist_entire_write() {
     let lossy_cache: PsrStream = FnStream::decorate(
         &stream_for(""),
@@ -274,6 +314,31 @@ fn test_read_throws_when_cache_target_does_not_persist_entire_write() {
         "RuntimeException",
         "Unable to cache the entire read from the remote stream",
     );
+}
+
+#[test]
+fn test_read_continues_when_remote_read_only_satisfies_skipped_bytes() {
+    let chunks = Arc::new(Mutex::new(VecDeque::from(["a", "b", "cd", "ef"])));
+    let left = chunks.clone();
+    let remote = FnStream::new(
+        FnMethods::new()
+            .read(move |_| {
+                Ok(PhpString::from(
+                    chunks.lock().unwrap().pop_front().unwrap_or(""),
+                ))
+            })
+            .eof(move || Ok(left.lock().unwrap().is_empty()))
+            .tell(|| Ok(0))
+            .close(|| Ok(())),
+    );
+    let stream = CachingStream::new(remote, None).unwrap();
+
+    assert_eq!(3, stream.write(b"XYZ").unwrap());
+    assert_eq!(b"d", stream.read(3).unwrap().as_bytes());
+    assert_eq!(b"ef", stream.get_contents().unwrap().as_bytes());
+    stream.seek(0, Whence::Set).unwrap();
+    assert_eq!(b"XYZdef", stream.read(6).unwrap().as_bytes());
+    stream.close();
 }
 
 #[test]
@@ -300,8 +365,8 @@ fn test_seek_stops_when_remote_read_makes_no_progress() {
 }
 
 #[test]
-fn test_seek_continues_when_remote_read_only_satisfies_skipped_bytes() {
-    let chunks = Mutex::new(VecDeque::from(["ab", "cd"]));
+fn test_seek_stops_when_remote_stalls_after_skipped_bytes() {
+    let chunks = Mutex::new(VecDeque::from(["ab", "", "cd"]));
     let remote = FnStream::new(
         FnMethods::new()
             .read(move |_| {
@@ -318,7 +383,9 @@ fn test_seek_continues_when_remote_read_only_satisfies_skipped_bytes() {
 
     assert_eq!(2, stream.write(b"XX").unwrap());
     stream.seek(4, Whence::Set).unwrap();
+    assert_eq!(2, stream.tell().unwrap());
 
+    stream.seek(4, Whence::Set).unwrap();
     assert_eq!(4, stream.tell().unwrap());
     stream.seek(0, Whence::Set).unwrap();
     assert_eq!(b"XXcd", stream.read(4).unwrap().as_bytes());
@@ -545,4 +612,12 @@ fn test_rejected_seek_end_with_unknown_size_does_not_move_cursor() {
 
     assert_eq!(2, cached.tell().unwrap());
     assert_eq!(b"sting", cached.read(5).unwrap().as_bytes());
+}
+
+#[test]
+fn test_write_past_end_of_remote_stream_skips_all_remote_bytes() {
+    let f = Fixture::new();
+    f.body.write(b"overwritten").unwrap();
+    f.body.seek(0, Whence::Set).unwrap();
+    assert_eq!(b"overwritten", f.body.to_php_string().as_bytes());
 }

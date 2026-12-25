@@ -45,6 +45,18 @@ fn test_redact_user_info_in_string() {
 }
 
 #[test]
+fn test_redact_user_info_in_filename() {
+    for case in provider(CLASS, "redactUserInfoInFilenameProvider") {
+        assert_eq!(
+            case.bytes(0),
+            uri_redactor::redact_user_info_in_filename(&case.bytes(1), &case.bytes(2)),
+            "{}",
+            case.name
+        );
+    }
+}
+
+#[test]
 fn test_redact_uri_for_message() {
     for case in provider(CLASS, "redactUriForMessageProvider") {
         let uri = Uri::new(&case.bytes(1)).unwrap();
