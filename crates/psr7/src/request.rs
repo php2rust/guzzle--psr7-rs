@@ -4,7 +4,7 @@
 
 use std::sync;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, Headers, MessageInterface, RequestInterface, Stream as PsrStream, Uri as PsrUri,
 };
@@ -94,50 +94,6 @@ impl Request {
                 .set_body(utils::stream_for(body, &PhpArray::new())?);
         }
         Ok(request)
-    }
-
-    /// `withProtocolVersion($version)`, with the check that can throw.
-    pub fn try_with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
-        Ok(self
-            .message
-            .with_protocol_version(version)?
-            .map_or_else(|| self.clone(), |message| self.with_message(message)))
-    }
-
-    /// `withRequestTarget($requestTarget)`, with the check that can throw.
-    pub fn try_with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
-        assert_request_target(request_target)?;
-        Ok(Self {
-            target: Some(PhpString::from(request_target)),
-            ..self.clone()
-        })
-    }
-
-    /// `withUri($uri, $preserveHost)`, with the checks that can throw.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "URI identity is Arc identity (psr_http_message::Uri)"
-    )]
-    pub fn try_with_uri(&self, uri: PsrUri, preserve_host: bool) -> Result<Self, Thrown> {
-        let same_uri = sync::Arc::ptr_eq(&uri, &self.uri);
-        if !same_uri && self.target.is_none() {
-            request_target_from_uri(&uri)?;
-        }
-        let current_host = self.message.header_line(b"Host");
-        let host = if !preserve_host || current_host.as_bytes().is_empty() {
-            host_from_uri(&uri)?
-        } else {
-            None
-        };
-        if same_uri && host.as_ref().is_none_or(|h| *h == current_host.as_bytes()) {
-            return Ok(self.clone());
-        }
-        let mut new = self.clone();
-        new.uri = uri;
-        if let Some(host) = host {
-            new.message.set_host_header(&host);
-        }
-        Ok(new)
     }
 
     /// `withHeader($name, $value)` with any PHP value: a string or an
@@ -245,11 +201,11 @@ impl MessageInterface for Request {
         self.message.protocol_version()
     }
 
-    /// An invalid version, which upstream throws for, leaves the request
-    /// as it is; [`Request::try_with_protocol_version`] reports it.
-    fn with_protocol_version(&self, version: &[u8]) -> Self {
-        self.try_with_protocol_version(version)
-            .unwrap_or_else(|_| self.clone())
+    fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
+        Ok(self
+            .message
+            .with_protocol_version(version)?
+            .map_or_else(|| self.clone(), |message| self.with_message(message)))
     }
 
     fn get_headers(&self) -> Headers {
@@ -308,11 +264,12 @@ impl RequestInterface for Request {
         })
     }
 
-    /// An invalid target, which upstream throws for, leaves the request
-    /// as it is; [`Request::try_with_request_target`] reports it.
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        self.try_with_request_target(request_target)
-            .unwrap_or_else(|_| self.clone())
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        assert_request_target(request_target)?;
+        Ok(Self {
+            target: Some(PhpString::from(request_target)),
+            ..self.clone()
+        })
     }
 
     fn get_method(&self) -> PhpString {
@@ -331,11 +288,29 @@ impl RequestInterface for Request {
         self.uri.clone()
     }
 
-    /// A URI whose request target or host is invalid, which upstream
-    /// throws for, leaves the request as it is; [`Request::try_with_uri`]
-    /// reports it.
-    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Self {
-        self.try_with_uri(uri, preserve_host)
-            .unwrap_or_else(|_| self.clone())
+    #[expect(
+        clippy::disallowed_types,
+        reason = "URI identity is Arc identity (psr_http_message::Uri)"
+    )]
+    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Result<Self, Thrown> {
+        let same_uri = sync::Arc::ptr_eq(&uri, &self.uri);
+        if !same_uri && self.target.is_none() {
+            request_target_from_uri(&uri)?;
+        }
+        let current_host = self.message.header_line(b"Host");
+        let host = if !preserve_host || current_host.as_bytes().is_empty() {
+            host_from_uri(&uri)?
+        } else {
+            None
+        };
+        if same_uri && host.as_ref().is_none_or(|h| *h == current_host.as_bytes()) {
+            return Ok(self.clone());
+        }
+        let mut new = self.clone();
+        new.uri = uri;
+        if let Some(host) = host {
+            new.message.set_host_header(&host);
+        }
+        Ok(new)
     }
 }

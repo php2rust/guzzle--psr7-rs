@@ -18,10 +18,10 @@
 use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
-use php_value::error_handler::{
+use php2rs_compatibility_tools::value::error_handler::{
     E_ALL, Error, Handler, error_reporting, restore_error_handler, set_error_handler,
 };
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use crate::exception;
 

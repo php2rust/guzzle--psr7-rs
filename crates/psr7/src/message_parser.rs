@@ -11,9 +11,9 @@
 use std::str;
 use std::sync::LazyLock;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use php2rust_regex::{Groups, Pcre, PcreError};
-use psr_http_message::Uri as PsrUri;
+use php2rs_compatibility_tools::regex::{Groups, Pcre, PcreError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use psr_http_message::{RequestInterface, Uri as PsrUri};
 use symfony_deprecation_contracts::{Deprecation, with_handler};
 
 use crate::request::Request;
@@ -341,16 +341,16 @@ pub fn parse_request(message: &[u8]) -> Result<Request, Thrown> {
     }
     if let Some(uri) = parse_absolute_form_request_target(target)? {
         return Request::new(method, uri, &data.headers, body(), version)?
-            .try_with_request_target(target);
+            .with_request_target(target);
     }
     if rfc9112::is_asterisk_form_request_target(method, target) {
         let uri = create_uri(&parse_request_authority_uri(&data.headers)?)?;
         return Request::new(method, uri, &data.headers, body(), version)?
-            .try_with_request_target(target);
+            .with_request_target(target);
     }
     if let Some(uri) = parse_connect_authority_form_request_target(method, target)? {
         return Request::new(method, uri, &data.headers, body(), version)?
-            .try_with_request_target(target);
+            .with_request_target(target);
     }
     Err(exception::invalid_argument("Invalid request string"))
 }

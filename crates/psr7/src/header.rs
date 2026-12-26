@@ -5,8 +5,8 @@
 
 use std::sync::LazyLock;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use php2rust_regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 use crate::exception;
 

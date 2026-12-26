@@ -9,10 +9,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::utils::{self, StreamSource};
-use guzzle_psr7::{Response, exception};
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::utils::{self, StreamSource};
+use php2rs_guzzle_psr7::{Response, exception};
 use psr_http_message::{
     HeaderValue, MessageInterface, ResponseInterface, Stream as PsrStream, StreamInterface, Whence,
 };
@@ -97,7 +97,7 @@ fn test_default_constructor() {
     assert_eq!("1.1", t(&r.get_protocol_version()));
     assert_eq!("OK", t(&r.get_reason_phrase()));
     assert_eq!(expected(&[]), headers_of(&r));
-    assert_eq!("", t(&r.get_body().to_php_string()));
+    assert_eq!("", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
@@ -115,17 +115,17 @@ pub struct ToStringSpy {
 }
 
 impl StreamInterface for ToStringSpy {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         *self.read.lock().unwrap() = true;
-        PhpString::default()
+        Ok(PhpString::default())
     }
-    fn close(&self) {
-        self.inner.close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.inner.close()
     }
     fn detach(&self) -> Option<Resource> {
         self.inner.detach()
     }
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.inner.get_size()
     }
     fn tell(&self) -> Result<i64, Thrown> {
@@ -197,7 +197,10 @@ fn test_can_construct_with_headers_as_array() {
 
 #[test]
 fn test_can_construct_with_body() {
-    assert_eq!("baz", t(&with_body("baz").get_body().to_php_string()));
+    assert_eq!(
+        "baz",
+        t(&with_body("baz").get_body().to_php_string().unwrap())
+    );
 }
 
 #[test]
@@ -210,12 +213,12 @@ fn test_null_body() {
         None,
     )
     .unwrap();
-    assert_eq!("", t(&r.get_body().to_php_string()));
+    assert_eq!("", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
 fn test_falsey_body() {
-    assert_eq!("0", t(&with_body("0").get_body().to_php_string()));
+    assert_eq!("0", t(&with_body("0").get_body().to_php_string().unwrap()));
 }
 
 #[test]
@@ -278,16 +281,14 @@ fn test_with_status_code_and_reason() {
 
 #[test]
 fn test_with_protocol_version() {
-    let r = Response::ok().with_protocol_version(b"1000");
+    let r = Response::ok().with_protocol_version(b"1000").unwrap();
     assert_eq!("1000", t(&r.get_protocol_version()));
 }
 
 #[test]
 fn test_with_protocol_version_rejects_invalid_version() {
     for case in provider(CLASS, "invalidProtocolVersionProvider") {
-        let error = Response::ok()
-            .try_with_protocol_version(&case.bytes(0))
-            .err();
+        let error = Response::ok().with_protocol_version(&case.bytes(0)).err();
         assert!(error.is_some_and(|e| exception::instance_of(&e, INVALID_ARGUMENT)));
     }
 }
@@ -303,14 +304,14 @@ fn test_with_status_rejects_invalid_reason_phrase() {
 #[test]
 fn test_same_instance_when_same_protocol() {
     let r = Response::ok();
-    assert_same_response(&r, &r.with_protocol_version(b"1.1"));
+    assert_same_response(&r, &r.with_protocol_version(b"1.1").unwrap());
 }
 
 #[test]
 fn test_with_body() {
     let b = utils::stream_for(StreamSource::from("0"), &PhpArray::new()).unwrap();
     let r = Response::ok().with_body(b).unwrap();
-    assert_eq!("0", t(&r.get_body().to_php_string()));
+    assert_eq!("0", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]

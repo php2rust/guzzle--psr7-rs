@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{HeaderValue, Headers, Stream as PsrStream};
 
 use crate::buffer_stream::BufferStream;

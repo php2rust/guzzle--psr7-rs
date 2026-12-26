@@ -1,20 +1,14 @@
 //! Port of HttpFactory.php: the PSR-17 factories for this package's
 //! requests, responses, server requests, streams, uploaded files and URIs.
 //!
-//! `createResponse()`, `createStream()` and `createStreamFromResource()`
-//! can throw upstream (an invalid status code; a stream that cannot be
-//! made), but psr-http-factory's `ResponseFactoryInterface` and
-//! `StreamFactoryInterface` give those methods no error: `HttpFactory`
-//! has them as its own methods, which return the error, and does not
-//! implement those two traits.
-//!
 //! Upstream: guzzlehttp/psr7 src/HttpFactory.php
 
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_factory::{
-    RequestFactoryInterface, ServerRequestFactoryInterface, UploadedFileFactoryInterface,
-    UriArg as FactoryUriArg, UriFactoryInterface,
+    RequestFactoryInterface, ResponseFactoryInterface, ServerRequestFactoryInterface,
+    StreamFactoryInterface, UploadedFileFactoryInterface, UriArg as FactoryUriArg,
+    UriFactoryInterface,
 };
 use psr_http_message::{Stream as PsrStream, UploadedFile as PsrUploadedFile, Uri as PsrUri};
 use symfony_deprecation_contracts::{Deprecation, with_handler};
@@ -32,11 +26,6 @@ use crate::{exception, integers};
 #[derive(Debug, Clone, Copy, Default)]
 pub struct HttpFactory;
 
-#[expect(
-    clippy::unused_self,
-    clippy::trivially_copy_pass_by_ref,
-    reason = "upstream's factory methods are instance methods"
-)]
 impl HttpFactory {
     /// `GuzzleHttp\Psr7\HttpFactory`.
     pub const CLASS: &'static str = "GuzzleHttp\\Psr7\\HttpFactory";
@@ -45,24 +34,27 @@ impl HttpFactory {
     pub const fn new() -> Self {
         Self
     }
+}
 
-    /// `createResponse($code, $reasonPhrase)`.
-    pub fn create_response(&self, code: i64, reason_phrase: &[u8]) -> Result<Response, Thrown> {
+impl ResponseFactoryInterface for HttpFactory {
+    type Response = Response;
+
+    fn create_response(&self, code: i64, reason_phrase: Option<&[u8]>) -> Result<Response, Thrown> {
+        let reason_phrase = reason_phrase.unwrap_or_default();
         Response::new(code, &PhpArray::new(), None, b"1.1", Some(reason_phrase))
     }
+}
 
-    /// `createStream($content)`.
-    pub fn create_stream(&self, content: &[u8]) -> Result<PsrStream, Thrown> {
+impl StreamFactoryInterface for HttpFactory {
+    fn create_stream(&self, content: &[u8]) -> Result<PsrStream, Thrown> {
         utils::stream_for(StreamSource::from(content), &PhpArray::new())
     }
 
-    /// `createStreamFromResource($resource)`.
-    pub fn create_stream_from_resource(&self, resource: Resource) -> Result<PsrStream, Thrown> {
+    fn create_stream_from_resource(&self, resource: Resource) -> Result<PsrStream, Thrown> {
         utils::stream_for(StreamSource::from(resource), &PhpArray::new())
     }
 
-    /// `createStreamFromFile($file, $mode)`.
-    pub fn create_stream_from_file(&self, file: &[u8], mode: &[u8]) -> Result<PsrStream, Thrown> {
+    fn create_stream_from_file(&self, file: &[u8], mode: &[u8]) -> Result<PsrStream, Thrown> {
         let resource = match utils::try_fopen(file, mode) {
             Ok(resource) => resource,
             Err(e) if exception::instance_of(&e, "RuntimeException") => {
@@ -157,7 +149,10 @@ impl UploadedFileFactoryInterface for HttpFactory {
         client_filename: Option<&[u8]>,
         client_media_type: Option<&[u8]>,
     ) -> Result<PsrUploadedFile, Thrown> {
-        let size = size.or_else(|| stream.get_size());
+        let size = match size {
+            Some(size) => Some(size),
+            None => stream.get_size()?,
+        };
         let size = integers::assert_optional_non_negative_size(
             &size.map_or(Value::Null, Value::Int),
             "Uploaded file size",

@@ -12,12 +12,12 @@ use std::io::{self, BufRead as _, BufReader, Read as _, Write as _};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::thread;
 
-use guzzle_psr7::server_request::{Globals, ServerRequest};
-use php_value::{Key, PhpArray, PhpString, Value, json};
-use php2rust_curl::constants::{
+use php2rs_compatibility_tools::curl::constants::{
     CURLOPT_HTTPHEADER, CURLOPT_POST, CURLOPT_POSTFIELDS, CURLOPT_RETURNTRANSFER, CURLOPT_URL,
 };
-use php2rust_curl::{curl_exec, curl_init, curl_setopt};
+use php2rs_compatibility_tools::curl::{curl_exec, curl_init, curl_setopt};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, json};
+use php2rs_guzzle_psr7::server_request::{Globals, ServerRequest};
 use psr_http_message::{MessageInterface, RequestInterface};
 
 /// server.php: the request from the superglobals, as JSON.
@@ -32,7 +32,10 @@ fn server_php(globals: &Globals) -> String {
     output.insert("method", Value::String(request.get_method()));
     output.insert("uri", Value::String(request.get_uri().to_php_string()));
     output.insert("headers", Value::Array(headers));
-    output.insert("body", Value::String(request.get_body().to_php_string()));
+    output.insert(
+        "body",
+        Value::String(request.get_body().to_php_string().unwrap()),
+    );
     let encoded = json::encode(&Value::Array(output), 0, 512).unwrap();
     encoded.json.unwrap()
 }

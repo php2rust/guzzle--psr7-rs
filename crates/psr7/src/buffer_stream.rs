@@ -5,8 +5,8 @@
 use std::mem;
 use std::sync::Mutex;
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{StreamInterface, Whence};
 
 use crate::lock::lock;
@@ -41,6 +41,11 @@ impl BufferStream {
         }
     }
 
+    /// `$this->buffer = ''`.
+    pub(crate) fn clear(&self) {
+        lock(&self.buffer).clear();
+    }
+
     /// `strlen($this->buffer)`.
     fn len(&self) -> usize {
         lock(&self.buffer).len()
@@ -57,21 +62,26 @@ impl NonSerializableStreamTrait for BufferStream {
 }
 
 impl StreamInterface for BufferStream {
-    fn to_php_string(&self) -> PhpString {
-        self.get_contents().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.get_contents()
     }
 
-    fn close(&self) {
-        lock(&self.buffer).clear();
+    fn close(&self) -> Result<(), Thrown> {
+        self.clear();
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.clear();
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
-        Some(int(self.len()))
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Ok(None)
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(Some(int(self.len())))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

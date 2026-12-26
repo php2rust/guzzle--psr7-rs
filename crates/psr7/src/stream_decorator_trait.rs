@@ -8,8 +8,8 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/StreamDecoratorTrait.php
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::diagnostic_value::escape;
@@ -62,10 +62,8 @@ pub trait StreamDecoratorTrait {
     }
 
     /// `close()`.
-    fn decorated_close(&self) {
-        if let Ok(stream) = self.stream() {
-            stream.close();
-        }
+    fn decorated_close(&self) -> Result<(), Thrown> {
+        self.stream()?.close()
     }
 
     /// `getMetadata($key)`.
@@ -81,9 +79,15 @@ pub trait StreamDecoratorTrait {
         self.stream().ok()?.detach()
     }
 
+    /// `(clone $this)->detach()`: a copy shares the decorated stream, so
+    /// that stream is detached.
+    fn decorated_detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Ok(self.stream()?.detach())
+    }
+
     /// `getSize()`.
-    fn decorated_get_size(&self) -> Option<i64> {
-        self.stream().ok()?.get_size()
+    fn decorated_get_size(&self) -> Result<Option<i64>, Thrown> {
+        self.stream()?.get_size()
     }
 
     /// `eof()`.

@@ -2,9 +2,9 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/QueryTest.php
 
-use guzzle_psr7::query::{self, PHP_QUERY_RFC1738, PHP_QUERY_RFC3986};
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_guzzle_psr7::query::{self, PHP_QUERY_RFC1738, PHP_QUERY_RFC3986};
 
 use crate::support::{assert_thrown, provider};
 

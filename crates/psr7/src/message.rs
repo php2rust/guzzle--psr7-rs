@@ -9,8 +9,8 @@
 use std::str;
 use std::sync::LazyLock;
 
-use php_value::{PhpArray, PhpString, Thrown};
-use php2rust_regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 use psr_http_message::{
     MessageInterface, RequestInterface, ResponseInterface, StreamInterface, Uri as PsrUri, Whence,
 };
@@ -89,7 +89,7 @@ pub fn to_string(message: AnyMessage<'_>) -> Result<PhpString, Thrown> {
         }
     }
     msg.extend_from_slice(b"\r\n\r\n");
-    msg.extend_from_slice(message.get_body().to_php_string().as_bytes());
+    msg.extend_from_slice(message.get_body().to_php_string()?.as_bytes());
     Ok(PhpString::from(msg))
 }
 
@@ -151,7 +151,7 @@ pub fn body_summary(
     if !body.is_seekable() || !body.is_readable() {
         return Ok(None);
     }
-    let size = body.get_size();
+    let size = body.get_size()?;
     if size == Some(0) {
         return Ok(None);
     }

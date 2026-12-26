@@ -5,7 +5,7 @@
 
 use std::str;
 
-use php_value::{PhpArray, PhpString, Value, url};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, url};
 
 /// `UriParser::parse($url)`: the components of a URI reference as
 /// `parse_url()` gives them, every one decoded (`urldecode()`), so the

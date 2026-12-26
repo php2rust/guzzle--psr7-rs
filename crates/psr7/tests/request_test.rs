@@ -11,9 +11,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::utils::{self, StreamSource};
-use guzzle_psr7::{Request, Uri, exception};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::utils::{self, StreamSource};
+use php2rs_guzzle_psr7::{Request, Uri, exception};
 use psr_http_message::{
     MessageInterface, RequestInterface, Stream as PsrStream, Uri as PsrUri, UriInterface,
 };
@@ -120,8 +121,8 @@ impl UriInterface for MockUri {
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Self::other())
     }
-    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> PsrUri {
-        Self::other()
+    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        Ok(Self::other())
     }
     fn with_host(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Self::other())
@@ -179,19 +180,19 @@ fn with_body(body: Option<&str>) -> Request {
 #[test]
 fn test_can_construct_with_body() {
     let r = with_body(Some("baz"));
-    assert_eq!("baz", t(&r.get_body().to_php_string()));
+    assert_eq!("baz", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
 fn test_null_body() {
     let r = with_body(None);
-    assert_eq!("", t(&r.get_body().to_php_string()));
+    assert_eq!("", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
 fn test_falsey_body() {
     let r = with_body(Some("0"));
-    assert_eq!("0", t(&r.get_body().to_php_string()));
+    assert_eq!("0", t(&r.get_body().to_php_string().unwrap()));
 }
 
 #[test]
@@ -274,7 +275,7 @@ fn test_constructor_rejects_invalid_protocol_version() {
 fn test_with_protocol_version_rejects_invalid_protocol_version() {
     for case in provider(CLASS, "protocolVersionWithLineSeparatorsProvider") {
         let request = request("GET", "/");
-        let result = request.try_with_protocol_version(&case.bytes(0));
+        let result = request.with_protocol_version(&case.bytes(0));
         assert_thrown(result, INVALID_ARGUMENT, "");
     }
 }
@@ -284,7 +285,7 @@ fn test_with_uri() {
     let r1 = request("GET", "/");
     let u1 = r1.get_uri();
     let u2 = uri("http://www.example.com");
-    let r2 = r1.with_uri(Arc::clone(&u2), false);
+    let r2 = r1.with_uri(Arc::clone(&u2), false).unwrap();
     assert!(!is_same(&r1, &r2));
     assert!(Arc::ptr_eq(&u2, &r2.get_uri()));
     assert!(Arc::ptr_eq(&u1, &r1.get_uri()));
@@ -293,14 +294,14 @@ fn test_with_uri() {
 #[test]
 fn test_same_instance_when_same_uri() {
     let r1 = request("GET", "http://foo.com");
-    let r2 = r1.with_uri(r1.get_uri(), false);
+    let r2 = r1.with_uri(r1.get_uri(), false).unwrap();
     assert!(is_same(&r1, &r2));
 }
 
 #[test]
 fn test_same_instance_when_same_uri_and_host_with_port_is_already_synchronized() {
     let request = request("GET", "http://foo.com:8124/bar");
-    let updated = request.with_uri(request.get_uri(), false);
+    let updated = request.with_uri(request.get_uri(), false).unwrap();
     assert!(is_same(&request, &updated));
     assert_eq!("foo.com:8124", t(&updated.get_header_line(b"Host")));
 }
@@ -308,7 +309,7 @@ fn test_same_instance_when_same_uri_and_host_with_port_is_already_synchronized()
 #[test]
 fn test_with_uri_same_instance_adds_missing_host_header() {
     let request = request("GET", "http://foo.com:8124/bar").without_header(b"Host");
-    let updated = request.with_uri(request.get_uri(), false);
+    let updated = request.with_uri(request.get_uri(), false).unwrap();
     assert!(!is_same(&request, &updated));
     assert!(!request.has_header(b"Host"));
     assert_eq!("foo.com:8124", t(&updated.get_header_line(b"Host")));
@@ -317,7 +318,7 @@ fn test_with_uri_same_instance_adds_missing_host_header() {
 #[test]
 fn test_with_uri_same_instance_preserve_host_adds_missing_host_header() {
     let request = request("GET", "http://foo.com:8124/bar").without_header(b"Host");
-    let updated = request.with_uri(request.get_uri(), true);
+    let updated = request.with_uri(request.get_uri(), true).unwrap();
     assert!(!is_same(&request, &updated));
     assert_eq!("foo.com:8124", t(&updated.get_header_line(b"Host")));
 }
@@ -325,7 +326,7 @@ fn test_with_uri_same_instance_preserve_host_adds_missing_host_header() {
 #[test]
 fn test_with_uri_same_instance_overrides_stale_host_when_not_preserving_host() {
     let request = request_with("http://foo.com:8124/bar", &host("wrong.example")).unwrap();
-    let updated = request.with_uri(request.get_uri(), false);
+    let updated = request.with_uri(request.get_uri(), false).unwrap();
     assert!(!is_same(&request, &updated));
     assert_eq!("wrong.example", t(&request.get_header_line(b"Host")));
     assert_eq!("foo.com:8124", t(&updated.get_header_line(b"Host")));
@@ -334,7 +335,7 @@ fn test_with_uri_same_instance_overrides_stale_host_when_not_preserving_host() {
 #[test]
 fn test_with_uri_same_instance_preserve_host_updates_empty_host_header() {
     let request = request_with("http://foo.com:8124/bar", &host("")).unwrap();
-    let updated = request.with_uri(request.get_uri(), true);
+    let updated = request.with_uri(request.get_uri(), true).unwrap();
     assert!(!is_same(&request, &updated));
     assert_eq!("", t(&request.get_header_line(b"Host")));
     assert_eq!("foo.com:8124", t(&updated.get_header_line(b"Host")));
@@ -343,7 +344,7 @@ fn test_with_uri_same_instance_preserve_host_updates_empty_host_header() {
 #[test]
 fn test_with_uri_same_instance_preserve_host_keeps_non_empty_host() {
     let request = request_with("http://foo.com:8124/bar", &host("custom.example")).unwrap();
-    let updated = request.with_uri(request.get_uri(), true);
+    let updated = request.with_uri(request.get_uri(), true).unwrap();
     assert!(is_same(&request, &updated));
     assert_eq!("custom.example", t(&updated.get_header_line(b"Host")));
 }
@@ -351,7 +352,9 @@ fn test_with_uri_same_instance_preserve_host_keeps_non_empty_host() {
 #[test]
 fn test_with_uri_preserve_host_updates_empty_host_header_for_different_uri() {
     let request = request_with("http://foo.com/bar", &host("")).unwrap();
-    let updated = request.with_uri(uri("http://bar.com:8125/baz"), true);
+    let updated = request
+        .with_uri(uri("http://bar.com:8125/baz"), true)
+        .unwrap();
     assert!(!is_same(&request, &updated));
     assert_eq!("bar.com:8125", t(&updated.get_header_line(b"Host")));
     assert_eq!(
@@ -365,7 +368,7 @@ fn test_with_uri_preserve_host_does_not_read_uri_host_when_host_is_non_empty() {
     let mock = MockUri::new(b"/new", b"", b"", None);
     let request = request_with("http://foo.com", &host("custom.example")).unwrap();
     let uri: PsrUri = Arc::clone(&mock) as PsrUri;
-    let updated = request.try_with_uri(Arc::clone(&uri), true).unwrap();
+    let updated = request.with_uri(Arc::clone(&uri), true).unwrap();
     assert_eq!(0, mock.host_or_port_calls());
     assert!(!is_same(&request, &updated));
     assert!(Arc::ptr_eq(&uri, &updated.get_uri()));
@@ -377,7 +380,7 @@ fn test_with_uri_same_instance_rejects_invalid_uri_host_when_host_synchronizatio
     let uri: PsrUri = MockUri::new(b"/", b"", b"foo\nbar", None);
     let request = Request::new(b"GET", uri, &host("custom.example"), None, b"1.1").unwrap();
     assert_thrown(
-        request.try_with_uri(request.get_uri(), false),
+        request.with_uri(request.get_uri(), false),
         INVALID_ARGUMENT,
         "",
     );
@@ -386,7 +389,7 @@ fn test_with_uri_same_instance_rejects_invalid_uri_host_when_host_synchronizatio
 #[test]
 fn test_with_request_target() {
     let r1 = request("GET", "/");
-    let r2 = r1.try_with_request_target(b"*").unwrap();
+    let r2 = r1.with_request_target(b"*").unwrap();
     assert_eq!("*", t(&r2.get_request_target()));
     assert_eq!("/", t(&r1.get_request_target()));
 }
@@ -394,28 +397,20 @@ fn test_with_request_target() {
 #[test]
 fn test_request_target_does_not_allow_spaces() {
     let r1 = request("GET", "/");
-    assert_thrown(
-        r1.try_with_request_target(b"/foo bar"),
-        INVALID_ARGUMENT,
-        "",
-    );
+    assert_thrown(r1.with_request_target(b"/foo bar"), INVALID_ARGUMENT, "");
 }
 
 #[test]
 fn test_request_target_does_not_allow_empty_string() {
     let r1 = request("GET", "/");
-    assert_thrown(r1.try_with_request_target(b""), INVALID_ARGUMENT, "");
+    assert_thrown(r1.with_request_target(b""), INVALID_ARGUMENT, "");
 }
 
 #[test]
 fn test_request_target_does_not_allow_control_characters() {
     for case in provider(CLASS, "invalidRequestTargetProvider") {
         let r1 = request("GET", "/");
-        assert_thrown(
-            r1.try_with_request_target(&case.bytes(0)),
-            INVALID_ARGUMENT,
-            "",
-        );
+        assert_thrown(r1.with_request_target(&case.bytes(0)), INVALID_ARGUMENT, "");
     }
 }
 
@@ -439,7 +434,7 @@ fn test_constructor_rejects_invalid_request_target_from_uri_query() {
 fn test_with_uri_rejects_invalid_derived_request_target() {
     let request = request("GET", "/");
     let uri: PsrUri = MockUri::new(b"/foo\x7Fbar", b"", b"", None);
-    assert_thrown(request.try_with_uri(uri, false), INVALID_ARGUMENT, "");
+    assert_thrown(request.with_uri(uri, false), INVALID_ARGUMENT, "");
 }
 
 #[test]
@@ -560,7 +555,7 @@ fn test_contains_allowed_chars_on_header_field() {
 fn test_host_is_not_overwritten_when_preserving_host() {
     let r = request_with("http://foo.com/baz?bar=bam", &host("a.com")).unwrap();
     assert_eq!(expected(&[("Host", &["a.com"])]), headers_of(&r));
-    let r2 = r.with_uri(uri("http://www.foo.com/bar"), true);
+    let r2 = r.with_uri(uri("http://www.foo.com/bar"), true).unwrap();
     assert_eq!("a.com", t(&r2.get_header_line(b"Host")));
 }
 
@@ -568,7 +563,7 @@ fn test_host_is_not_overwritten_when_preserving_host() {
 fn test_with_uri_sets_host_if_not_set() {
     let r = request("GET", "http://foo.com/baz?bar=bam").without_header(b"Host");
     assert_eq!(expected(&[]), headers_of(&r));
-    let r2 = r.with_uri(uri("http://www.baz.com/bar"), true);
+    let r2 = r.with_uri(uri("http://www.baz.com/bar"), true).unwrap();
     assert_eq!("www.baz.com", t(&r2.get_header_line(b"Host")));
 }
 
@@ -576,7 +571,7 @@ fn test_with_uri_sets_host_if_not_set() {
 fn test_overrides_host_with_uri() {
     let r = request("GET", "http://foo.com/baz?bar=bam");
     assert_eq!(expected(&[("Host", &["foo.com"])]), headers_of(&r));
-    let r2 = r.with_uri(uri("http://www.baz.com/bar"), false);
+    let r2 = r.with_uri(uri("http://www.baz.com/bar"), false).unwrap();
     assert_eq!("www.baz.com", t(&r2.get_header_line(b"Host")));
 }
 
@@ -603,7 +598,7 @@ fn test_adds_port_to_header() {
 #[test]
 fn test_adds_port_to_header_and_replace_previous_port() {
     let r = request("GET", "http://foo.com:8124/bar");
-    let r = r.with_uri(uri("http://foo.com:8125/bar"), false);
+    let r = r.with_uri(uri("http://foo.com:8125/bar"), false).unwrap();
     assert_eq!("foo.com:8125", t(&r.get_header_line(b"host")));
 }
 

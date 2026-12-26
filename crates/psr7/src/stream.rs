@@ -10,8 +10,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, error_handler};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, error_handler};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::exception::{self, TIMEOUT_EXCEPTION};
@@ -148,37 +148,27 @@ impl Stream {
     pub fn try_eof(&self) -> Result<bool, Thrown> {
         stream::feof(&self.resource()?)
     }
-
-    /// `__toString()`, with the exception it can throw (the PSR trait's
-    /// [`to_php_string`](StreamInterface::to_php_string) gives an empty
-    /// string then).
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        if self.is_seekable() {
-            self.seek(0, Whence::Set)?;
-        }
-        self.get_contents()
-    }
 }
 
 impl Drop for Stream {
     /// `__destruct()`: closes the resource.
     fn drop(&mut self) {
-        self.close();
+        let _ = self.close();
     }
 }
 
 /// `fstat($stream)['size']`, `None` when `fstat()` fails.
-fn fstat_size(resource: &Resource) -> Option<i64> {
+fn fstat_size(resource: &Resource) -> Result<Option<i64>, Thrown> {
     match stream::fstat(resource) {
-        Ok(stats) => match stats?.get(&Key::from("size")) {
+        Ok(stats) => Ok(stats.and_then(|stats| match stats.get(&Key::from("size")) {
             Some(&Value::Int(size)) => Some(size),
             _ => None,
-        },
+        })),
         // php-value's answer where it has no fstat().
         Err(e) if e.class == "LogicException" && e.message.as_bytes().starts_with(b"fstat(): ") => {
-            error_handler::collect(|| end_offset(resource)).0
+            Ok(error_handler::collect(|| end_offset(resource)).0)
         }
-        Err(_) => None,
+        Err(e) => Err(e),
     }
 }
 
@@ -220,21 +210,23 @@ impl NonSerializableStreamTrait for Stream {
 
 impl StreamInterface for Stream {
     /// `__toString()`: the whole stream from the start (from the current
-    /// position when it cannot seek). PHP lets an exception out of
-    /// `__toString()`; the PSR trait returns a string, so a failure gives
-    /// what was read: nothing.
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    /// position when it cannot seek), or what seeking or reading throws.
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        if self.is_seekable() {
+            self.seek(0, Whence::Set)?;
+        }
+        self.get_contents()
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         let resource = lock(&self.state).stream.clone();
         if let Some(resource) = resource {
             if resource.is_open() {
-                let _ = stream::fclose(&resource);
+                stream::fclose(&resource)?;
             }
             self.detach();
         }
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -250,17 +242,24 @@ impl StreamInterface for Stream {
         result
     }
 
-    fn get_size(&self) -> Option<i64> {
+    /// A copy holds the same resource.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Ok(lock(&self.state).stream.clone())
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let mut state = lock(&self.state);
         if state.size.is_some() {
-            return state.size;
+            return Ok(state.size);
         }
-        let resource = state.stream.clone()?;
-        let size = fstat_size(&resource)?;
-        state.size = integers::assert_engine_integer(&Value::Int(size), "Stream size")
-            .ok()
-            .flatten();
-        state.size
+        let Some(resource) = state.stream.clone() else {
+            return Ok(None);
+        };
+        let Some(size) = fstat_size(&resource)? else {
+            return Ok(None);
+        };
+        state.size = integers::assert_engine_integer(&Value::Int(size), "Stream size")?;
+        Ok(state.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

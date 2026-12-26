@@ -2,7 +2,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/MimeTypeTest.php
 
-use guzzle_psr7::mime_type;
+use php2rs_guzzle_psr7::mime_type;
 
 #[test]
 fn test_determine_from_extension() {

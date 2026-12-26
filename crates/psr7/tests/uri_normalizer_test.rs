@@ -7,13 +7,13 @@
 
 use std::sync::{Arc, Mutex, Weak};
 
-use guzzle_psr7::uri_normalizer::{
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
+use php2rs_guzzle_psr7::uri_normalizer::{
     self, CANONICALIZE_IPV6_HOST, CAPITALIZE_PERCENT_ENCODING, CONVERT_EMPTY_PATH,
     DECODE_UNRESERVED_CHARACTERS, PRESERVING_NORMALIZATIONS, REMOVE_DEFAULT_HOST,
     REMOVE_DEFAULT_PORT, REMOVE_DOT_SEGMENTS, REMOVE_DUPLICATE_SLASHES, SORT_QUERY_PARAMETERS,
 };
-use guzzle_psr7::{Uri, exception, utils};
-use php_value::{PhpString, Thrown};
+use php2rs_guzzle_psr7::{Uri, exception, utils};
 use psr_http_message::{Uri as PsrUri, UriInterface};
 
 use crate::support::{assert_thrown, provider};
@@ -170,8 +170,8 @@ impl UriInterface for MockUri {
     fn with_scheme(&self, scheme: &[u8]) -> Result<PsrUri, Thrown> {
         self.call("withScheme", Arg::Str(leak(scheme)))
     }
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> PsrUri {
-        self.call_infallible(
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        self.call(
             "withUserInfo",
             Arg::UserInfo(leak(user), password.map(leak)),
         )
@@ -264,7 +264,7 @@ impl UriInterface for ForeignUri {
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(self.this())
     }
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> PsrUri {
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<PsrUri, Thrown> {
         let mut user_info = user.to_vec();
         if !user.is_empty()
             && let Some(password) = password
@@ -272,7 +272,7 @@ impl UriInterface for ForeignUri {
             user_info.push(b':');
             user_info.extend_from_slice(password);
         }
-        Self::with(user_info, self.host.clone())
+        Ok(Self::with(user_info, self.host.clone()))
     }
     fn with_host(&self, host: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Self::with(

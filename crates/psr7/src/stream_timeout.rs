@@ -7,8 +7,8 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/StreamTimeout.php
 
-use php_value::stream::{self, Resource};
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 use psr_http_message::StreamInterface;
 
 use crate::exception::{self, TIMEOUT_EXCEPTION};

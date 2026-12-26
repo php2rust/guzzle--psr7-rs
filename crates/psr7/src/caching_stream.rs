@@ -1,16 +1,12 @@
 //! Port of CachingStream.php: a decorator that caches what it reads from a
 //! stream read in order, so that it can seek back.
 //!
-//! PHP's `close()` throws what the remote or cache stream's `close()`
-//! throws; a PSR [`StreamInterface::close`] cannot fail, so here there is
-//! nothing to throw.
-//!
 //! Upstream: guzzlehttp/psr7 src/CachingStream.php
 
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::exception::TIMEOUT_EXCEPTION;
@@ -21,7 +17,7 @@ use crate::stream::Stream;
 use crate::stream_decorator_trait::StreamDecoratorTrait;
 use crate::{exception, integers, stream_timeout, utils};
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "the flags of PHP's properties"
@@ -72,11 +68,6 @@ impl CachingStream {
         }))
     }
 
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
-
     /// `cacheEntireStream()`: reads the remote stream to its end and
     /// gives the position then.
     fn cache_entire_stream(&self) -> Result<i64, Thrown> {
@@ -110,27 +101,31 @@ impl NonSerializableStreamTrait for CachingStream {
 }
 
 impl StreamInterface for CachingStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
     /// Closes the remote stream, and the cache unless it was detached;
-    /// only the first call does.
-    fn close(&self) {
+    /// only the first call does, also when one of them throws. The remote
+    /// stream's exception goes before the cache's.
+    fn close(&self) -> Result<(), Thrown> {
         let close_cache = {
             let mut state = lock(&self.state);
             if state.closed {
-                return;
+                return Ok(());
             }
             let close_cache = !state.detached;
             state.closed = true;
             state.detached = true;
             close_cache
         };
-        self.remote_stream.close();
-        if close_cache {
-            self.stream.close();
-        }
+        let remote = self.remote_stream.close();
+        let cache = if close_cache {
+            self.stream.close()
+        } else {
+            Ok(())
+        };
+        remote.and(cache)
     }
 
     /// The cache's resource, holding the whole remote stream; the
@@ -139,18 +134,28 @@ impl StreamInterface for CachingStream {
         self.try_detach().ok().flatten()
     }
 
+    /// A copy shares the cache, which is filled and detached, but not
+    /// this stream's own state.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let copy = Self {
+            remote_stream: self.remote_stream.clone(),
+            stream: self.stream.clone(),
+            state: Mutex::new(lock(&self.state).clone()),
+        };
+        copy.try_detach()
+    }
+
     /// The larger of the cache's and the remote stream's sizes; unknown
     /// when the remote's is.
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         if lock(&self.state).detached {
-            return None;
+            return Ok(None);
         }
-        let remote_size = self.remote_stream.get_size()?;
-        Some(
-            self.stream
-                .get_size()
-                .map_or(remote_size, |s| s.max(remote_size)),
-        )
+        let Some(remote_size) = self.remote_stream.get_size()? else {
+            return Ok(None);
+        };
+        let size = self.stream.get_size()?;
+        Ok(Some(size.map_or(remote_size, |s| s.max(remote_size))))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -172,7 +177,7 @@ impl StreamInterface for CachingStream {
             Whence::Set => offset,
             Whence::Cur => integers::add_signed(self.tell()?, offset)?,
             Whence::End => {
-                if let Some(size) = self.remote_stream.get_size() {
+                if let Some(size) = self.remote_stream.get_size()? {
                     integers::add_signed(size, offset)?
                 } else {
                     // Finding the size reads the remote stream to its end
@@ -189,14 +194,13 @@ impl StreamInterface for CachingStream {
                 }
             }
         };
-        let size = |stream: &PsrStream| stream.get_size().unwrap_or(0);
-        let mut diff = byte - size(&self.stream);
+        let mut diff = byte - self.stream.get_size()?.unwrap_or(0);
         if diff > 0 {
             // Read the remote stream until the byte is cached, or its end.
             while diff > 0 && !self.remote_stream.eof() {
-                let previous_size = self.stream.get_size();
+                let previous_size = self.stream.get_size()?;
                 let data = self.read(diff)?;
-                let current_size = self.stream.get_size();
+                let current_size = self.stream.get_size()?;
                 if data.as_bytes().is_empty() && current_size == previous_size {
                     break;
                 }

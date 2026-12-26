@@ -12,8 +12,8 @@ use std::collections::HashMap;
 use std::ptr;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::lock::lock;
@@ -80,11 +80,6 @@ impl LazyOpenStream {
     pub fn filename(&self) -> &[u8] {
         &self.filename
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 impl StreamDecoratorTrait for LazyOpenStream {
@@ -114,19 +109,30 @@ impl NonSerializableStreamTrait for LazyOpenStream {
 }
 
 impl StreamInterface for LazyOpenStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    /// PHP's `isSeekable()` reads `$this->stream` first, and `__get()`
+    /// throws what opening throws; `is_seekable()` cannot, so the stream is
+    /// opened here.
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.stream()?;
+        self.decorated_to_string()
     }
 
-    fn close(&self) {
-        self.decorated_close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.decorated_close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.decorated_detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
+    /// A copy made before the stream is opened opens its own.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let opened = lock(&self.stream).clone();
+        let stream = opened.map_or_else(|| self.create_stream(), Ok)?;
+        Ok(stream.detach())
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }
 
@@ -162,7 +168,10 @@ impl StreamInterface for LazyOpenStream {
         self.decorated_read(length)
     }
 
+    /// As [`Self::to_php_string()`]: `copyToString()` asks `eof()` first,
+    /// which throws in PHP what opening throws.
     fn get_contents(&self) -> Result<PhpString, Thrown> {
+        self.stream()?;
         self.decorated_get_contents()
     }
 

@@ -4,7 +4,7 @@
 
 use std::str;
 
-use guzzle_psr7::diagnostic_value;
+use php2rs_guzzle_psr7::diagnostic_value;
 
 use crate::support::provider;
 

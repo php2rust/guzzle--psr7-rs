@@ -3,7 +3,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/UriRedactor.php
 
-use php_value::url;
+use php2rs_compatibility_tools::value::{Thrown, url};
 use psr_http_message::Uri as PsrUri;
 
 use crate::diagnostic_value;
@@ -11,9 +11,9 @@ use crate::rfc3986::find;
 
 /// `UriRedactor::redactUserInfo($uri)`: the URI with its user info
 /// replaced by `***`.
-pub fn redact_user_info(uri: &PsrUri) -> PsrUri {
+pub fn redact_user_info(uri: &PsrUri) -> Result<PsrUri, Thrown> {
     if uri.get_user_info().as_bytes().is_empty() {
-        uri.clone()
+        Ok(uri.clone())
     } else {
         uri.with_user_info(b"***", None)
     }
@@ -137,8 +137,8 @@ fn needle(uri: &[u8]) -> Option<Vec<u8>> {
 /// info, query and fragment, escaped for an exception message.
 pub fn redact_uri_for_message(uri: &PsrUri) -> String {
     let raw = uri.to_php_string();
-    let redacted = redact_user_info(uri);
-    redacted.with_query(b"").map_or_else(
+    let redacted = redact_user_info(uri).and_then(|uri| uri.with_query(b""));
+    redacted.map_or_else(
         |_| redact_uri_string_for_message(raw.as_bytes()),
         |uri| diagnostic_value::escape(uri.with_fragment(b"").to_php_string().as_bytes()),
     )

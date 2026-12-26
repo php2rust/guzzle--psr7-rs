@@ -9,11 +9,12 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::append_stream::AppendStream;
-use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::utils;
-use php_value::{PhpArray, PhpString, Value, stream};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, stream};
+use php2rs_guzzle_psr7::append_stream::AppendStream;
+use php2rs_guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::utils;
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::{assert_thrown, message};
@@ -126,10 +127,10 @@ fn test_seeks_to_position_by_reading() {
 
 /// The state of an `AppendStream` with no streams left.
 fn assert_emptied(a: &AppendStream) {
-    assert_eq!(Some(0), a.get_size());
+    assert_eq!(Some(0), a.get_size().unwrap());
     assert!(a.eof());
     assert!(a.is_readable());
-    assert_eq!(b"", a.to_php_string().as_bytes());
+    assert_eq!(b"", a.to_php_string().unwrap().as_bytes());
     assert!(a.is_seekable());
     assert!(!a.is_writable());
 }
@@ -168,7 +169,7 @@ fn test_closes_each_stream() {
     let s2 = stream_for("bar");
     let a = AppendStream::new([s1, s2]).unwrap();
 
-    a.close();
+    a.close().unwrap();
     assert_emptied(&a);
 
     assert!(!stream::is_resource(&Value::Resource(handle)));
@@ -190,7 +191,7 @@ fn test_is_not_writable() {
 #[test]
 fn test_does_not_need_streams() {
     let a = empty();
-    assert_eq!(b"", a.to_php_string().as_bytes());
+    assert_eq!(b"", a.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -213,7 +214,7 @@ fn test_read_rejects_negative_length() {
 #[test]
 fn test_read_after_close_returns_empty_string() {
     let stream = AppendStream::new([stream_for("foo")]).unwrap();
-    stream.close();
+    stream.close().unwrap();
     assert_eq!(b"", stream.read(1).unwrap().as_bytes());
     assert!(stream.eof());
 }
@@ -237,7 +238,7 @@ fn test_can_read_from_multiple_streams() {
     assert_eq!(b"", a.read(1).unwrap().as_bytes());
     assert!(a.eof());
     assert_eq!(9, a.tell().unwrap());
-    assert_eq!(b"foobarbaz", a.to_php_string().as_bytes());
+    assert_eq!(b"foobarbaz", a.to_php_string().unwrap().as_bytes());
 }
 
 /// The non-seekable stream of the timeout tests: `read` fails or gives
@@ -345,7 +346,7 @@ fn test_read_returns_bytes_read_before_current_stream_times_out() {
 #[test]
 fn test_can_determine_size_from_multiple_streams() {
     let a = AppendStream::new([stream_for("foo"), stream_for("bar")]).unwrap();
-    assert_eq!(Some(6), a.get_size());
+    assert_eq!(Some(6), a.get_size().unwrap());
 
     let (seekable_calls, is_seekable) = once(false);
     let (readable_calls, is_readable) = once(true);
@@ -356,7 +357,7 @@ fn test_can_determine_size_from_multiple_streams() {
             .get_size(|| Ok(None)),
     );
     a.add_stream(s).unwrap();
-    assert_eq!(None, a.get_size());
+    assert_eq!(None, a.get_size().unwrap());
     assert_eq!(1, seekable_calls.load(Ordering::SeqCst));
     assert_eq!(1, readable_calls.load(Ordering::SeqCst));
 }
@@ -373,7 +374,7 @@ fn test_get_size_throws_when_combined_size_overflows() {
     };
     let stream = AppendStream::new([mock(i64::MAX), mock(1)]).unwrap();
     assert_thrown(
-        stream.try_get_size(),
+        stream.get_size(),
         "OverflowException",
         "Stream byte count exceeds the maximum integer size supported on this platform",
     );
@@ -399,7 +400,7 @@ fn test_throws_exceptions_when_casting_to_string() {
     let a = AppendStream::new([s]).unwrap();
     assert!(!a.eof());
 
-    assert_thrown(a.try_to_string(), "RuntimeException", "foo");
+    assert_thrown(a.to_php_string(), "RuntimeException", "foo");
     assert_eq!(1, seekable_calls.load(Ordering::SeqCst));
     assert_eq!(1, readable_calls.load(Ordering::SeqCst));
     assert_eq!(1, reads.load(Ordering::SeqCst));

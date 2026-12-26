@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::{Uri, UriRef, exception, uri};
-use php_value::url::parse_url;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, json};
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, json};
+use php2rs_guzzle_psr7::{Uri, UriRef, exception, uri};
 use psr_http_message::{Uri as PsrUri, UriInterface};
 use symfony_deprecation_contracts::collect;
 
@@ -105,6 +105,7 @@ fn test_can_transform_and_retrieve_parts_individually() {
         .with_scheme(b"https")
         .unwrap()
         .with_user_info(b"user", Some(b"pass"))
+        .unwrap()
         .with_host(b"example.com")
         .unwrap()
         .with_port(Some(8080))
@@ -540,6 +541,7 @@ fn test_can_construct_falsey_uri_parts_except_scheme() {
         .with_scheme(b"x")
         .unwrap()
         .with_user_info(b"0", Some(b"0"))
+        .unwrap()
         .with_host(b"0")
         .unwrap()
         .with_path(b"/0")
@@ -586,8 +588,8 @@ impl UriInterface for MockUri {
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Err(exception::runtime("not mocked"))
     }
-    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> PsrUri {
-        empty()
+    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        Ok(empty())
     }
     fn with_host(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Err(exception::runtime("not mocked"))
@@ -760,7 +762,7 @@ impl UriInterface for ToStringOverride {
     fn with_scheme(&self, scheme: &[u8]) -> Result<PsrUri, Thrown> {
         self.inner.with_scheme(scheme)
     }
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> PsrUri {
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<PsrUri, Thrown> {
         self.inner.with_user_info(user, password)
     }
     fn with_host(&self, host: &[u8]) -> Result<PsrUri, Thrown> {
@@ -1288,7 +1290,7 @@ fn test_port_can_be_removed() {
 /// of the user info and port.
 #[test]
 fn test_authority_with_user_info_or_port_but_without_host() {
-    let uri = empty().with_user_info(b"user", Some(b"pass"));
+    let uri = empty().with_user_info(b"user", Some(b"pass")).unwrap();
     assert_eq!("user:pass", t(&uri.get_user_info()));
     assert_eq!("user:pass@", t(&uri.get_authority()));
 
@@ -1297,7 +1299,7 @@ fn test_authority_with_user_info_or_port_but_without_host() {
     assert_eq!("user:pass@:8080", t(&uri.get_authority()));
     assert_eq!("//user:pass@:8080", s(&uri));
 
-    let uri = uri.with_user_info(b"", None);
+    let uri = uri.with_user_info(b"", None).unwrap();
     assert_eq!(":8080", t(&uri.get_authority()));
 }
 
@@ -1521,7 +1523,7 @@ fn test_immutability() {
     let uri = empty();
     let not_same = |other: PsrUri| assert!(!Arc::ptr_eq(&uri, &other));
     not_same(uri.with_scheme(b"https").unwrap());
-    not_same(uri.with_user_info(b"user", Some(b"pass")));
+    not_same(uri.with_user_info(b"user", Some(b"pass")).unwrap());
     not_same(uri.with_host(b"example.com").unwrap());
     not_same(uri.with_port(Some(8080)).unwrap());
     not_same(uri.with_path(b"/path/123").unwrap());
@@ -1564,11 +1566,15 @@ fn test_extending_classes_instantiates() {
 #[test]
 fn test_special_chars_of_user_info() {
     // The `userInfo` must always be URL-encoded.
-    let uri = empty().with_user_info(b"foo@bar.com", Some(b"pass#word"));
+    let uri = empty()
+        .with_user_info(b"foo@bar.com", Some(b"pass#word"))
+        .unwrap();
     assert_eq!("foo%40bar.com:pass%23word", t(&uri.get_user_info()));
 
     // The `userInfo` can already be URL-encoded: it is not encoded twice.
-    let uri = empty().with_user_info(b"foo%40bar.com", Some(b"pass%23word"));
+    let uri = empty()
+        .with_user_info(b"foo%40bar.com", Some(b"pass%23word"))
+        .unwrap();
     assert_eq!("foo%40bar.com:pass%23word", t(&uri.get_user_info()));
 }
 

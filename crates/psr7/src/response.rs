@@ -2,7 +2,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/Response.php
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, Headers, MessageInterface, ResponseInterface, Stream as PsrStream,
 };
@@ -138,14 +138,6 @@ impl Response {
         self.status_code = code;
     }
 
-    /// `withProtocolVersion($version)`, with the check that can throw.
-    pub fn try_with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
-        Ok(self
-            .message
-            .with_protocol_version(version)?
-            .map_or_else(|| self.clone(), |message| self.with_message(message)))
-    }
-
     /// `withHeader($name, $value)` with any PHP value: a string or an
     /// array of strings, else the `InvalidArgumentException` upstream
     /// throws.
@@ -201,11 +193,11 @@ impl MessageInterface for Response {
         self.message.protocol_version()
     }
 
-    /// An invalid version, which upstream throws for, leaves the response
-    /// as it is; [`Response::try_with_protocol_version`] reports it.
-    fn with_protocol_version(&self, version: &[u8]) -> Self {
-        self.try_with_protocol_version(version)
-            .unwrap_or_else(|_| self.clone())
+    fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
+        Ok(self
+            .message
+            .with_protocol_version(version)?
+            .map_or_else(|| self.clone(), |message| self.with_message(message)))
     }
 
     fn get_headers(&self) -> Headers {

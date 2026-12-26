@@ -9,29 +9,31 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::{any, env, fs, process};
 
-use guzzle_psr7::buffer_stream::BufferStream;
-use guzzle_psr7::dropping_stream::DroppingStream;
-use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::message as psr7_message;
-use guzzle_psr7::no_seek_stream::NoSeekStream;
-use guzzle_psr7::request::Request;
-use guzzle_psr7::response::Response;
-use guzzle_psr7::server_request::ServerRequest;
-use guzzle_psr7::stream::Stream;
-use guzzle_psr7::stream_wrapper::StreamWrapper;
-use guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
-use guzzle_psr7::uri::{self, Uri};
-use guzzle_psr7::utils::{self, ModifyRequestChanges, StreamSource};
-use md5::{Digest, Md5};
-use php_value::error_handler::{E_USER_DEPRECATED, E_USER_WARNING, silence};
-use php_value::object::{StdClass, StringableObject};
-use php_value::stream::Resource;
-use php_value::stream_wrapper::{
+use php2rs_compatibility_tools::hash::{self, Output};
+use php2rs_compatibility_tools::value::error_handler::{
+    E_USER_DEPRECATED, E_USER_WARNING, silence,
+};
+use php2rs_compatibility_tools::value::object::{Closure, StdClass, StringableObject};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::stream_wrapper::{
     Answer, NewWrapper, StreamWrapper as UserWrapper, stream_wrapper_register,
     stream_wrapper_unregister,
 };
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, stream};
+use php2rs_guzzle_psr7::buffer_stream::BufferStream;
+use php2rs_guzzle_psr7::dropping_stream::DroppingStream;
+use php2rs_guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::message as psr7_message;
+use php2rs_guzzle_psr7::no_seek_stream::NoSeekStream;
+use php2rs_guzzle_psr7::request::Request;
+use php2rs_guzzle_psr7::response::Response;
+use php2rs_guzzle_psr7::server_request::ServerRequest;
+use php2rs_guzzle_psr7::stream::Stream;
+use php2rs_guzzle_psr7::stream_wrapper::StreamWrapper;
+use php2rs_guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
+use php2rs_guzzle_psr7::uri::{self, Uri};
+use php2rs_guzzle_psr7::utils::{self, ModifyRequestChanges, StreamSource};
 use psr_http_message::{
     HeaderValue, Headers, MessageInterface, RequestInterface, ServerRequestInterface,
     Stream as PsrStream, StreamInterface, UploadedFile as PsrUploadedFile, UploadedFileEntry,
@@ -39,7 +41,7 @@ use psr_http_message::{
 };
 use rstest::rstest;
 
-use crate::support::{StreamMock, assert_thrown, message, passed_on, trigger_error};
+use crate::support::{Fiber, StreamMock, assert_thrown, message, passed_on, trigger_error};
 
 fn stream_for(contents: &str) -> PsrStream {
     utils::stream_for(contents.into(), &PhpArray::new()).unwrap()
@@ -47,10 +49,8 @@ fn stream_for(contents: &str) -> PsrStream {
 
 /// `md5($data)`.
 fn md5(data: &[u8]) -> Vec<u8> {
-    Md5::digest(data)
-        .iter()
-        .flat_map(|b| format!("{b:02x}").into_bytes())
-        .collect()
+    let digest = hash::hash(b"md5", data, Output::Hex).unwrap();
+    digest.as_bytes().to_vec()
 }
 
 /// `$key === 'timed_out' ? $value : null`.
@@ -234,13 +234,13 @@ fn test_copies_to_stream() {
     let s1 = stream_for("foobaz");
     let s2 = stream_for("");
     assert_eq!(6, utils::copy_to_stream(&*s1, &*s2, -1).unwrap());
-    assert_eq!(b"foobaz", s2.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", s2.to_php_string().unwrap().as_bytes());
     let s2 = stream_for("");
     s1.seek(0, Whence::Set).unwrap();
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
-    assert_eq!(b"foo", s2.to_php_string().as_bytes());
+    assert_eq!(b"foo", s2.to_php_string().unwrap().as_bytes());
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
-    assert_eq!(b"foobaz", s2.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", s2.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -250,7 +250,7 @@ fn test_copy_to_stream_returns_actual_bytes_when_source_shorter_than_max_len() {
         2,
         utils::copy_to_stream(&*stream_for("ab"), &*dest, 5).unwrap()
     );
-    assert_eq!(b"ab", dest.to_php_string().as_bytes());
+    assert_eq!(b"ab", dest.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -260,7 +260,7 @@ fn test_copy_to_stream_with_zero_max_len_copies_nothing() {
         0,
         utils::copy_to_stream(&*stream_for("abc"), &*dest, 0).unwrap()
     );
-    assert_eq!(b"", dest.to_php_string().as_bytes());
+    assert_eq!(b"", dest.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -270,7 +270,7 @@ fn test_copy_to_stream_with_negative_max_len_other_than_minus_one_copies_nothing
         0,
         utils::copy_to_stream(&*stream_for("abc"), &*dest, -2).unwrap()
     );
-    assert_eq!(b"", dest.to_php_string().as_bytes());
+    assert_eq!(b"", dest.to_php_string().unwrap().as_bytes());
 }
 
 /// A sink whose `write` writes one byte at a time, counting the calls.
@@ -294,7 +294,7 @@ fn test_copy_to_stream_retries_short_writes() {
 
     assert_eq!(6, utils::copy_to_stream(&*s1, &*s2, -1).unwrap());
 
-    assert_eq!(b"foobaz", sink.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", sink.to_php_string().unwrap().as_bytes());
     assert_eq!(6, writes.load(Ordering::SeqCst));
 }
 
@@ -307,7 +307,7 @@ fn test_copy_to_stream_retries_short_writes_with_max_len() {
 
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
 
-    assert_eq!(b"foo", sink.to_php_string().as_bytes());
+    assert_eq!(b"foo", sink.to_php_string().unwrap().as_bytes());
     assert_eq!(3, writes.load(Ordering::SeqCst));
 }
 
@@ -398,7 +398,7 @@ fn test_copy_to_stream_ignores_stale_timeout_metadata_after_max_len_is_satisfied
 
     assert_eq!(3, utils::copy_to_stream(&*s1, &*s2, 3).unwrap());
 
-    assert_eq!(b"foo", s2.to_php_string().as_bytes());
+    assert_eq!(b"foo", s2.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -433,7 +433,7 @@ fn test_copy_to_stream_throws_when_destination_buffer_stream_reaches_high_water_
     assert_eq!("Unable to write to stream", message(&e));
 
     // The bytes are buffered even though copyToStream reports failure.
-    assert_eq!(b"foobaz", dest.to_php_string().as_bytes());
+    assert_eq!(b"foobaz", dest.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -447,7 +447,7 @@ fn test_copy_to_stream_throws_when_destination_dropping_stream_is_full() {
     assert_eq!("Unable to write to stream", message(&e));
 
     // The destination kept up to maxLength bytes and dropped the rest.
-    assert_eq!(b"foo", underlying.to_php_string().as_bytes());
+    assert_eq!(b"foo", underlying.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -476,7 +476,7 @@ fn test_stops_copy_to_steam_when_read_fails_with_max_len() {
     );
     let s2 = stream_for("");
     assert_eq!(0, utils::copy_to_stream(&*s1, &*s2, 10).unwrap());
-    assert_eq!(b"", s2.to_php_string().as_bytes());
+    assert_eq!(b"", s2.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -547,6 +547,21 @@ fn test_calculates_hash() {
     assert_eq!(
         md5(b"foobazbar"),
         utils::hash(&*s, b"md5", false).unwrap().as_bytes()
+    );
+}
+
+#[test]
+fn hash_refuses_an_algorithm_it_does_not_have() {
+    let s = stream_for("foobazbar");
+    assert_thrown(
+        utils::hash(&*s, b"whirlpool", false),
+        "Error",
+        "not supported by this port",
+    );
+    assert_thrown(
+        utils::hash(&*s, b"no-such-algorithm", false),
+        "ValueError",
+        "must be a valid hashing algorithm",
     );
 }
 
@@ -831,6 +846,28 @@ fn test_try_get_contents_passes_on_errors_that_are_not_failures(#[case] raise: f
 }
 
 #[test]
+fn test_try_get_contents_passes_on_errors_raised_in_other_fibers() {
+    let (contents, passed_on) = passed_on(|| {
+        let fiber = Fiber::start(|fiber| {
+            let source = stream_for("contents");
+            let inner = Arc::clone(&source);
+            let methods = FnMethods::new().read(move |length| {
+                fiber.suspend();
+                inner.read(length)
+            });
+            let resource = StreamWrapper::get_resource(FnStream::decorate(&source, methods));
+            let contents = utils::try_get_contents(&resource.unwrap()).unwrap();
+            contents.as_bytes().to_vec()
+        });
+        trigger_error("unrelated", E_USER_WARNING);
+        fiber.finish()
+    });
+
+    assert_eq!(b"contents", contents.as_slice());
+    assert_eq!(["unrelated"], passed_on.as_slice());
+}
+
+#[test]
 fn test_try_get_contents_throws_on_warnings_raised_while_reading() {
     let resource = resource_raising_on_read(|| trigger_error("raised", E_USER_WARNING));
     let (result, passed_on) = passed_on(|| utils::try_get_contents(&resource));
@@ -919,7 +956,7 @@ fn test_keeps_position_of_resource() {
     stream::fseek(&h, 10, 0).unwrap();
     let stream = utils::stream_for(h.into(), &PhpArray::new()).unwrap();
     assert_eq!(10, stream.tell().unwrap());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -927,7 +964,7 @@ fn test_creates_with_factory() {
     let stream = stream_for("foo");
     assert!(is_stream(&stream));
     assert_eq!(b"foo", stream.get_contents().unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -947,7 +984,10 @@ fn test_factory_creates_from_resource() {
     let r = stream::fopen(FILE.as_bytes(), b"r").unwrap().unwrap();
     let s = utils::stream_for(r.into(), &PhpArray::new()).unwrap();
     assert!(is_stream(&s));
-    assert_eq!(fs::read(FILE).unwrap(), s.to_php_string().as_bytes());
+    assert_eq!(
+        fs::read(FILE).unwrap(),
+        s.to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -955,7 +995,22 @@ fn test_factory_creates_from_object_with_to_string() {
     let r = StringableObject::object("GuzzleHttp\\Tests\\Psr7\\HasToString", "foo");
     let s = utils::stream_for(r.into(), &PhpArray::new()).unwrap();
     assert!(is_stream(&s));
-    assert_eq!(b"foo", s.to_php_string().as_bytes());
+    assert_eq!(b"foo", s.to_php_string().unwrap().as_bytes());
+}
+
+/// What a `\Closure` throws comes out of `read()`, as the same object.
+#[test]
+fn exception_of_a_closure_source() {
+    let exception = StdClass::object(PhpArray::new());
+    let object = exception.as_object().unwrap().clone();
+    let closure = Closure::throwing_object(move |_| {
+        Err(exception::runtime("no data").with_object(object.clone()))
+    });
+    let stream = utils::stream_for(closure.into(), &PhpArray::new()).unwrap();
+
+    let e = stream.read(1).unwrap_err();
+    assert_eq!(exception::runtime("no data"), e);
+    assert!(Value::Object(e.object.unwrap()).identical(&exception));
 }
 
 #[test]
@@ -1036,13 +1091,13 @@ fn test_custom_uri_metadata_does_not_affect_stream_size() {
     )
     .unwrap();
     assert_eq!(Value::Array(PhpArray::new()), s.get_metadata(Some(b"uri")));
-    assert_eq!(Some(3), s.get_size());
+    assert_eq!(Some(3), s.get_size().unwrap());
 }
 
 #[test]
 fn test_can_set_size() {
     let s = utils::stream_for("".into(), &options(None, Some(Value::Int(10)))).unwrap();
-    assert_eq!(Some(10), s.get_size());
+    assert_eq!(Some(10), s.get_size().unwrap());
 }
 
 #[rstest]
@@ -1156,7 +1211,7 @@ fn test_callable_stream_close_clears_buffered_bytes() {
     )
     .unwrap();
     assert_eq!(b"a", stream.read(1).unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
     assert_eq!(b"", stream.read(10).unwrap().as_bytes());
     assert!(stream.eof());
 }
@@ -1165,7 +1220,7 @@ fn test_callable_stream_close_clears_buffered_bytes() {
 fn test_iterator_stream_close_clears_buffered_bytes() {
     let stream = iterator_stream(vec!["abc".into()]);
     assert_eq!(b"a", stream.read(1).unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
     assert_eq!(b"", stream.read(10).unwrap().as_bytes());
     assert!(stream.eof());
 }
@@ -1301,8 +1356,8 @@ impl UriInterface for CustomUri {
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Self::other())
     }
-    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> PsrUri {
-        Self::other()
+    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        Ok(Self::other())
     }
     fn with_host(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Self::other())
@@ -1515,7 +1570,10 @@ fn test_modify_request_preserves_provided_stream_implementation_for_body() {
     )
     .unwrap();
     assert!(Arc::ptr_eq(&body, &modified.get_body()));
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -1552,7 +1610,10 @@ fn test_modify_request_preserves_request_uri_and_body_implementations_together()
     assert_eq!(b"www.example.com".to_vec(), line(&modified, "Host"));
     assert_eq!(b"1".to_vec(), line(&modified, "X-Test"));
     assert!(Arc::ptr_eq(&body, &modified.get_body()));
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
     assert_eq!(b"2", modified.get_protocol_version().as_bytes());
     assert_eq!(b"GET", request.get_method().as_bytes());
     assert_eq!(
@@ -1569,7 +1630,10 @@ fn test_modify_request_converts_body_with_stream_for() {
         changes().with("body", "payload"),
     )
     .unwrap();
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -1629,6 +1693,7 @@ fn test_modify_request_validates_readded_host_from_custom_uri() {
     });
     let request = request("http://safe.example/", &pair("Host", "safe.example".into()))
         .with_uri(custom, true)
+        .unwrap()
         .without_header(b"Host");
     assert_thrown(
         utils::modify_request(
@@ -1994,8 +2059,8 @@ impl<R: MessageInterface + Clone> MessageInterface for Subclass<R> {
     fn get_protocol_version(&self) -> PhpString {
         self.parent.get_protocol_version()
     }
-    fn with_protocol_version(&self, version: &[u8]) -> Self {
-        self.with(self.parent.with_protocol_version(version))
+    fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_protocol_version(version)?))
     }
     fn get_headers(&self) -> Headers {
         self.parent.get_headers()
@@ -2030,8 +2095,8 @@ impl<R: RequestInterface + Clone> RequestInterface for Subclass<R> {
     fn get_request_target(&self) -> PhpString {
         self.parent.get_request_target()
     }
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        self.with(self.parent.with_request_target(request_target))
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_request_target(request_target)?))
     }
     fn get_method(&self) -> PhpString {
         self.parent.get_method()
@@ -2042,8 +2107,8 @@ impl<R: RequestInterface + Clone> RequestInterface for Subclass<R> {
     fn get_uri(&self) -> PsrUri {
         self.parent.get_uri()
     }
-    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Self {
-        self.with(self.parent.with_uri(uri, preserve_host))
+    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(self.with(self.parent.with_uri(uri, preserve_host)?))
     }
 }
 
@@ -2124,7 +2189,10 @@ fn test_modify_request_preserves_concrete_request_subclass() {
         modified.get_header_line(b"Host").as_bytes()
     );
     assert_eq!(b"1", modified.get_header_line(b"X-Test").as_bytes());
-    assert_eq!(b"payload", modified.get_body().to_php_string().as_bytes());
+    assert_eq!(
+        b"payload",
+        modified.get_body().to_php_string().unwrap().as_bytes()
+    );
     assert_eq!(b"2", modified.get_protocol_version().as_bytes());
 
     assert_eq!(b"GET", request.get_method().as_bytes());

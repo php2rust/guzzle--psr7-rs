@@ -3,25 +3,27 @@
 //! The class is a php-value user stream wrapper
 //! ([`UserWrapper`]), registered as `guzzle` on the thread that asks
 //! for a resource; a resource works on every thread. A PSR trait method
-//! that cannot throw (`eof()`, `getSize()`) gives what upstream makes of
-//! its exception: the end, and no answer to `fstat()`.
+//! that cannot throw (`eof()`) gives what upstream makes of its exception:
+//! the end.
 //!
-//! `stream_cast()` is not ported: php-value has no `stream_select()`, and
-//! a PSR-7 stream handle cannot be cloned as upstream clones the stream.
+//! `stream_cast()` detaches a clone of the stream. A PSR-7 stream handle
+//! cannot be cloned, so the stream answers for its copy
+//! ([`detach_clone`](psr_http_message::StreamInterface::detach_clone));
+//! a stream of another crate that does not is a `LogicException`.
 //!
 //! Upstream: guzzlehttp/psr7 src/StreamWrapper.php
 
 use std::fmt;
 use std::sync::OnceLock;
 
-use php_value::error_handler::silence;
-use php_value::stream::{
+use php2rs_compatibility_tools::value::error_handler::silence;
+use php2rs_compatibility_tools::value::stream::{
     Resource, StreamError, fopen_with_context, stream_context_create, stream_context_get_options,
 };
-use php_value::stream_wrapper::{
+use php2rs_compatibility_tools::value::stream_wrapper::{
     Answer, StreamWrapper as UserWrapper, stream_get_wrappers, stream_wrapper_register,
 };
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, Whence};
 
 use crate::{exception, utils};
@@ -203,8 +205,13 @@ impl UserWrapper for Instance {
         caught(sought.map(|()| true), false)
     }
 
+    /// `$resource ?? false` of the clone's `detach()`.
+    fn stream_cast(&self, _cast_as: i64) -> Answer<Option<Resource>> {
+        caught(self.stream()?.detach_clone(), None)
+    }
+
     fn stream_stat(&self) -> Answer<Option<PhpArray>> {
-        let Some(size) = self.stream()?.get_size() else {
+        let Some(size) = caught(self.stream()?.get_size(), None)? else {
             return Ok(None);
         };
         let mode = self.opened.get().map_or(0, |o| file_mode(&o.mode));

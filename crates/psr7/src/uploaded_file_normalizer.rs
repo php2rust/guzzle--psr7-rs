@@ -8,7 +8,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/UploadedFileNormalizer.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{UploadedFileEntry, UploadedFiles};
 
 use crate::uploaded_file::{self, UploadedFile};

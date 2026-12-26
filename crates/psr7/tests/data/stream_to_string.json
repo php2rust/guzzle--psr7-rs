@@ -1,0 +1,104 @@
+{
+    "Stream": {
+        "string": "body"
+    },
+    "Stream, detached": {
+        "class": "RuntimeException",
+        "message": "Stream is detached",
+        "code": 0
+    },
+    "Stream, closed": {
+        "class": "RuntimeException",
+        "message": "Stream is detached",
+        "code": 0
+    },
+    "Stream, write only": {
+        "class": "RuntimeException",
+        "message": "Cannot read from non-readable stream",
+        "code": 0
+    },
+    "FnStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "FnStream, no method": {
+        "class": "BadMethodCallException",
+        "message": "__toString() is not implemented in the FnStream",
+        "code": 0
+    },
+    "AppendStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "AppendStream, not seekable": {
+        "class": "RuntimeException",
+        "message": "This AppendStream is not seekable",
+        "code": 0
+    },
+    "BufferStream": {
+        "string": "body"
+    },
+    "CachingStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "DroppingStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "DroppingStream, seek": {
+        "class": "DomainException",
+        "message": "For seek.",
+        "code": 6
+    },
+    "InflateStream": {
+        "class": "RuntimeException",
+        "message": "Unable to read from stream",
+        "code": 0
+    },
+    "LazyOpenStream": {
+        "class": "RuntimeException",
+        "message": "Unable to open /no/such/file using mode r: fopen(/no/such/file): Failed to open stream: No such file or directory",
+        "code": 0
+    },
+    "LimitStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "MultipartStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "NoSeekStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "NoSeekStream, seek": {
+        "string": "body"
+    },
+    "PumpStream": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    },
+    "ReadFailureCapturingStream": {
+        "string": ""
+    },
+    "ReadFailureCapturingStream, seek": {
+        "class": "DomainException",
+        "message": "For seek.",
+        "code": 6
+    },
+    "Message::toString()": {
+        "class": "DomainException",
+        "message": "For test.",
+        "code": 5
+    }
+}

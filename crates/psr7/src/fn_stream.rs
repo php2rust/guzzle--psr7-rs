@@ -6,9 +6,9 @@
 //! `BadMethodCallException` when the method is called, as upstream's
 //! `__get()` does. A callable returns `Err` where PHP's would throw.
 //!
-//! The PSR trait methods that cannot fail (`close()`, `eof()`,
-//! `getSize()` and the others) drop what the callable throws; the
-//! `try_*` methods give it, as PHP throws it.
+//! The PSR trait methods that cannot fail (`eof()`, `getMetadata()` and
+//! the others) drop what the callable throws; the `try_*` methods give
+//! it, as PHP throws it.
 //!
 //! Upstream: guzzlehttp/psr7 src/FnStream.php
 
@@ -19,8 +19,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::diagnostic_value::escape;
@@ -167,14 +167,11 @@ impl FnMethods {
                 }
             };
         }
-        proxy!(to_string, Nullary<PhpString>, |s| Ok(s.to_php_string()));
-        proxy!(close, Nullary<()>, |s| {
-            s.close();
-            Ok(())
-        });
+        proxy!(to_string, Nullary<PhpString>, |s| s.to_php_string());
+        proxy!(close, Nullary<()>, |s| s.close());
         proxy!(detach, Nullary<Option<Resource>>, |s| Ok(s.detach()));
         proxy!(rewind, Nullary<()>, |s| s.rewind());
-        proxy!(get_size, Nullary<Option<i64>>, |s| Ok(s.get_size()));
+        proxy!(get_size, Nullary<Option<i64>>, |s| s.get_size());
         proxy!(tell, Nullary<i64>, |s| s.tell());
         proxy!(eof, Nullary<bool>, |s| Ok(s.eof()));
         proxy!(is_seekable, Nullary<bool>, |s| Ok(s.is_seekable()));
@@ -192,6 +189,7 @@ impl FnMethods {
     }
 }
 
+#[derive(Clone)]
 struct State {
     methods: FnMethods,
     detached: bool,
@@ -261,23 +259,6 @@ impl FnStream {
         Ok(())
     }
 
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.assert_attached()?;
-        self.callable("__toString", |m| &m.to_string)?()
-    }
-
-    /// `close()`, with what it throws. The stream is detached before the
-    /// callable runs: a failed close is not tried again.
-    pub fn try_close(&self) -> Result<(), Thrown> {
-        if self.is_detached() {
-            return Ok(());
-        }
-        let close = self.callable("close", |m| &m.close)?;
-        lock(&self.state).detached = true;
-        close()
-    }
-
     /// `detach()`, with what it throws. A failed detach leaves the stream
     /// attached.
     pub fn try_detach(&self) -> Result<Option<Resource>, Thrown> {
@@ -287,14 +268,6 @@ impl FnStream {
         let result = self.callable("detach", |m| &m.detach)?()?;
         lock(&self.state).detached = true;
         Ok(result)
-    }
-
-    /// `getSize()`, with what it throws.
-    pub fn try_get_size(&self) -> Result<Option<i64>, Thrown> {
-        if self.is_detached() {
-            return Ok(None);
-        }
-        self.callable("getSize", |m| &m.get_size)?()
     }
 
     /// `eof()`, with what it throws.
@@ -345,7 +318,7 @@ impl Drop for FnStream {
             !state.detached && state.methods.close.is_some()
         };
         if has_close {
-            let _ = self.try_close();
+            let _ = self.close();
         }
     }
 }
@@ -355,20 +328,40 @@ impl NonSerializableStreamTrait for FnStream {
 }
 
 impl StreamInterface for FnStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.assert_attached()?;
+        self.callable("__toString", |m| &m.to_string)?()
     }
 
-    fn close(&self) {
-        let _ = self.try_close();
+    /// The stream is detached before the callable runs: a failed close is
+    /// not tried again.
+    fn close(&self) -> Result<(), Thrown> {
+        if self.is_detached() {
+            return Ok(());
+        }
+        let close = self.callable("close", |m| &m.close)?;
+        lock(&self.state).detached = true;
+        close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.try_detach().ok().flatten()
     }
 
-    fn get_size(&self) -> Option<i64> {
-        self.try_get_size().ok().flatten()
+    /// A copy has the same callables; when its `detach` throws, its
+    /// destructor calls `close`.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let copy = Self {
+            state: Mutex::new(lock(&self.state).clone()),
+        };
+        copy.try_detach()
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        if self.is_detached() {
+            return Ok(None);
+        }
+        self.callable("getSize", |m| &m.get_size)?()
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

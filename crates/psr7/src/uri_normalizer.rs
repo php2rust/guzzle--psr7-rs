@@ -11,8 +11,8 @@
 
 use std::cmp::Ordering;
 
-use php_value::numeric::{self, Number};
-use php_value::{Thrown, url};
+use php2rs_compatibility_tools::value::numeric::{self, Number};
+use php2rs_compatibility_tools::value::{Thrown, url};
 use psr_http_message::Uri as PsrUri;
 
 use crate::{rfc3986, uri, uri_resolver, utils};
@@ -130,7 +130,7 @@ fn normalize_percent_encoding(
     op: Triplet,
     host_op: Triplet,
 ) -> Result<PsrUri, Thrown> {
-    let uri = with_normalized_user_info(uri, op);
+    let uri = with_normalized_user_info(uri, op)?;
     let uri = with_normalized_host(&uri, host_op)?;
     let path = normalize_component(&uri::raw_path(&uri), op);
     let uri = with_guarded_path(&uri, &path)?;
@@ -150,15 +150,15 @@ fn with_guarded_path(uri: &PsrUri, path: &[u8]) -> Result<PsrUri, Thrown> {
 }
 
 /// `UriNormalizer::withNormalizedUserInfo($uri, ...)`.
-fn with_normalized_user_info(uri: &PsrUri, op: Triplet) -> PsrUri {
+fn with_normalized_user_info(uri: &PsrUri, op: Triplet) -> Result<PsrUri, Thrown> {
     let user_info = uri.get_user_info();
     let user_info = user_info.as_bytes();
     if !user_info.contains(&b'%') {
-        return uri.clone();
+        return Ok(uri.clone());
     }
     let normalized = normalize_component(user_info, op);
     if normalized == user_info {
-        return uri.clone();
+        return Ok(uri.clone());
     }
     // Normalization cannot create a colon, so the first one still splits
     // the user from the password.
@@ -171,13 +171,13 @@ fn with_normalized_user_info(uri: &PsrUri, op: Triplet) -> PsrUri {
     // withUserInfo('') removes the userinfo: an empty user cannot be
     // expressed, so the userinfo stays as it is.
     if user.is_empty() {
-        return uri.clone();
+        return Ok(uri.clone());
     }
-    let candidate = uri.with_user_info(user, password);
+    let candidate = uri.with_user_info(user, password)?;
     if candidate.get_user_info().as_bytes() != normalized.as_slice() {
-        return uri.clone();
+        return Ok(uri.clone());
     }
-    candidate
+    Ok(candidate)
 }
 
 /// `UriNormalizer::withNormalizedHost($uri, ...)`: bracketed IP-literal

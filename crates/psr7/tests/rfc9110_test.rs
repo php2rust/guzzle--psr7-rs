@@ -2,7 +2,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/Rfc9110Test.php
 
-use guzzle_psr7::rfc9110;
+use php2rs_guzzle_psr7::rfc9110;
 
 use crate::support::chr;
 

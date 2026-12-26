@@ -13,12 +13,12 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::server_request::{Globals, ServerRequest};
-use guzzle_psr7::uploaded_file::{self, UPLOAD_ERR_NO_FILE, UPLOAD_ERR_OK, UploadedFile};
-use guzzle_psr7::utils::StreamSource;
-use guzzle_psr7::{exception, uri};
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::server_request::{Globals, ServerRequest};
+use php2rs_guzzle_psr7::uploaded_file::{self, UPLOAD_ERR_NO_FILE, UPLOAD_ERR_OK, UploadedFile};
+use php2rs_guzzle_psr7::utils::StreamSource;
+use php2rs_guzzle_psr7::{exception, uri};
 use psr_http_message::{
     MessageInterface, RequestInterface, ServerRequestInterface, UploadedFile as PsrUploadedFile,
     UploadedFileEntry, UploadedFiles,
@@ -870,7 +870,7 @@ fn test_from_globals() {
     expected.sort();
     // assertEquals() of arrays with string keys ignores their order.
     assert_eq!(expected, headers);
-    assert_eq!("", t(&request.get_body().to_php_string()));
+    assert_eq!("", t(&request.get_body().to_php_string().unwrap()));
     assert_eq!("1.1", t(&request.get_protocol_version()));
     assert!(Value::Array(cookie).identical(&Value::Array(request.get_cookie_params())));
     assert!(Value::Array(post).identical(&request.get_parsed_body()));
@@ -992,7 +992,9 @@ fn test_from_globals_does_not_trigger_the_host_deprecation() {
     ]);
     let ((request, uri), deprecations) = collect(|| {
         let request = from_globals(server.clone());
-        let _ = request.with_uri(request.get_uri().with_path(b"/other").unwrap(), false);
+        let _ = request
+            .with_uri(request.get_uri().with_path(b"/other").unwrap(), false)
+            .unwrap();
         let uri = ServerRequest::get_uri_from_globals(&server).unwrap();
         (request, uri)
     });

@@ -2,8 +2,8 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/BufferStreamTest.php
 
-use guzzle_psr7::buffer_stream::BufferStream;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_guzzle_psr7::buffer_stream::BufferStream;
 use psr_http_message::StreamInterface;
 
 use crate::support::assert_thrown;
@@ -13,7 +13,7 @@ fn buffer(hwm: i64) -> BufferStream {
 }
 
 fn text(stream: &dyn StreamInterface) -> String {
-    String::from_utf8_lossy(stream.to_php_string().as_bytes()).into_owned()
+    String::from_utf8_lossy(stream.to_php_string().unwrap().as_bytes()).into_owned()
 }
 
 #[test]
@@ -40,7 +40,7 @@ fn test_rejects_negative_high_water_mark() {
 fn test_removes_read_data_from_buffer() {
     let b = BufferStream::with_default_hwm();
     assert_eq!(3, b.write(b"foo").unwrap());
-    assert_eq!(Some(3), b.get_size());
+    assert_eq!(Some(3), b.get_size().unwrap());
     assert!(!b.eof());
     assert_eq!(b"foo", b.read(10).unwrap().as_bytes());
     assert!(b.eof());
@@ -86,9 +86,9 @@ fn test_detach_clears_buffer() {
 fn test_close_clears_buffer() {
     let b = BufferStream::with_default_hwm();
     b.write(b"foo").unwrap();
-    b.close();
+    b.close().unwrap();
     assert!(b.eof());
-    assert_eq!(Some(0), b.get_size());
+    assert_eq!(Some(0), b.get_size().unwrap());
     assert_eq!(3, b.write(b"abc").unwrap());
     assert_eq!(b"abc", b.read(10).unwrap().as_bytes());
 }
