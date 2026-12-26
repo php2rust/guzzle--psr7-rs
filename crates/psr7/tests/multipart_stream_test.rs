@@ -11,7 +11,7 @@ use php2rs_compatibility_tools::value::object::{Closure, StdClass};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, stream};
 use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
 use php2rs_guzzle_psr7::limit_stream::LimitStream;
-use php2rs_guzzle_psr7::multipart_stream::MultipartStream;
+use php2rs_guzzle_psr7::multipart_stream::{self, MultipartStream};
 use php2rs_guzzle_psr7::utils::{self, StreamSource};
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
@@ -1020,4 +1020,15 @@ fn test_can_create_with_none_metadata_stream_field() {
     ]
     .concat();
     assert_eq!(expected, string(&c));
+}
+
+#[test]
+fn a_multipart_stream_is_known_behind_the_stream_trait() {
+    let stream: PsrStream = MultipartStream::new(&PhpArray::new(), Some(b"foo")).unwrap();
+    let other = utils::stream_for("bar".into(), &PhpArray::new()).unwrap();
+    assert_eq!(
+        Some(PhpString::from("foo")),
+        multipart_stream::boundary_of(&stream)
+    );
+    assert_eq!(None, multipart_stream::boundary_of(&other));
 }

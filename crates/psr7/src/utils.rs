@@ -8,13 +8,16 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/Utils.php
 
-use std::fmt;
+use std::{fmt, vec};
 
 use php2rs_compatibility_tools::hash::{Hasher, Output};
 use php2rs_compatibility_tools::value::error_handler::{E_ALL, E_DEPRECATED, E_USER_DEPRECATED};
+use php2rs_compatibility_tools::value::iteration::{Generator, PhpIterator};
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::stream::{self, Resource, StreamError};
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 use psr_http_message::{
     HeaderValue, RequestInterface, Stream as PsrStream, StreamInterface, Uri as PsrUri, Whence,
 };
@@ -298,35 +301,107 @@ pub fn stream_from_value(value: &Value) -> Option<PsrStream> {
         .map(|o| o.stream.clone())
 }
 
-/// A `\Closure` as a `PumpStream` source: `$closure($length)` returns a
-/// string, or `false` or `null` at the end.
-fn closure_source(closure: Closure) -> PumpSource {
-    Box::new(move |length| match closure.call(&[Value::Int(length)])? {
-        Value::Null | Value::Bool(false) => Ok(None),
-        Value::String(data) => Ok(Some(data)),
-        // PumpStream (strict_types) passes the value to BufferStream::write().
-        other => Err(exception::new(
-            "TypeError",
-            format!(
-                "GuzzleHttp\\Psr7\\BufferStream::write(): Argument #1 ($string) must be of type string, {} given",
-                other.value_name()
-            ),
-        )),
+/// A callable object as a `PumpStream` source: `$callable($length)`
+/// returns a string, or `false` or `null` at the end.
+fn callable_source(callable: Object) -> PumpSource {
+    Box::new(move |length| {
+        let arguments = [Value::Int(length)];
+        let result = callable.downcast_ref::<Closure>().map_or_else(
+            || {
+                let result = callable.call_method("__invoke", &arguments);
+                result.unwrap_or_else(|| Err(exception::new("Error", "Value not callable")))
+            },
+            |closure| closure.call(&arguments),
+        );
+        match result? {
+            Value::Null | Value::Bool(false) => Ok(None),
+            Value::String(data) => Ok(Some(data)),
+            // PumpStream (strict_types) passes the value to
+            // BufferStream::write().
+            other => Err(exception::new(
+                "TypeError",
+                format!(
+                    "GuzzleHttp\\Psr7\\BufferStream::write(): Argument #1 ($string) must be of type string, {} given",
+                    other.value_name()
+                ),
+            )),
+        }
     })
+}
+
+/// `is_callable($object)`: a closure or an object with `__invoke()`.
+fn is_callable(object: &Object) -> bool {
+    let is_invoke = |name: &String| name.eq_ignore_ascii_case("__invoke");
+    object.downcast_ref::<Closure>().is_some() || object.methods().iter().any(is_invoke)
+}
+
+/// The values of an `\Iterator` object from its position on, as upstream
+/// steps through it: `valid()`, `current()`, `next()`, without `rewind()`.
+struct IteratorValues {
+    object: Object,
+    /// The values of a class that gives them all at once.
+    values: Option<vec::IntoIter<(Value, Value)>>,
+}
+
+impl IteratorValues {
+    fn new(object: Object) -> Result<Self, Thrown> {
+        let values = if object.iterator().is_some() {
+            None
+        } else {
+            let values = object.traverse().transpose()?;
+            Some(values.unwrap_or_default().into_iter())
+        };
+        Ok(Self { object, values })
+    }
+
+    /// One step of the `\Iterator`, whose object keeps the position.
+    fn step(&self) -> Result<Option<Value>, Thrown> {
+        // `foreach` refuses a closed generator, whose `valid()` is false.
+        let generator = self.object.downcast_ref::<Generator>();
+        let mut iterator: Box<dyn PhpIterator> = match generator {
+            Some(generator) => Box::new(generator.clone()),
+            None => match self.object.iterator().transpose()? {
+                Some(iterator) => iterator,
+                None => return Ok(None),
+            },
+        };
+        if !iterator.valid()? {
+            return Ok(None);
+        }
+        let current = iterator.current()?;
+        iterator.next()?;
+        Ok(Some(current))
+    }
+}
+
+impl Iterator for IteratorValues {
+    type Item = Result<Value, Thrown>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if let Some(values) = &mut self.values {
+            return values.next().map(|(_, value)| Ok(value));
+        }
+        self.step().transpose()
+    }
 }
 
 /// `Utils::streamFor($resource, $options)`: a stream for a string, a
 /// resource, a stream, an iterator, a callable or null.
 ///
 /// A PHP object value is a stream when it holds one
-/// ([`stream_to_value`]) and a callable when it is a `\Closure`.
+/// ([`stream_to_value`]), an iterator when it is an `\Iterator`, and a
+/// callable when it is a `\Closure` or has `__invoke()`.
 pub fn stream_for(resource: StreamSource, options: &PhpArray) -> Result<PsrStream, Thrown> {
     if let StreamSource::Value(Value::Object(object)) = &resource {
         if let Some(stream) = object.downcast_ref::<StreamObject>() {
             return Ok(stream.stream.clone());
         }
-        if let Some(closure) = object.downcast_ref::<Closure>() {
-            return PumpStream::new(closure_source(closure.clone()), options);
+        if object.instance_of("Iterator") {
+            let values = Box::new(IteratorValues::new(object.clone())?);
+            return stream_for(StreamSource::Iterator(values), options);
+        }
+        if !object.is_stringable() && is_callable(object) {
+            return PumpStream::new(callable_source(object.clone()), options);
         }
     }
     match resource {

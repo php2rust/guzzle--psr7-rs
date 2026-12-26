@@ -13,7 +13,10 @@ use php2rs_compatibility_tools::hash::{self, Output};
 use php2rs_compatibility_tools::value::error_handler::{
     E_USER_DEPRECATED, E_USER_WARNING, silence,
 };
-use php2rs_compatibility_tools::value::object::{Closure, StdClass, StringableObject};
+use php2rs_compatibility_tools::value::iteration::Generator;
+use php2rs_compatibility_tools::value::object::{
+    ArrayIterator, Closure, StdClass, StringableObject,
+};
 use php2rs_compatibility_tools::value::stream::Resource;
 use php2rs_compatibility_tools::value::stream_wrapper::{
     Answer, NewWrapper, StreamWrapper as UserWrapper, stream_wrapper_register,
@@ -1131,6 +1134,27 @@ fn test_stream_for_rejects_non_string_scalar(#[case] value: Value) {
 fn iterator_stream(values: Vec<Value>) -> PsrStream {
     let iterator = values.into_iter().map(Ok);
     utils::stream_for(StreamSource::Iterator(Box::new(iterator)), &PhpArray::new()).unwrap()
+}
+
+/// The same with the `\Iterator` as a PHP object.
+#[test]
+fn iterator_and_callable_objects_are_stream_sources() {
+    let object = |value| utils::stream_for(StreamSource::Value(value), &PhpArray::new()).unwrap();
+    let values = PhpArray::list(["foo".into(), "bar".into()]);
+    let stream = object(Value::new_object(ArrayIterator::new(values)));
+    assert_eq!(b"foobar", stream.get_contents().unwrap().as_bytes());
+
+    // A generator is read from its position on.
+    let pairs = ["a", "b", "c"].map(|value| Ok((Value::Null, Value::from(value))));
+    let generator = Generator::object(pairs.into_iter());
+    let Value::Object(position) = &generator else {
+        panic!()
+    };
+    let mut iterator = position.iterator().unwrap().unwrap();
+    assert!(iterator.valid().unwrap());
+    iterator.next().unwrap();
+    let stream = object(generator.clone());
+    assert_eq!(b"bc", stream.get_contents().unwrap().as_bytes());
 }
 
 #[test]

@@ -13,7 +13,9 @@
     reason = "a PSR-7 stream is a shared handle (psr_http_message::Stream)"
 )]
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::ptr;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::stream::Resource;
 use php2rs_compatibility_tools::value::url::bin2hex;
@@ -32,10 +34,36 @@ use crate::{exception, mime_type, rfc9110};
 const BOUNDARY_CHARS: &[u8] =
     b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'()+_,-./:=? ";
 
+/// The boundaries of the live [`MultipartStream`] values by address, for
+/// `$stream instanceof MultipartStream` on a stream trait object.
+static BOUNDARIES: LazyLock<Mutex<HashMap<usize, PhpString>>> = LazyLock::new(Mutex::default);
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the map holds plain values: a panic elsewhere cannot leave it half-updated"
+)]
+fn boundaries() -> MutexGuard<'static, HashMap<usize, PhpString>> {
+    BOUNDARIES.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// `$stream->getBoundary()` when `$stream instanceof MultipartStream`;
+/// `None` for other implementations.
+pub fn boundary_of(stream: &PsrStream) -> Option<PhpString> {
+    let address = Arc::as_ptr(stream).cast::<()>() as usize;
+    boundaries().get(&address).cloned()
+}
+
 /// `GuzzleHttp\Psr7\MultipartStream`.
 pub struct MultipartStream {
     boundary: PhpString,
     stream: PsrStream,
+}
+
+impl Drop for MultipartStream {
+    fn drop(&mut self) {
+        let address = ptr::from_ref::<Self>(self).cast::<()>() as usize;
+        boundaries().remove(&address);
+    }
 }
 
 impl MultipartStream {
@@ -57,7 +85,10 @@ impl MultipartStream {
             stream: AppendStream::new([])?,
         }
         .create_stream(elements)?;
-        Ok(Arc::new(Self { boundary, stream }))
+        let stream = Arc::new(Self { boundary, stream });
+        let address = Arc::as_ptr(&stream).cast::<()>() as usize;
+        boundaries().insert(address, stream.boundary.clone());
+        Ok(stream)
     }
 
     /// `getBoundary()`.
