@@ -3,20 +3,23 @@
 //! php-value's errors have no file and line: `getErrors()` gives `''` and
 //! `0` where upstream's test expects its own file and lines.
 //!
-//! Not ported: the three tests that run fibers, which php-value does not
-//! have.
+//! PHP's fibers are threads that run in turn (`Fiber`): a thread has its
+//! own error handlers, as a fiber's scope sees only its own call stack. A
+//! destroyed fiber is an operation that unwinds.
 //!
 //! Upstream: guzzlehttp/psr7 tests/ErrorScopeTest.php
 
-use guzzle_psr7::error_scope::ErrorScope;
-use guzzle_psr7::exception;
-use php_value::error_handler::{
+use std::panic::{self, AssertUnwindSafe};
+
+use php2rs_compatibility_tools::value::error_handler::{
     E_ALL, E_USER_DEPRECATED, E_USER_NOTICE, E_USER_WARNING, Handler, restore_error_handler,
     set_error_handler, silence,
 };
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_guzzle_psr7::error_scope::ErrorScope;
+use php2rs_guzzle_psr7::exception;
 
-use crate::support::{message, passed_on, trigger_error};
+use crate::support::{Fiber, message, passed_on, trigger_error};
 
 fn error(scope: &ErrorScope) -> Option<String> {
     scope
@@ -182,4 +185,61 @@ fn current_error_handler() -> Option<Handler> {
     let handler = set_error_handler(None, E_ALL);
     restore_error_handler();
     handler
+}
+
+#[test]
+fn test_passes_on_errors_raised_on_another_call_stack() {
+    let (kept, passed_on) = passed_on(|| {
+        let fiber = Fiber::start(|fiber| {
+            let scope = ErrorScope::default();
+            scope.run(|| fiber.suspend()).unwrap();
+            error(&scope)
+        });
+        trigger_error("unrelated", E_USER_WARNING);
+        fiber.finish()
+    });
+
+    assert_eq!(None, kept);
+    assert_eq!(["unrelated"], passed_on.as_slice());
+}
+
+#[test]
+fn test_captures_errors_for_overlapping_scopes_that_finish_out_of_order() {
+    let start = |message: &'static str| {
+        Fiber::start(move |fiber| {
+            let scope = ErrorScope::default();
+            scope
+                .run(|| {
+                    fiber.suspend();
+                    trigger_error(message, E_USER_WARNING);
+                })
+                .unwrap();
+            error(&scope)
+        })
+    };
+
+    let first = start("first");
+    let second = start("second");
+
+    assert_eq!(Some("first"), first.finish().as_deref());
+    assert_eq!(Some("second"), second.finish().as_deref());
+}
+
+#[test]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the test looks at the handler after the operation unwinds"
+)]
+fn test_restores_the_error_handler_when_its_fiber_is_destroyed() {
+    let ((), passed_on) = passed_on(|| {
+        let scope = ErrorScope::default();
+        let destroyed = panic::catch_unwind(AssertUnwindSafe(|| {
+            scope.run(|| panic::resume_unwind(Box::new("destroyed")))
+        }));
+        assert!(destroyed.is_err());
+        trigger_error("after", E_USER_WARNING);
+        assert_eq!(None, error(&scope));
+    });
+
+    assert_eq!(["after"], passed_on.as_slice());
 }

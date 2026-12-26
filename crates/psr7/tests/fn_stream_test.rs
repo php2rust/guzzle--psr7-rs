@@ -1,22 +1,21 @@
 //! Port of tests/FnStreamTest.php.
 //!
 //! A PHP callable is a Rust closure; `unset($s)` drops the last handle.
-//! The unserialization tests need PHP's `unserialize()` of a nested
-//! object with a destructor.
 //!
 //! Upstream: guzzlehttp/psr7 tests/FnStreamTest.php
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
-use guzzle_psr7::{exception, utils};
-use php_value::stream::{self, Resource};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
+use php2rs_guzzle_psr7::{exception, utils};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
-use crate::support::{assert_thrown, message};
+use crate::support::{assert_thrown, message, unserialize_in_an_object_with_a_destructor};
 
 fn s(string: &PhpString) -> String {
     String::from_utf8_lossy(string.as_bytes()).into_owned()
@@ -115,7 +114,7 @@ fn test_swallows_close_exception_on_destruct() {
 fn test_can_close_using_callable() {
     let called = Arc::new(AtomicUsize::new(0));
     let s = FnStream::new(counting_close(&called));
-    s.try_close().unwrap();
+    s.close().unwrap();
     assert_eq!(1, called.load(Ordering::SeqCst));
 }
 
@@ -123,7 +122,7 @@ fn test_can_close_using_callable() {
 fn test_explicit_close_and_destructor_only_close_once() {
     let called = Arc::new(AtomicUsize::new(0));
     let s = FnStream::new(counting_close(&called));
-    s.try_close().unwrap();
+    s.close().unwrap();
     drop(s);
     assert_eq!(1, called.load(Ordering::SeqCst));
 }
@@ -132,8 +131,8 @@ fn test_explicit_close_and_destructor_only_close_once() {
 fn test_close_is_idempotent() {
     let called = Arc::new(AtomicUsize::new(0));
     let s = FnStream::new(counting_close(&called));
-    s.try_close().unwrap();
-    s.try_close().unwrap();
+    s.close().unwrap();
+    s.close().unwrap();
     drop(s);
     assert_eq!(1, called.load(Ordering::SeqCst));
 }
@@ -254,7 +253,7 @@ fn assert_detached_operation_throws<T>(result: Result<T, php_value::Thrown>) {
 
 /// `assertFnStreamIsDetached($stream)`.
 fn assert_fn_stream_is_detached(stream: &FnStream) {
-    assert_eq!(None, stream.try_get_size().unwrap());
+    assert_eq!(None, stream.get_size().unwrap());
     assert!(!stream.try_is_readable().unwrap());
     assert!(!stream.try_is_writable().unwrap());
     assert!(!stream.try_is_seekable().unwrap());
@@ -263,7 +262,7 @@ fn assert_fn_stream_is_detached(stream: &FnStream) {
         stream.try_get_metadata(None).unwrap()
     );
     assert_eq!(Value::Null, stream.try_get_metadata(Some(b"foo")).unwrap());
-    assert_detached_operation_throws(stream.try_to_string());
+    assert_detached_operation_throws(stream.to_php_string());
     assert_detached_operation_throws(stream.get_contents());
     assert_detached_operation_throws(stream.read(1));
     assert_detached_operation_throws(stream.read(-1));
@@ -273,15 +272,15 @@ fn assert_fn_stream_is_detached(stream: &FnStream) {
     assert_detached_operation_throws(stream.tell());
     assert_detached_operation_throws(stream.try_eof());
     assert!(stream.try_detach().unwrap().is_none());
-    stream.try_close().unwrap();
+    stream.close().unwrap();
 }
 
 #[test]
 fn test_close_terminates_stream_and_prevents_further_delegation() {
     let called = Called::default();
     let s = create_instrumented_stream(&called, |m| m);
-    s.try_close().unwrap();
-    s.try_close().unwrap();
+    s.close().unwrap();
+    s.close().unwrap();
     assert_eq!(vec!["close"], *called.lock().unwrap());
     assert_fn_stream_is_detached(&s);
     assert_eq!(vec!["close"], *called.lock().unwrap());
@@ -290,7 +289,7 @@ fn test_close_terminates_stream_and_prevents_further_delegation() {
 #[test]
 fn test_detach_after_close_does_not_require_detach_callback() {
     let s = FnStream::new(FnMethods::new().close(|| Ok(())));
-    s.try_close().unwrap();
+    s.close().unwrap();
     assert!(s.try_detach().unwrap().is_none());
 }
 
@@ -302,10 +301,10 @@ fn test_close_failure_is_not_retried() {
         count.fetch_add(1, Ordering::SeqCst);
         Err(exception::runtime("close failed"))
     }));
-    let e = s.try_close().unwrap_err();
+    let e = s.close().unwrap_err();
     assert!(exception::instance_of(&e, "RuntimeException"));
     assert_eq!("close failed", message(&e));
-    s.try_close().unwrap();
+    s.close().unwrap();
     assert_fn_stream_is_detached(&s);
     assert_eq!(1, called.load(Ordering::SeqCst));
     drop(s);
@@ -314,7 +313,7 @@ fn test_close_failure_is_not_retried() {
 #[test]
 fn test_close_still_throws_when_not_implemented() {
     assert_thrown(
-        FnStream::new(FnMethods::new()).try_close(),
+        FnStream::new(FnMethods::new()).close(),
         "BadMethodCallException",
         "close() is not implemented in the FnStream",
     );
@@ -362,7 +361,7 @@ fn test_close_after_detach_does_not_require_close_callback() {
     let detached = resource.clone();
     let s = FnStream::new(FnMethods::new().detach(move || Ok(Some(detached.clone()))));
     assert!(s.try_detach().unwrap().unwrap().same(&resource));
-    s.try_close().unwrap();
+    s.close().unwrap();
     drop(s);
     if resource.is_open() {
         stream::fclose(&resource).unwrap();
@@ -402,7 +401,7 @@ fn test_does_not_require_close() {
 fn test_decorates_stream() {
     let a = stream_for("foo");
     let b = FnStream::decorate(&a, FnMethods::new());
-    assert_eq!(Some(3), b.get_size());
+    assert_eq!(Some(3), b.get_size().unwrap());
     assert!(b.is_writable());
     assert!(b.is_readable());
     assert!(b.is_seekable());
@@ -413,16 +412,16 @@ fn test_decorates_stream() {
     assert!(b.eof());
     assert!(a.eof());
     b.seek(0, Whence::Set).unwrap();
-    assert_eq!("foo", s(&b.to_php_string()));
+    assert_eq!("foo", s(&b.to_php_string().unwrap()));
     b.seek(0, Whence::Set).unwrap();
     assert_eq!("foo", s(&b.get_contents().unwrap()));
     assert_eq!(a.get_metadata(None), b.get_metadata(None));
     b.seek(0, Whence::End).unwrap();
     b.write(b"bar").unwrap();
-    assert_eq!("foobar", s(&b.to_php_string()));
+    assert_eq!("foobar", s(&b.to_php_string().unwrap()));
     let resource = b.try_detach().unwrap().unwrap();
     assert!(stream::is_resource(&Value::Resource(resource.clone())));
-    b.try_close().unwrap();
+    b.close().unwrap();
     stream::fclose(&resource).unwrap();
 }
 
@@ -454,5 +453,23 @@ fn test_do_not_allow_unserialization() {
 #[test]
 fn test_that_converting_stream_to_string_will_throw_exception() {
     let a = FnStream::new(FnMethods::new().to_string(|| Err(exception::new("Exception", "foo"))));
-    assert_thrown(a.try_to_string(), "Exception", "foo");
+    assert_thrown(a.to_php_string(), "Exception", "foo");
+}
+
+/// PHP destructs the outer object, whose stream was never set; here
+/// `unserialize()` throws before that object exists.
+#[test]
+fn test_unserialization_cannot_invoke_to_string_callback_from_destructor() {
+    let (result, destructed) = unserialize_in_an_object_with_a_destructor(
+        FnStream::allow_class,
+        FnStream::CLASS,
+        "_fn___toString",
+        &Value::from("mark"),
+    );
+    assert_thrown(
+        result,
+        "LogicException",
+        "GuzzleHttp\\Psr7\\FnStream should never be unserialized",
+    );
+    assert_eq!(0, destructed);
 }

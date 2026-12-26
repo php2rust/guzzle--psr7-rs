@@ -1,9 +1,7 @@
 //! Port of Utils.php: stream, message and URI helpers.
 //!
-//! `hash()` computes the algorithms `md5`, `sha1`, `sha224`, `sha256`,
-//! `sha384`, `sha512` and `crc32b` (with the `RustCrypto` and `crc32fast`
-//! crates); any other name throws the `ValueError` PHP throws for an
-//! unknown algorithm.
+//! `hash()` computes the algorithms of php-value's `hash_init()`; one of
+//! PHP's others is an `Error`, and an unknown name PHP's `ValueError`.
 //!
 //! `modifyRequest()` takes its changes as [`ModifyRequestChanges`], the
 //! PHP array of changes: a value is a PHP value, a URI or a body source.
@@ -12,14 +10,14 @@
 
 use std::fmt;
 
-use php_value::error_handler::{E_ALL, E_DEPRECATED, E_USER_DEPRECATED};
-use php_value::object::Closure;
-use php_value::stream::{self, Resource, StreamError};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::hash::{Hasher, Output};
+use php2rs_compatibility_tools::value::error_handler::{E_ALL, E_DEPRECATED, E_USER_DEPRECATED};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::stream::{self, Resource, StreamError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, RequestInterface, Stream as PsrStream, StreamInterface, Uri as PsrUri, Whence,
 };
-use sha2::Digest;
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::diagnostic_value::escape;
@@ -254,9 +252,31 @@ impl PhpObject for StreamObject {
         class == STREAM_INTERFACE
     }
 
-    /// `__toString()`.
+    /// `__toString()`. A php-value object cannot throw here: one whose
+    /// stream throws has no string, so the conversion is refused rather
+    /// than empty. [`call_method`](PhpObject::call_method) gives the
+    /// exception.
     fn to_php_string(&self) -> Option<PhpString> {
-        Some(self.stream.to_php_string())
+        self.stream.to_php_string().ok()
+    }
+
+    /// Every stream of this package throws (`NonSerializableStreamTrait`).
+    fn serialize_exception(&self) -> Option<Thrown> {
+        Some(exception::new(
+            "LogicException",
+            format!("{STREAM_INTERFACE} should never be serialized"),
+        ))
+    }
+
+    /// Without reading the stream.
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    /// `__toString()`, with what it throws.
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("__toString")
+            .then(|| self.stream.to_php_string().map(Value::String))
     }
 }
 
@@ -281,7 +301,7 @@ pub fn stream_from_value(value: &Value) -> Option<PsrStream> {
 /// A `\Closure` as a `PumpStream` source: `$closure($length)` returns a
 /// string, or `false` or `null` at the end.
 fn closure_source(closure: Closure) -> PumpSource {
-    Box::new(move |length| match closure.call(&[Value::Int(length)]) {
+    Box::new(move |length| match closure.call(&[Value::Int(length)])? {
         Value::Null | Value::Bool(false) => Ok(None),
         Value::String(data) => Ok(Some(data)),
         // PumpStream (strict_types) passes the value to BufferStream::write().
@@ -455,64 +475,6 @@ pub fn try_get_contents(stream: &Resource) -> Result<PhpString, Thrown> {
     })
 }
 
-/// A running hash of `hash_init()`.
-enum Hasher {
-    Md5(md5::Md5),
-    Sha1(sha1::Sha1),
-    Sha224(sha2::Sha224),
-    Sha256(sha2::Sha256),
-    Sha384(sha2::Sha384),
-    Sha512(sha2::Sha512),
-    Crc32b(crc32fast::Hasher),
-}
-
-impl Hasher {
-    /// `hash_init($algo)`: algorithm names compare case-insensitively.
-    fn new(algo: &[u8]) -> Result<Self, Thrown> {
-        Ok(match ascii_to_lower(algo).as_slice() {
-            b"md5" => Self::Md5(md5::Md5::new()),
-            b"sha1" => Self::Sha1(sha1::Sha1::new()),
-            b"sha224" => Self::Sha224(sha2::Sha224::new()),
-            b"sha256" => Self::Sha256(sha2::Sha256::new()),
-            b"sha384" => Self::Sha384(sha2::Sha384::new()),
-            b"sha512" => Self::Sha512(sha2::Sha512::new()),
-            b"crc32b" => Self::Crc32b(crc32fast::Hasher::new()),
-            _ => {
-                return Err(exception::new(
-                    "ValueError",
-                    "hash_init(): Argument #1 ($algo) must be a valid hashing algorithm",
-                ));
-            }
-        })
-    }
-
-    /// `hash_update($ctx, $data)`.
-    fn update(&mut self, data: &[u8]) {
-        match self {
-            Self::Md5(h) => h.update(data),
-            Self::Sha1(h) => h.update(data),
-            Self::Sha224(h) => h.update(data),
-            Self::Sha256(h) => h.update(data),
-            Self::Sha384(h) => h.update(data),
-            Self::Sha512(h) => h.update(data),
-            Self::Crc32b(h) => h.update(data),
-        }
-    }
-
-    /// `hash_final($ctx, true)`: the raw digest.
-    fn finalize(self) -> Vec<u8> {
-        match self {
-            Self::Md5(h) => h.finalize().to_vec(),
-            Self::Sha1(h) => h.finalize().to_vec(),
-            Self::Sha224(h) => h.finalize().to_vec(),
-            Self::Sha256(h) => h.finalize().to_vec(),
-            Self::Sha384(h) => h.finalize().to_vec(),
-            Self::Sha512(h) => h.finalize().to_vec(),
-            Self::Crc32b(h) => h.finalize().to_be_bytes().to_vec(),
-        }
-    }
-}
-
 /// `Utils::hash($stream, $algo, $rawOutput)`: the hash of the whole
 /// stream, in lower-case hex or raw; the position is put back.
 pub fn hash(
@@ -536,20 +498,13 @@ pub fn hash(
         }
         ctx.update(buf.as_bytes());
     }
-    let digest = ctx.finalize();
-    let out = if raw_output {
-        digest
+    let digest = ctx.finalize(if raw_output {
+        Output::Binary
     } else {
-        digest
-            .iter()
-            .flat_map(|b| {
-                let hex = b"0123456789abcdef";
-                [hex[usize::from(b >> 4)], hex[usize::from(b & 0x0f)]]
-            })
-            .collect()
-    };
+        Output::Hex
+    });
     stream.seek(pos, Whence::Set)?;
-    Ok(PhpString::from(out))
+    Ok(digest)
 }
 
 /// `Utils::readLine($stream, $maxLength)`: reads up to a line feed (kept),
@@ -577,7 +532,7 @@ pub fn read_line(
 
 /// `Utils::redactUserInfo($uri)`, deprecated: see
 /// [`uri_redactor::redact_user_info`].
-pub fn redact_user_info(uri: &PsrUri) -> PsrUri {
+pub fn redact_user_info(uri: &PsrUri) -> Result<PsrUri, Thrown> {
     deprecate("redactUserInfo");
     uri_redactor::redact_user_info(uri)
 }
@@ -1009,7 +964,7 @@ where
         new = new.with_method(method)?;
     }
     if changes.isset("uri").is_some() || changes.isset("query").is_some() {
-        new = new.with_uri(uri, true);
+        new = new.with_uri(uri, true)?;
     }
     if !Value::Array(headers.clone()).identical(&Value::Array(headers_array(&new))) {
         for (header, _) in new.get_headers() {
@@ -1039,7 +994,7 @@ where
         new = new.with_body(stream_for(source, &PhpArray::new())?)?;
     }
     if let Some(version) = changes.string("version") {
-        new = new.with_protocol_version(version);
+        new = new.with_protocol_version(version)?;
     }
     Ok(new)
 }

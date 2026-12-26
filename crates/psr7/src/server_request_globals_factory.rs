@@ -11,8 +11,10 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/ServerRequestGlobalsFactory.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, base64};
-use psr_http_message::{ServerRequestInterface, Stream as PsrStream, Uri as PsrUri};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, base64};
+use psr_http_message::{
+    RequestInterface, ServerRequestInterface, Stream as PsrStream, Uri as PsrUri,
+};
 use symfony_deprecation_contracts::{Deprecation, with_handler};
 
 use crate::caching_stream::CachingStream;
@@ -52,7 +54,7 @@ pub fn from_arrays(
         server.clone(),
     )?;
     if let Some(request_target) = request_target {
-        server_request = server_request.try_with_request_target(&request_target)?;
+        server_request = server_request.with_request_target(&request_target)?;
     }
     server_request
         .with_cookie_params(cookies.clone())
@@ -348,7 +350,7 @@ fn absolute_form_uri_and_request_target(
     let mut request_target = remove_request_target_fragment(request_uri).to_vec();
     let without_user_info = remove_user_info_from_absolute_form_request_target(&request_target);
     if without_user_info != request_target {
-        target_uri = target_uri.with_user_info(b"", None);
+        target_uri = target_uri.with_user_info(b"", None)?;
         request_target = without_user_info;
     }
     if !request_target.contains(&b'?')

@@ -2,7 +2,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/Rfc3986Test.php
 
-use guzzle_psr7::{exception, rfc3986};
+use php2rs_guzzle_psr7::{exception, rfc3986};
 
 use crate::support::provider;
 

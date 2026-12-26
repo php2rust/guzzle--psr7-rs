@@ -1,35 +1,34 @@
 [package]
-name = "guzzle-psr7"
-version = "0.1.0"
+name = "php2rs-guzzle-psr7"
+# This crate's own version, then the version of guzzlehttp/psr7 it ports.
+version = "0.1.0+3.7.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 autotests = false
-description = "Port of guzzlehttp/psr7: PSR-7 HTTP message, URI and stream implementations"
+description = "Port of guzzlehttp/psr7 to Rust, with the behaviour of the PHP package"
+repository = "https://github.com/php2rust/guzzle--psr7-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "guzzle", "psr7"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
-# Utils::hash(): crc32b.
-crc32fast = "1"
 # InflateStream: zlib with PHP's zlib behavior (zlib-rs, a port of zlib),
 # which can inflate gzip data.
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 # MultipartStream: random_bytes() for the default boundary.
 getrandom = "0.3"
-# Utils::hash(): md5, sha1 and sha2.
-md-5 = "0.10"
-php-value = { workspace = true }
-php2rust-intl = { workspace = true }
-php2rust-regex = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["hash", "intl", "regex", "value"] }
 psr-http-factory = { workspace = true }
 psr-http-message = { workspace = true }
-sha1 = "0.10"
-sha2 = "0.10"
 # Uri and Idna trigger symfony/deprecation-contracts deprecations, as
 # upstream requires that package.
 symfony-deprecation-contracts = { workspace = true }
 
 [dev-dependencies]
-php2rust-curl = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["curl"] }
 rstest = { version = "0.25", default-features = false }
 
 [lints]

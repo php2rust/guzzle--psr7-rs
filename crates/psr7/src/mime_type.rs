@@ -8,7 +8,7 @@
 
 use std::sync::LazyLock;
 
-use php_value::path;
+use php2rs_compatibility_tools::value::path;
 
 use crate::utils;
 

@@ -2,9 +2,9 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/HeaderTest.php
 
-use guzzle_psr7::header;
-use php_value::{Key, PhpArray, Value};
-use php2rust_regex::ini_set;
+use php2rs_compatibility_tools::regex::ini_set;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_guzzle_psr7::header;
 
 use crate::support::{assert_thrown, provider};
 

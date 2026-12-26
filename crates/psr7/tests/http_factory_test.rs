@@ -7,10 +7,12 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::{HttpFactory, exception};
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use psr_http_factory::{ServerRequestFactoryInterface, UploadedFileFactoryInterface, UriArg};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::{HttpFactory, exception};
+use psr_http_factory::{
+    ServerRequestFactoryInterface, StreamFactoryInterface, UploadedFileFactoryInterface, UriArg,
+};
 use psr_http_message::{RequestInterface, StreamInterface, Whence};
 use symfony_deprecation_contracts::collect;
 
@@ -55,15 +57,17 @@ fn test_create_stream_from_file_escapes_invalid_mode() {
 struct NegativeSize;
 
 impl StreamInterface for NegativeSize {
-    fn to_php_string(&self) -> PhpString {
-        PhpString::default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        Ok(PhpString::default())
     }
-    fn close(&self) {}
+    fn close(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
     fn detach(&self) -> Option<Resource> {
         None
     }
-    fn get_size(&self) -> Option<i64> {
-        Some(-1)
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(Some(-1))
     }
     fn tell(&self) -> Result<i64, Thrown> {
         Err(exception::runtime("not mocked"))

@@ -1,6 +1,8 @@
 //! Port of tests/StreamTest.php.
 //!
-//! n/a: the tests that use `popen()` or `gzopen()`. `PhpStreamMock`, which
+//! php-value has no `popen()` and no `gzopen()`: the tests that use them
+//! have a custom stream with the same metadata (`ModeStream`).
+//! `PhpStreamMock`, which
 //! replaces PHP's stream functions to inject failures and timeouts, is a
 //! custom stream that gives those answers (`StreamMock`); its failing
 //! `stream_get_meta_data()` is n/a, as php-value's cannot throw for an open
@@ -14,15 +16,16 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{env, fs, process};
 
-use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::stream::Stream;
-use guzzle_psr7::stream_wrapper::StreamWrapper;
-use php_value::stream::{self, Resource};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::stream::Stream;
+use php2rs_guzzle_psr7::stream_wrapper::StreamWrapper;
 use psr_http_message::{StreamInterface, Whence};
 
-use crate::support::{StreamMock, assert_thrown, message, provider};
+use crate::support::{ModeStream, StreamMock, assert_thrown, message, provider};
 
 const CLASS: &str = "StreamTest";
 
@@ -79,9 +82,9 @@ fn check_initialized_properties(mode: &str) {
     assert!(stream.is_seekable());
     assert_eq!(Value::from("php://temp"), stream.get_metadata(Some(b"uri")));
     assert!(matches!(stream.get_metadata(None), Value::Array(_)));
-    assert_eq!(Some(4), stream.get_size());
+    assert_eq!(Some(4), stream.get_size().unwrap());
     assert!(!stream.eof());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -107,9 +110,9 @@ fn test_converts_to_string() {
     let handle = fopen("php://temp", "w+");
     stream::fwrite(&handle, b"data").unwrap();
     let stream = new_stream(&handle);
-    assert_eq!("data", s(&stream.to_php_string()));
-    assert_eq!("data", s(&stream.to_php_string()));
-    stream.close();
+    assert_eq!("data", s(&stream.to_php_string().unwrap()));
+    assert_eq!("data", s(&stream.to_php_string().unwrap()));
+    stream.close().unwrap();
 }
 
 #[test]
@@ -121,7 +124,7 @@ fn test_gets_contents() {
     stream.seek(0, Whence::Set).unwrap();
     assert_eq!("data", s(&stream.get_contents().unwrap()));
     assert_eq!("", s(&stream.get_contents().unwrap()));
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -141,7 +144,7 @@ fn test_checks_eof() {
         "Need to read one more byte to reach eof"
     );
     assert!(stream.eof());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -151,10 +154,10 @@ fn test_get_size() {
     let size = i64::try_from(fs::metadata(&file).unwrap().len()).unwrap();
     let handle = fopen(path_str(&file), "r");
     let stream = new_stream(&handle);
-    assert_eq!(Some(size), stream.get_size());
+    assert_eq!(Some(size), stream.get_size().unwrap());
     // Load from cache
-    assert_eq!(Some(size), stream.get_size());
-    stream.close();
+    assert_eq!(Some(size), stream.get_size().unwrap());
+    stream.close().unwrap();
 }
 
 #[test]
@@ -162,11 +165,11 @@ fn test_ensures_size_is_consistent() {
     let h = fopen("php://temp", "w+");
     assert_eq!(Some(3), stream::fwrite(&h, b"foo").unwrap());
     let stream = new_stream(&h);
-    assert_eq!(Some(3), stream.get_size());
+    assert_eq!(Some(3), stream.get_size().unwrap());
     assert_eq!(4, stream.write(b"test").unwrap());
-    assert_eq!(Some(7), stream.get_size());
-    assert_eq!(Some(7), stream.get_size());
-    stream.close();
+    assert_eq!(Some(7), stream.get_size().unwrap());
+    assert_eq!(Some(7), stream.get_size().unwrap());
+    stream.close().unwrap();
 }
 
 #[test]
@@ -182,7 +185,7 @@ fn test_provides_stream_position() {
         stream::ftell(&handle).unwrap(),
         Some(stream.tell().unwrap())
     );
-    stream.close();
+    stream.close().unwrap();
 }
 
 /// `assertStreamStateAfterClosedOrDetached($stream)`.
@@ -190,7 +193,7 @@ fn assert_stream_state_after_closed_or_detached(stream: &Stream) {
     assert!(!stream.is_readable());
     assert!(!stream.is_writable());
     assert!(!stream.is_seekable());
-    assert_eq!(None, stream.get_size());
+    assert_eq!(None, stream.get_size().unwrap());
     assert_eq!(Value::Array(PhpArray::new()), stream.get_metadata(None));
     assert_eq!(Value::Null, stream.get_metadata(Some(b"foo")));
 
@@ -206,7 +209,7 @@ fn assert_stream_state_after_closed_or_detached(stream: &Stream) {
     throws(stream.tell().err());
     throws(stream.try_eof().err());
     throws(stream.get_contents().err());
-    throws(stream.try_to_string().err());
+    throws(stream.to_php_string().err());
 }
 
 #[test]
@@ -219,14 +222,63 @@ fn test_detach_stream_and_clear_properties() {
 
     assert_stream_state_after_closed_or_detached(&stream);
 
-    stream.close();
+    stream.close().unwrap();
+}
+
+#[test]
+fn test_detach_non_seekable_stream_and_clear_properties() {
+    let handle = ModeStream::popen("foo");
+    let stream = new_stream(&handle);
+    assert!(!stream.is_seekable());
+    assert!(stream.detach().is_some_and(|r| r.same(&handle)));
+    assert!(handle.is_open());
+    assert!(stream.detach().is_none());
+
+    assert_stream_state_after_closed_or_detached(&stream);
+
+    stream::fclose(&handle).unwrap();
+}
+
+#[test]
+fn test_converts_to_string_non_seekable_stream() {
+    let stream = new_stream(&ModeStream::popen("foo"));
+    assert!(!stream.is_seekable());
+    assert_eq!("foo", s(&stream.to_php_string().unwrap()).trim());
+}
+
+#[test]
+fn test_converts_to_string_non_seekable_partially_read_stream() {
+    let stream = new_stream(&ModeStream::popen("bar"));
+    let first_letter = stream.read(1).unwrap();
+    assert!(!stream.is_seekable());
+    assert_eq!("b", s(&first_letter));
+    assert_eq!("ar", s(&stream.to_php_string().unwrap()).trim());
+}
+
+#[test]
+fn test_gzip_stream_modes() {
+    let of_provider = [
+        ("rb9", true, false),
+        ("wb2", false, true),
+        ("wb6f", false, true),
+        ("wb1h", false, true),
+        ("ab9", false, true),
+    ];
+    for (mode, readable, writable) in of_provider {
+        let stream = new_stream(&ModeStream::gzopen(mode));
+
+        assert_eq!(readable, stream.is_readable(), "{mode}");
+        assert_eq!(writable, stream.is_writable(), "{mode}");
+
+        stream.close().unwrap();
+    }
 }
 
 #[test]
 fn test_close_resource_and_clear_properties() {
     let handle = fopen("php://temp", "r");
     let stream = new_stream(&handle);
-    stream.close();
+    stream.close().unwrap();
 
     assert!(!handle.is_open());
 
@@ -238,7 +290,7 @@ fn test_stream_reading_with_zero_length() {
     let r = fopen("php://temp", "r");
     let stream = new_stream(&r);
     assert_eq!("", s(&stream.read(0).unwrap()));
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -250,7 +302,7 @@ fn test_stream_reading_with_negative_length() {
         "RuntimeException",
         "Length parameter cannot be negative",
     );
-    stream.close();
+    stream.close().unwrap();
 }
 
 /// A file opened `mode`, removed afterwards.
@@ -262,7 +314,7 @@ fn with_file(mode: &str, content: Option<&str>, f: impl FnOnce(Arc<Stream>)) {
     }
     let stream = new_stream(&fopen(path_str(&path), mode));
     f(Arc::clone(&stream));
-    stream.close();
+    stream.close().unwrap();
     let _ = fs::remove_file(&path);
 }
 
@@ -296,7 +348,7 @@ fn test_readable_stream() {
         let mode = String::from_utf8(case.bytes(0)).unwrap();
         let stream = new_stream(&fopen("php://temp", &mode));
         assert!(stream.is_readable(), "{}", case.name);
-        stream.close();
+        stream.close().unwrap();
     }
 }
 
@@ -312,7 +364,7 @@ fn test_writable_stream() {
         let mode = String::from_utf8(case.bytes(0)).unwrap();
         let stream = new_stream(&fopen("php://temp", &mode));
         assert!(stream.is_writable(), "{}", case.name);
-        stream.close();
+        stream.close().unwrap();
     }
 }
 
@@ -501,9 +553,9 @@ fn test_stream_writing_empty_string_returns_zero_without_writing_or_invalidating
         timed_out: true,
         ..StreamMock::default()
     });
-    assert_eq!(Some(4), stream.get_size());
+    assert_eq!(Some(4), stream.get_size().unwrap());
     assert_eq!(0, stream.write(b"").unwrap());
-    assert_eq!(Some(4), stream.get_size());
+    assert_eq!(Some(4), stream.get_size().unwrap());
 }
 
 #[test]

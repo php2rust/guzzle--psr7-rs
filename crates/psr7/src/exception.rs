@@ -7,7 +7,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/Exception/MalformedUriException.php src/Exception/TimeoutException.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 /// `GuzzleHttp\Psr7\Exception\MalformedUriException`, an
 /// `\InvalidArgumentException`.

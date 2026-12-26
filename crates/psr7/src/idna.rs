@@ -7,8 +7,7 @@
 
 use std::borrow::Cow;
 
-use php_value::{Thrown, Value};
-use php2rust_intl::idn::{
+use php2rs_compatibility_tools::intl::idn::{
     IDNA_CHECK_BIDI, IDNA_CHECK_CONTEXTJ, IDNA_ERROR_BIDI, IDNA_ERROR_CONTEXTJ,
     IDNA_ERROR_DISALLOWED, IDNA_ERROR_DOMAIN_NAME_TOO_LONG, IDNA_ERROR_EMPTY_LABEL,
     IDNA_ERROR_HYPHEN_3_4, IDNA_ERROR_INVALID_ACE_LABEL, IDNA_ERROR_LABEL_HAS_DOT,
@@ -16,6 +15,7 @@ use php2rust_intl::idn::{
     IDNA_ERROR_PUNYCODE, IDNA_ERROR_TRAILING_HYPHEN, IDNA_NONTRANSITIONAL_TO_ASCII,
     IDNA_USE_STD3_RULES, INTL_IDNA_VARIANT_UTS46, idn_to_ascii,
 };
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::uri::{self, Uri, UriRef};

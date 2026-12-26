@@ -6,8 +6,8 @@
 use std::mem;
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::exception::{self, TIMEOUT_EXCEPTION};
@@ -23,12 +23,12 @@ struct State {
 }
 
 impl State {
-    /// Forgets the streams (`close()` and `detach()`).
-    fn clear(&mut self) -> Vec<PsrStream> {
+    /// Back to the state without streams, which the caller still has to
+    /// take (`close()` and `detach()`).
+    const fn reset(&mut self) {
         self.pos = 0;
         self.current = 0;
         self.seekable = true;
-        mem::take(&mut self.streams)
     }
 }
 
@@ -81,26 +81,6 @@ impl AppendStream {
         drop(state);
         Ok(())
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.rewind()?;
-        self.get_contents()
-    }
-
-    /// `getSize()`, with what it throws: the sum of the sizes, unknown
-    /// when one is.
-    pub fn try_get_size(&self) -> Result<Option<i64>, Thrown> {
-        let streams = lock(&self.state).streams.clone();
-        let mut size = 0;
-        for stream in streams {
-            let Some(s) = stream.get_size() else {
-                return Ok(None);
-            };
-            size = integers::add(size, s)?;
-        }
-        Ok(Some(size))
-    }
 }
 
 impl NonSerializableStreamTrait for AppendStream {
@@ -108,29 +88,59 @@ impl NonSerializableStreamTrait for AppendStream {
 }
 
 impl StreamInterface for AppendStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.rewind()?;
+        self.get_contents()
     }
 
-    /// Closes each stream.
-    fn close(&self) {
-        let streams = lock(&self.state).clear();
-        for stream in streams {
-            stream.close();
+    /// Closes each stream. After one that throws, the append stream still
+    /// has them all.
+    fn close(&self) -> Result<(), Thrown> {
+        let streams = {
+            let mut state = lock(&self.state);
+            state.reset();
+            state.streams.clone()
+        };
+        for stream in &streams {
+            stream.close()?;
         }
+        lock(&self.state).streams.clear();
+        Ok(())
     }
 
     /// Detaches each stream; gives no resource, as there is no one.
     fn detach(&self) -> Option<Resource> {
-        let streams = lock(&self.state).clear();
+        let streams = {
+            let mut state = lock(&self.state);
+            state.reset();
+            mem::take(&mut state.streams)
+        };
         for stream in streams {
             stream.detach();
         }
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
-        self.try_get_size().ok().flatten()
+    /// A copy shares the streams, which are detached.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let streams = lock(&self.state).streams.clone();
+        for stream in streams {
+            stream.detach();
+        }
+        Ok(None)
+    }
+
+    /// The sum of the sizes, unknown when one is.
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        let streams = lock(&self.state).streams.clone();
+        let mut size = 0;
+        for stream in streams {
+            let Some(s) = stream.get_size()? else {
+                return Ok(None);
+            };
+            size = integers::add(size, s)?;
+        }
+        Ok(Some(size))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

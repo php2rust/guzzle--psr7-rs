@@ -4,8 +4,7 @@
 //! its type's default, as the mock does. `fstat($resource)['size']` is the
 //! size a `Stream` over the resource finds.
 //!
-//! Not ported: the close-failure tests (a PSR `close()` cannot fail in
-//! Rust) and `testEnsuresValidWhence` (`Whence` has no invalid value).
+//! Not ported: `testEnsuresValidWhence` (`Whence` has no invalid value).
 //!
 //! Upstream: guzzlehttp/psr7 tests/CachingStreamTest.php
 
@@ -13,14 +12,14 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::caching_stream::CachingStream;
-use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::pump_stream::PumpStream;
-use guzzle_psr7::stream::Stream;
-use guzzle_psr7::utils;
-use php_value::stream::{self, Resource};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_guzzle_psr7::caching_stream::CachingStream;
+use php2rs_guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::pump_stream::PumpStream;
+use php2rs_guzzle_psr7::stream::Stream;
+use php2rs_guzzle_psr7::utils;
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::{assert_thrown, message};
@@ -45,8 +44,8 @@ impl Fixture {
 
 impl Drop for Fixture {
     fn drop(&mut self) {
-        self.decorated.close();
-        self.body.close();
+        let _ = self.decorated.close();
+        let _ = self.body.close();
     }
 }
 
@@ -73,10 +72,19 @@ fn counting_close(methods: FnMethods, count: &Arc<AtomicUsize>) -> FnMethods {
     })
 }
 
+/// A mock whose `close()` counts its calls and throws.
+fn failing_close(message: &'static str, count: &Arc<AtomicUsize>) -> PsrStream {
+    let count = count.clone();
+    FnStream::new(FnMethods::new().close(move || {
+        count.fetch_add(1, Ordering::SeqCst);
+        Err(exception::runtime(message))
+    }))
+}
+
 #[test]
 fn test_uses_remote_size_if_available() {
     let caching = CachingStream::new(stream_for("test"), None).unwrap();
-    assert_eq!(Some(4), caching.get_size());
+    assert_eq!(Some(4), caching.get_size().unwrap());
 }
 
 #[test]
@@ -87,7 +95,7 @@ fn test_uses_remote_size_if_not_available() {
     )
     .unwrap();
     let caching = CachingStream::new(body, None).unwrap();
-    assert_eq!(None, caching.get_size());
+    assert_eq!(None, caching.get_size().unwrap());
 }
 
 #[test]
@@ -110,7 +118,7 @@ fn test_can_seek_near_end_with_seek_end() {
     cached.seek(-1, Whence::End).unwrap();
     assert_eq!(25, base_stream.tell().unwrap());
     assert_eq!(b"z", cached.read(1).unwrap().as_bytes());
-    assert_eq!(Some(26), cached.get_size());
+    assert_eq!(Some(26), cached.get_size().unwrap());
 }
 
 #[test]
@@ -120,7 +128,7 @@ fn test_can_seek_to_end_with_seek_end() {
     cached.seek(0, Whence::End).unwrap();
     assert_eq!(26, base_stream.tell().unwrap());
     assert_eq!(b"", cached.read(1).unwrap().as_bytes());
-    assert_eq!(Some(26), cached.get_size());
+    assert_eq!(Some(26), cached.get_size().unwrap());
 }
 
 /// `'testing'` decorated with a `getSize` giving `null`.
@@ -186,8 +194,8 @@ fn test_can_seek_to_read_bytes_with_partial_body_returned() {
     body.seek(0, Whence::Set).unwrap();
     assert_eq!(b"test", body.read(4).unwrap().as_bytes());
     assert_eq!(2, reads.load(Ordering::SeqCst));
-    decorated.close();
-    body.close();
+    decorated.close().unwrap();
+    body.close().unwrap();
 }
 
 #[test]
@@ -338,7 +346,7 @@ fn test_read_continues_when_remote_read_only_satisfies_skipped_bytes() {
     assert_eq!(b"ef", stream.get_contents().unwrap().as_bytes());
     stream.seek(0, Whence::Set).unwrap();
     assert_eq!(b"XYZdef", stream.read(6).unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -361,7 +369,7 @@ fn test_seek_stops_when_remote_read_makes_no_progress() {
 
     assert_eq!(1, reads.load(Ordering::SeqCst));
     assert_eq!(0, stream.tell().unwrap());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -389,7 +397,7 @@ fn test_seek_stops_when_remote_stalls_after_skipped_bytes() {
     assert_eq!(4, stream.tell().unwrap());
     stream.seek(0, Whence::Set).unwrap();
     assert_eq!(b"XXcd", stream.read(4).unwrap().as_bytes());
-    stream.close();
+    stream.close().unwrap();
 }
 
 #[test]
@@ -398,7 +406,7 @@ fn test_writes_to_buffer_stream() {
     f.body.read(2).unwrap();
     f.body.write(b"hi").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"tehiing", f.body.to_php_string().as_bytes());
+    assert_eq!(b"tehiing", f.body.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -407,7 +415,7 @@ fn test_repeated_writes_skip_only_overwritten_bytes() {
     f.body.write(b"X").unwrap();
     f.body.write(b"Y").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"XYsting", f.body.to_php_string().as_bytes());
+    assert_eq!(b"XYsting", f.body.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -417,7 +425,7 @@ fn test_rewriting_pending_bytes_does_not_skip_more() {
     f.body.seek(0, Whence::Set).unwrap();
     f.body.write(b"A").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"AYZting", f.body.to_php_string().as_bytes());
+    assert_eq!(b"AYZting", f.body.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -429,11 +437,11 @@ fn test_detach_returns_complete_resource_without_prior_read() {
     assert!(stream::is_resource(&Value::Resource(resource.clone())));
     assert_eq!(Some(0), stream::ftell(&resource).unwrap());
     let stats = Stream::create(&Value::Resource(resource.clone()), &PhpArray::new()).unwrap();
-    assert_eq!(Some(12), stats.get_size());
+    assert_eq!(Some(12), stats.get_size().unwrap());
     stats.detach();
     assert_eq!(b"Hello world!", contents(&resource).as_slice());
     stream::fclose(&resource).unwrap();
-    body.close();
+    body.close().unwrap();
 }
 
 #[test]
@@ -451,7 +459,7 @@ fn test_detach_returns_complete_resource_after_partial_read() {
     stream::rewind(&resource).unwrap();
     assert_eq!(b"Hello world!", contents(&resource).as_slice());
     stream::fclose(&resource).unwrap();
-    body.close();
+    body.close().unwrap();
 }
 
 #[test]
@@ -467,7 +475,7 @@ fn test_detach_preserves_cached_writes_and_unread_remote_bytes() {
     assert_eq!(Some(0), stream::ftell(&resource).unwrap());
     assert_eq!(b"tehiing", contents(&resource).as_slice());
     stream::fclose(&resource).unwrap();
-    body.close();
+    body.close().unwrap();
 }
 
 #[test]
@@ -479,13 +487,13 @@ fn test_detach_returns_null_after_detach() {
 
     assert!(body.detach().is_none());
 
-    body.close();
+    body.close().unwrap();
 }
 
 #[test]
 fn test_detach_returns_null_after_close() {
     let body = CachingStream::new(stream_for("testing"), None).unwrap();
-    body.close();
+    body.close().unwrap();
     assert!(body.detach().is_none());
 }
 
@@ -522,7 +530,7 @@ fn test_skips_overwritten_bytes() {
     assert_eq!(expected.as_bytes(), body.read(50).unwrap().as_bytes());
 
     // Ensure that casting it to a string does not include the bit that was overwritten
-    let string = body.to_php_string();
+    let string = body.to_php_string().unwrap();
     assert!(String::from_utf8_lossy(string.as_bytes()).contains(expected));
 }
 
@@ -531,7 +539,7 @@ fn test_closes_both_streams() {
     let s = stream::fopen(b"php://temp", b"r").unwrap().unwrap();
     let a = utils::stream_for(s.clone().into(), &PhpArray::new()).unwrap();
     let d = CachingStream::new(a, None).unwrap();
-    d.close();
+    d.close().unwrap();
     assert!(!stream::is_resource(&Value::Resource(s)));
 }
 
@@ -543,8 +551,8 @@ fn test_close_is_idempotent_and_closes_remote_and_cache_streams_once() {
 
     let stream = CachingStream::new(remote, Some(cache)).unwrap();
 
-    stream.close();
-    stream.close();
+    stream.close().unwrap();
+    stream.close().unwrap();
 
     assert!(stream.detach().is_none());
     assert_eq!(1, remote_closes.load(Ordering::SeqCst));
@@ -572,8 +580,8 @@ fn test_close_after_detach_closes_remote_once_and_keeps_detached_resource_open()
 
     assert!(stream::is_resource(&Value::Resource(detached.clone())));
 
-    stream.close();
-    stream.close();
+    stream.close().unwrap();
+    stream.close().unwrap();
 
     assert!(stream::is_resource(&Value::Resource(detached.clone())));
     stream::rewind(&detached).unwrap();
@@ -619,5 +627,49 @@ fn test_write_past_end_of_remote_stream_skips_all_remote_bytes() {
     let f = Fixture::new();
     f.body.write(b"overwritten").unwrap();
     f.body.seek(0, Whence::Set).unwrap();
-    assert_eq!(b"overwritten", f.body.to_php_string().as_bytes());
+    assert_eq!(b"overwritten", f.body.to_php_string().unwrap().as_bytes());
+}
+
+#[test]
+fn test_close_does_not_retry_after_remote_close_failure() {
+    let (remote_closes, cache_closes) = (counter(), counter());
+    let remote = failing_close("remote close failed", &remote_closes);
+    let cache: PsrStream = FnStream::new(counting_close(FnMethods::new(), &cache_closes));
+    let stream = CachingStream::new(remote, Some(cache)).unwrap();
+
+    let e = stream.close().unwrap_err();
+    assert!(exception::instance_of(&e, "RuntimeException"));
+    assert_eq!("remote close failed", message(&e));
+
+    stream.close().unwrap();
+    assert_eq!(1, remote_closes.load(Ordering::SeqCst));
+    assert_eq!(1, cache_closes.load(Ordering::SeqCst));
+}
+
+#[test]
+fn test_close_does_not_retry_after_cache_close_failure() {
+    let (remote_closes, cache_closes) = (counter(), counter());
+    let remote = FnStream::new(counting_close(FnMethods::new(), &remote_closes));
+    let cache = failing_close("cache close failed", &cache_closes);
+    let stream = CachingStream::new(remote, Some(cache)).unwrap();
+
+    let e = stream.close().unwrap_err();
+    assert!(exception::instance_of(&e, "RuntimeException"));
+    assert_eq!("cache close failed", message(&e));
+
+    stream.close().unwrap();
+    assert_eq!(1, remote_closes.load(Ordering::SeqCst));
+    assert_eq!(1, cache_closes.load(Ordering::SeqCst));
+}
+
+#[test]
+fn test_remote_close_failure_takes_priority_over_cache_close_failure() {
+    let (remote_closes, cache_closes) = (counter(), counter());
+    let remote = failing_close("remote close failed", &remote_closes);
+    let cache = failing_close("cache close failed", &cache_closes);
+    let stream = CachingStream::new(remote, Some(cache)).unwrap();
+
+    assert_thrown(stream.close(), "RuntimeException", "remote close failed");
+    assert_eq!(1, remote_closes.load(Ordering::SeqCst));
+    assert_eq!(1, cache_closes.load(Ordering::SeqCst));
 }

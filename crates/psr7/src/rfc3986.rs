@@ -8,7 +8,7 @@
 
 use std::iter;
 
-use php_value::{Thrown, net};
+use php2rs_compatibility_tools::value::{Thrown, net};
 
 use crate::exception;
 

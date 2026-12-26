@@ -1,6 +1,6 @@
 //! Port of tests/PumpStreamTest.php.
 //!
-//! The serialization test is n/a. PHP callables (closures, `Class::method`
+//! PHP callables (closures, `Class::method`
 //! strings, `[$object, 'method']` arrays and invokable objects) are all
 //! Rust closures here.
 //!
@@ -9,13 +9,14 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::limit_stream::LimitStream;
-use guzzle_psr7::pump_stream::{PumpSource, PumpStream};
-use guzzle_psr7::utils::{self, StreamSource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::limit_stream::LimitStream;
+use php2rs_guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
+use php2rs_guzzle_psr7::pump_stream::{PumpSource, PumpStream};
+use php2rs_guzzle_psr7::utils::{self, StreamSource};
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
-use crate::support::{assert_thrown, message};
+use crate::support::{assert_thrown, message, unserialize_in_an_object_with_a_destructor};
 
 /// A source that returns `chunks` in turn (`array_shift($chunks)`), then
 /// `null`. `None` in the list is PHP's `false`.
@@ -53,7 +54,7 @@ fn test_has_metadata_and_size() {
     let p = PumpStream::new(nothing(), &options).unwrap();
     assert_eq!(Value::from("bar"), p.get_metadata(Some(b"foo")));
     assert_eq!(Value::Array(metadata), p.get_metadata(None));
-    assert_eq!(Some(100), p.get_size());
+    assert_eq!(Some(100), p.get_size().unwrap());
 }
 
 #[test]
@@ -218,10 +219,10 @@ fn test_describes_capabilities() {
     assert!(p.is_readable());
     assert!(!p.is_seekable());
     assert!(!p.is_writable());
-    assert_eq!(None, p.get_size());
+    assert_eq!(None, p.get_size().unwrap());
     assert_eq!("", s(&p.get_contents().unwrap()));
-    assert_eq!("", s(&p.to_php_string()));
-    p.close();
+    assert_eq!("", s(&p.to_php_string().unwrap()));
+    p.close().unwrap();
     assert_eq!("", s(&p.read(10).unwrap()));
     assert!(p.eof());
     assert!(p.write(b"aa").is_err());
@@ -232,7 +233,7 @@ fn test_close_clears_buffered_bytes_and_resets_position() {
     let p = pump(always("abc"));
     assert_eq!("a", s(&p.read(1).unwrap()));
     assert_eq!(1, p.tell().unwrap());
-    p.close();
+    p.close().unwrap();
     assert!(p.eof());
     assert_eq!(0, p.tell().unwrap());
     assert_eq!("", s(&p.read(10).unwrap()));
@@ -273,5 +274,23 @@ fn test_inifinite_stream_wrapped_in_limit_stream() {
     )
     .unwrap();
     let s = LimitStream::new(p, 5, 0).unwrap();
-    assert_eq!(b"aaaaa", s.to_php_string().as_bytes());
+    assert_eq!(b"aaaaa", s.to_php_string().unwrap().as_bytes());
+}
+
+/// PHP destructs the outer object, whose stream was never set; here
+/// `unserialize()` throws before that object exists.
+#[test]
+fn test_unserialization_cannot_invoke_source_from_destructor() {
+    let (result, destructed) = unserialize_in_an_object_with_a_destructor(
+        PumpStream::allow_class,
+        PumpStream::CLASS,
+        "\0GuzzleHttp\\Psr7\\PumpStream\0source",
+        &Value::from("mark"),
+    );
+    assert_thrown(
+        result,
+        "LogicException",
+        "GuzzleHttp\\Psr7\\PumpStream should never be unserialized",
+    );
+    assert_eq!(0, destructed);
 }

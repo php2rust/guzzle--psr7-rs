@@ -8,12 +8,13 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::message::{self, AnyMessage};
-use guzzle_psr7::stream::Stream;
-use guzzle_psr7::utils::{self, StreamSource};
-use guzzle_psr7::{Request, Response, Uri, exception};
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::message::{self, AnyMessage};
+use php2rs_guzzle_psr7::stream::Stream;
+use php2rs_guzzle_psr7::utils::{self, StreamSource};
+use php2rs_guzzle_psr7::{Request, Response, Uri, exception};
 use psr_http_message::{
     MessageInterface, RequestInterface, ResponseInterface, Stream as PsrStream, StreamInterface,
     Uri as PsrUri, UriInterface, Whence,
@@ -58,7 +59,7 @@ fn uri_of(request: &Request) -> String {
 }
 
 fn body_of(message: &dyn MessageInterface) -> String {
-    t(&message.get_body().to_php_string())
+    t(&message.get_body().to_php_string().unwrap())
 }
 
 fn summary(message: &dyn MessageInterface, truncate_at: Option<i64>) -> Option<String> {
@@ -91,18 +92,18 @@ impl Decorated {
 }
 
 impl StreamInterface for Decorated {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         self.inner().to_php_string()
     }
-    fn close(&self) {
-        self.inner().close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.inner().close()
     }
     fn detach(&self) -> Option<Resource> {
         self.inner().detach()
     }
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         if self.size_is_null {
-            return None;
+            return Ok(None);
         }
         self.inner().get_size()
     }
@@ -160,16 +161,16 @@ impl ReadSeekOnlyStream {
 }
 
 impl StreamInterface for ReadSeekOnlyStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         self.0.to_php_string()
     }
-    fn close(&self) {
-        self.0.close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.0.close()
     }
     fn detach(&self) -> Option<Resource> {
         self.0.detach()
     }
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.0.get_size()
     }
     fn tell(&self) -> Result<i64, Thrown> {
@@ -239,7 +240,7 @@ impl UriInterface for HostOverride {
     fn with_scheme(&self, scheme: &[u8]) -> Result<PsrUri, Thrown> {
         self.inner.with_scheme(scheme)
     }
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> PsrUri {
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<PsrUri, Thrown> {
         self.inner.with_user_info(user, password)
     }
     fn with_host(&self, host: &[u8]) -> Result<PsrUri, Thrown> {
@@ -277,6 +278,7 @@ fn request_with_host_override(host: &'static str) -> Request {
     )
     .unwrap()
     .with_uri(uri, true)
+    .unwrap()
     .without_header(b"Host")
 }
 
@@ -539,7 +541,9 @@ fn test_parse_request_does_not_trigger_the_host_deprecation() {
     for case in provider(CLASS, "nonAsciiHostMessageProvider") {
         let (request, deprecations) = collect(|| {
             let request = message::parse_request(&case.bytes(0)).unwrap();
-            let _ = request.with_uri(request.get_uri().with_path(b"/other").unwrap(), false);
+            let _ = request
+                .with_uri(request.get_uri().with_path(b"/other").unwrap(), false)
+                .unwrap();
             request
         });
         assert_eq!(
@@ -1157,6 +1161,23 @@ fn test_message_body_summary_throws_when_original_position_cannot_be_determined(
         message::body_summary(&message, None),
         "RuntimeException",
         "tell failed",
+    );
+}
+
+#[test]
+fn test_message_body_summary_propagates_overflow() {
+    let body = FnStream::new(
+        FnMethods::new()
+            .is_seekable(|| Ok(true))
+            .is_readable(|| Ok(true))
+            .get_size(|| Err(exception::new("OverflowException", "size overflow"))),
+    );
+    let message = response_with_body(StreamSource::Stream(body));
+
+    assert_thrown(
+        message::body_summary(&message, None),
+        "OverflowException",
+        "size overflow",
     );
 }
 

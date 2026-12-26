@@ -2,8 +2,8 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/UriComparatorTest.php
 
-use guzzle_psr7::{Uri, UriRef, exception, uri_comparator};
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
+use php2rs_guzzle_psr7::{Uri, UriRef, exception, uri_comparator};
 use psr_http_message::{Uri as PsrUri, UriInterface};
 
 use crate::support::provider;
@@ -55,8 +55,8 @@ impl UriInterface for OriginMock {
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Err(exception::runtime("not mocked"))
     }
-    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> PsrUri {
-        new_uri("")
+    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        Ok(new_uri(""))
     }
     fn with_host(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Err(exception::runtime("not mocked"))

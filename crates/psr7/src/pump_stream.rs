@@ -8,8 +8,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::buffer_stream::BufferStream;
@@ -103,12 +103,13 @@ impl NonSerializableStreamTrait for PumpStream {
 }
 
 impl StreamInterface for PumpStream {
-    fn to_php_string(&self) -> PhpString {
-        utils::copy_to_string(self, -1).unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        utils::copy_to_string(self, -1)
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.detach();
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -117,12 +118,18 @@ impl StreamInterface for PumpStream {
             state.tell_pos = 0;
             state.source = None;
         }
-        self.buffer.close();
+        self.buffer.clear();
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
-        self.size
+    /// A copy shares the buffer, which is emptied.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        self.buffer.clear();
+        Ok(None)
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(self.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -158,7 +165,7 @@ impl StreamInterface for PumpStream {
             return Err(exception::runtime("Length parameter cannot be negative"));
         }
         let mut state = lock(&self.state);
-        let buffer_length = self.buffer.get_size().unwrap_or(0);
+        let buffer_length = self.buffer.get_size()?.unwrap_or(0);
         if length > buffer_length {
             self.pump(&mut state, length - buffer_length)?;
         }

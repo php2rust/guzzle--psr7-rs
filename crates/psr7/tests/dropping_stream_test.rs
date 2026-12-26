@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::buffer_stream::BufferStream;
-use guzzle_psr7::dropping_stream::DroppingStream;
+use php2rs_guzzle_psr7::buffer_stream::BufferStream;
+use php2rs_guzzle_psr7::dropping_stream::DroppingStream;
 use psr_http_message::StreamInterface;
 
 use crate::support::assert_thrown;
@@ -25,14 +25,14 @@ fn test_begins_dropping_when_size_exceeded() {
     let drop = DroppingStream::new(stream.clone(), 5).unwrap();
     assert_eq!(3, drop.write(b"hel").unwrap());
     assert_eq!(2, drop.write(b"lo").unwrap());
-    assert_eq!(Some(5), drop.get_size());
+    assert_eq!(Some(5), drop.get_size().unwrap());
     assert_eq!(b"hello", drop.read(5).unwrap().as_bytes());
-    assert_eq!(Some(0), drop.get_size());
+    assert_eq!(Some(0), drop.get_size().unwrap());
     drop.write(b"12345678910").unwrap();
-    assert_eq!(Some(5), stream.get_size());
-    assert_eq!(Some(5), drop.get_size());
-    assert_eq!(b"12345", drop.to_php_string().as_bytes());
-    assert_eq!(Some(0), drop.get_size());
+    assert_eq!(Some(5), stream.get_size().unwrap());
+    assert_eq!(Some(5), drop.get_size().unwrap());
+    assert_eq!(b"12345", drop.to_php_string().unwrap().as_bytes());
+    assert_eq!(Some(0), drop.get_size().unwrap());
     drop.write(b"hello").unwrap();
     assert_eq!(0, drop.write(b"test").unwrap());
 }

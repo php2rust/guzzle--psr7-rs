@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::{Uri, exception, uri_redactor};
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
+use php2rs_guzzle_psr7::{Uri, exception, uri_redactor};
 use psr_http_message::{Uri as PsrUri, UriInterface};
 
 use crate::support::provider;
@@ -19,7 +19,7 @@ fn test_redact_user_info() {
         let redacted = uri_redactor::redact_user_info(&uri);
         assert_eq!(
             case.bytes(0),
-            redacted.to_php_string().as_bytes(),
+            redacted.unwrap().to_php_string().as_bytes(),
             "{}",
             case.name
         );
@@ -29,7 +29,10 @@ fn test_redact_user_info() {
 #[test]
 fn test_redact_user_info_returns_same_instance_without_user_info() {
     let uri = Uri::new(b"http://localhost/").unwrap();
-    assert!(Arc::ptr_eq(&uri, &uri_redactor::redact_user_info(&uri)));
+    assert!(Arc::ptr_eq(
+        &uri,
+        &uri_redactor::redact_user_info(&uri).unwrap()
+    ));
 }
 
 #[test]
@@ -102,8 +105,8 @@ impl UriInterface for ThrowingUri {
     fn with_scheme(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Arc::new(Self))
     }
-    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> PsrUri {
-        Arc::new(Self)
+    fn with_user_info(&self, _: &[u8], _: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        Ok(Arc::new(Self))
     }
     fn with_host(&self, _: &[u8]) -> Result<PsrUri, Thrown> {
         Ok(Arc::new(Self))

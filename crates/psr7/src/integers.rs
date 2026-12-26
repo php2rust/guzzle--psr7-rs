@@ -3,7 +3,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/Integers.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::exception;
 

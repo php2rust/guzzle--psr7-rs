@@ -13,14 +13,15 @@ use std::sync::{Arc, Mutex};
 
 use flate2::write::{DeflateEncoder, GzEncoder, ZlibEncoder};
 use flate2::{Compress, Compression, FlushCompress};
-use guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::inflate_stream::InflateStream;
-use guzzle_psr7::no_seek_stream::NoSeekStream;
-use guzzle_psr7::stream::Stream;
-use guzzle_psr7::stream_wrapper::StreamWrapper;
-use guzzle_psr7::utils;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
+use php2rs_compatibility_tools::hash::{Output, hash};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, stream};
+use php2rs_guzzle_psr7::exception::{self, TIMEOUT_EXCEPTION};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::inflate_stream::InflateStream;
+use php2rs_guzzle_psr7::no_seek_stream::NoSeekStream;
+use php2rs_guzzle_psr7::stream::Stream;
+use php2rs_guzzle_psr7::stream_wrapper::StreamWrapper;
+use php2rs_guzzle_psr7::utils;
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::{assert_thrown, message};
@@ -82,19 +83,19 @@ impl GzipDeflate {
 #[test]
 fn test_inflates_rfc1952_streams() {
     let b = InflateStream::new(stream_for(&gzencode(b"test"))).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_inflates_streams_rfc1952_with_filename() {
     let b = InflateStream::new(stream_for(&get_gzip_string_with_filename(b"test"))).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_inflates_rfc1950_streams() {
     let b = InflateStream::new(stream_for(&gzcompress(b"test"))).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -114,12 +115,15 @@ fn test_inflates_rfc1952_streams_with_extra_flags() {
     header.extend_from_slice(b"\x41\x42\x43\x00");
 
     // crc16: pack('v', crc32($header))
-    let crc = crc32fast::hash(&header).to_le_bytes();
-    header.extend_from_slice(&crc[..2]);
+    let crc = hash(b"crc32b", &header, Output::Binary).unwrap();
+    let [.., high, low] = crc.as_bytes() else {
+        unreachable!("four bytes");
+    };
+    header.extend_from_slice(&[*low, *high]);
 
     header.extend_from_slice(&content);
     let b = InflateStream::new(stream_for(&header)).unwrap();
-    assert_eq!(b"test", b.to_php_string().as_bytes());
+    assert_eq!(b"test", b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -128,12 +132,18 @@ fn test_inflates_streams_preserve_seekable() {
 
     let seekable_inflate = InflateStream::new(stream_for(&content)).unwrap();
     assert!(seekable_inflate.is_seekable());
-    assert_eq!(b"test", seekable_inflate.to_php_string().as_bytes());
+    assert_eq!(
+        b"test",
+        seekable_inflate.to_php_string().unwrap().as_bytes()
+    );
 
     let non_seekable = NoSeekStream::new(stream_for(&content));
     let non_seekable_inflate = InflateStream::new(non_seekable).unwrap();
     assert!(!non_seekable_inflate.is_seekable());
-    assert_eq!(b"test", non_seekable_inflate.to_php_string().as_bytes());
+    assert_eq!(
+        b"test",
+        non_seekable_inflate.to_php_string().unwrap().as_bytes()
+    );
 }
 
 #[test]
@@ -145,7 +155,7 @@ fn test_rewind_restarts_inflation() {
 
     assert_eq!(0, stream.tell().unwrap());
     assert_eq!(b"test", stream.get_contents().unwrap().as_bytes());
-    assert_eq!(b"test", stream.to_php_string().as_bytes());
+    assert_eq!(b"test", stream.to_php_string().unwrap().as_bytes());
 }
 
 /// The methods every source of these tests has.
@@ -241,7 +251,7 @@ fn test_read_surfaces_source_read_timeout() {
 #[test]
 fn test_read_returns_empty_string_on_clean_eof_without_timeout() {
     let stream = InflateStream::new(stream_for(&gzencode(b"test"))).unwrap();
-    assert_eq!(b"test", stream.to_php_string().as_bytes());
+    assert_eq!(b"test", stream.to_php_string().unwrap().as_bytes());
     assert_eq!(b"", stream.read(1024).unwrap().as_bytes());
 }
 
@@ -255,7 +265,7 @@ fn test_close_closes_source_stream() {
         InflateStream::new(utils::stream_for(resource.clone().into(), &PhpArray::new()).unwrap())
             .unwrap();
 
-    stream.close();
+    stream.close().unwrap();
 
     assert!(!stream::is_resource(&Value::Resource(resource)));
 }
@@ -276,8 +286,8 @@ fn test_close_closes_source_stream_only_once() {
 
     let stream = InflateStream::new(source).unwrap();
 
-    stream.close();
-    stream.close();
+    stream.close().unwrap();
+    stream.close().unwrap();
 
     assert_eq!(1, closed.load(Ordering::SeqCst));
 }
@@ -447,7 +457,7 @@ fn test_detach_does_not_close_or_detach_source_stream() {
     assert_eq!(0, closed.load(Ordering::SeqCst));
     assert_eq!(0, detached.load(Ordering::SeqCst));
     stream::fclose(&resource).unwrap();
-    source.close();
+    source.close().unwrap();
 }
 
 #[test]

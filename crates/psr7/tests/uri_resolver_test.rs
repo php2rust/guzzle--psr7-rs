@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use guzzle_psr7::{Uri, UriRef, uri, uri_resolver};
+use php2rs_guzzle_psr7::{Uri, UriRef, uri, uri_resolver};
 
 use crate::support::provider;
 

@@ -3,7 +3,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/UriResolver.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use psr_http_message::Uri as PsrUri;
 
 use crate::rfc3986::split_on;
@@ -154,7 +154,7 @@ pub fn relativize(base: &PsrUri, target: &PsrUri) -> Result<PsrUri, Thrown> {
     let empty_path_uri = target
         .with_scheme(b"")?
         .with_path(b"")?
-        .with_user_info(b"", None)
+        .with_user_info(b"", None)?
         .with_port(None)?
         .with_host(b"")?;
     if raw_path(base) != raw_path(target) {

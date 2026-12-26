@@ -26,8 +26,8 @@ use std::mem;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use flate2::{Decompress, FlushDecompress, Status};
-use php_value::stream::{CustomStream, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::{CustomStream, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::exception::{self, TIMEOUT_EXCEPTION};
@@ -257,18 +257,28 @@ impl Inflated {
     }
 }
 
+/// The size that the wrapper's `stream_stat()` gives: the source's,
+/// unknown on a `RuntimeException`.
+fn stat_size(source: &ReadFailureCapturingStream) -> Result<Option<i64>, Thrown> {
+    match source.get_size() {
+        Err(e) if exception::instance_of(&e, "RuntimeException") => Ok(None),
+        size => size,
+    }
+}
+
 impl StreamInterface for Inflated {
-    fn to_php_string(&self) -> PhpString {
-        if self.is_seekable() && self.seek(0, Whence::Set).is_err() {
-            return PhpString::default();
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        if self.is_seekable() {
+            self.seek(0, Whence::Set)?;
         }
-        self.get_contents().unwrap_or_default()
+        self.get_contents()
     }
 
     /// `fclose()`: the wrapper has no `stream_close()`, so the source
     /// stays open.
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         lock(&self.state).source = None;
+        Ok(())
     }
 
     /// The resource of the PHP stream, with what it has buffered.
@@ -283,12 +293,14 @@ impl StreamInterface for Inflated {
     }
 
     /// `fstat()`: the wrapper's `stream_stat()` gives the source's size.
-    fn get_size(&self) -> Option<i64> {
-        let (mut state, source) = self.attached().ok()?;
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        let Ok((mut state, source)) = self.attached() else {
+            return Ok(None);
+        };
         if state.size.is_none() {
-            state.size = source.get_size();
+            state.size = stat_size(&source)?;
         }
-        state.size
+        Ok(state.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -525,8 +537,8 @@ impl CustomStream for InflatedResource {
         let mode: &[u8] = if self.0.writable { b"r+" } else { b"r" };
         let size = lock(&self.0.state)
             .source
-            .as_ref()
-            .and_then(|s| s.get_size());
+            .as_deref()
+            .map_or(Ok(None), stat_size)?;
         Ok(size.map(|size| stat_of(mode, size)))
     }
 }
@@ -572,11 +584,6 @@ impl InflateStream {
     fn inner(&self) -> PsrStream {
         lock(&self.state).stream.clone()
     }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
-    }
 }
 
 impl StreamDecoratorTrait for InflateStream {
@@ -590,21 +597,21 @@ impl NonSerializableStreamTrait for InflateStream {
 }
 
 impl StreamInterface for InflateStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
-    /// Closes the inflated stream and the source.
-    fn close(&self) {
+    /// Closes the inflated stream and the source, the latter also when the
+    /// former throws, whose exception goes first.
+    fn close(&self) -> Result<(), Thrown> {
         let (stream, source) = {
             let mut state = lock(&self.state);
             state.capturing_source = None;
             (state.stream.clone(), state.source.take())
         };
-        stream.close();
-        if let Some(source) = source {
-            source.close();
-        }
+        let inflated = stream.close();
+        let source = source.map_or(Ok(()), |source| source.close());
+        inflated.and(source)
     }
 
     /// Detaches the inflated stream, leaving the source as it is.
@@ -620,7 +627,20 @@ impl StreamInterface for InflateStream {
         stream.detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
+    /// A copy shares the inflated stream, which is detached, and the
+    /// capturing source, which stops capturing.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        let (stream, capturing_source) = {
+            let state = lock(&self.state);
+            (state.stream.clone(), state.capturing_source.clone())
+        };
+        if let Some(capturing_source) = capturing_source {
+            capturing_source.stop_capturing();
+        }
+        Ok(stream.detach())
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }
 

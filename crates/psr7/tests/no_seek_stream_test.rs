@@ -5,10 +5,10 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/NoSeekStreamTest.php
 
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::no_seek_stream::NoSeekStream;
-use guzzle_psr7::utils;
-use php_value::{PhpArray, Value, stream};
+use php2rs_compatibility_tools::value::{PhpArray, Value, stream};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::no_seek_stream::NoSeekStream;
+use php2rs_guzzle_psr7::utils;
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::assert_thrown;
@@ -38,8 +38,8 @@ fn test_to_string_does_not_seek() {
     let s = stream_for("foo");
     s.seek(1, Whence::Set).unwrap();
     let wrapped = NoSeekStream::new(s);
-    assert_eq!(b"oo", wrapped.to_php_string().as_bytes());
-    wrapped.close();
+    assert_eq!(b"oo", wrapped.to_php_string().unwrap().as_bytes());
+    wrapped.close().unwrap();
 }
 
 #[test]

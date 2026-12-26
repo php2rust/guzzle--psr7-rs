@@ -1,0 +1,13 @@
+[package]
+name = "guzzle-psr7"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-guzzle-psr7; use that crate instead"
+
+[dependencies]
+php2rs-guzzle-psr7 = { path = "../crates/psr7", default-features = false }
+
+[lints]
+workspace = true

@@ -8,11 +8,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::stream_decorator_trait::StreamDecoratorTrait;
-use guzzle_psr7::{exception, utils};
-use php_value::stream::{self, Resource};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::stream_decorator_trait::StreamDecoratorTrait;
+use php2rs_guzzle_psr7::{exception, utils};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::support::assert_thrown;
@@ -29,19 +29,19 @@ impl StreamDecoratorTrait for Str {
 }
 
 impl StreamInterface for Str {
-    fn to_php_string(&self) -> PhpString {
-        self.decorated_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
-    fn close(&self) {
-        self.decorated_close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.decorated_close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.decorated_detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }
 
@@ -139,13 +139,13 @@ fn test_throws_exceptions_when_casting_to_string() {
 #[test]
 fn test_to_string() {
     let f = set_up();
-    assert_eq!(b"foo", f.b.to_php_string().as_bytes());
+    assert_eq!(b"foo", f.b.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
 fn test_has_size() {
     let f = set_up();
-    assert_eq!(Some(3), f.b.get_size());
+    assert_eq!(Some(3), f.b.get_size().unwrap());
 }
 
 #[test]
@@ -188,7 +188,7 @@ fn test_gets_contents() {
 #[test]
 fn test_closes() {
     let f = set_up();
-    f.b.close();
+    f.b.close().unwrap();
     assert!(!stream::is_resource(&Value::Resource(f.c)));
 }
 
@@ -214,7 +214,7 @@ fn test_wraps_writes() {
     let f = set_up();
     f.b.seek(0, Whence::End).unwrap();
     f.b.write(b"foo").unwrap();
-    assert_eq!(b"foofoo", f.a.to_php_string().as_bytes());
+    assert_eq!(b"foofoo", f.a.to_php_string().unwrap().as_bytes());
 }
 
 #[test]

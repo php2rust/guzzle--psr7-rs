@@ -7,12 +7,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use guzzle_psr7::fn_stream::{FnMethods, FnStream};
-use guzzle_psr7::limit_stream::LimitStream;
-use guzzle_psr7::multipart_stream::MultipartStream;
-use guzzle_psr7::utils::{self, StreamSource};
-use php_value::object::{Closure, StdClass};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, stream};
+use php2rs_compatibility_tools::value::object::{Closure, StdClass};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, stream};
+use php2rs_guzzle_psr7::fn_stream::{FnMethods, FnStream};
+use php2rs_guzzle_psr7::limit_stream::LimitStream;
+use php2rs_guzzle_psr7::multipart_stream::MultipartStream;
+use php2rs_guzzle_psr7::utils::{self, StreamSource};
 use psr_http_message::{Stream as PsrStream, StreamInterface};
 
 use crate::support::{assert_thrown, message, provider};
@@ -51,7 +51,7 @@ fn try_multipart(list: Vec<Value>) -> Result<Arc<MultipartStream>, Thrown> {
 
 /// `(string) $stream`.
 fn string(stream: &MultipartStream) -> String {
-    String::from_utf8(stream.to_php_string().as_bytes().to_vec()).unwrap()
+    String::from_utf8(stream.to_php_string().unwrap().as_bytes().to_vec()).unwrap()
 }
 
 /// `FnStream::decorate(Utils::streamFor($contents), ['getMetadata' =>
@@ -112,7 +112,7 @@ fn test_can_create_empty_stream() {
     assert_eq!(expected, b.get_contents().unwrap().as_bytes());
     assert_eq!(
         Some(i64::try_from(b.get_boundary().len()).unwrap() + 6),
-        b.get_size()
+        b.get_size().unwrap()
     );
 }
 
@@ -832,7 +832,10 @@ fn test_preserves_trailing_whitespace_in_final_custom_part_header() {
     ]
     .concat();
     assert_eq!(expected, string(&b));
-    assert_eq!(Some(i64::try_from(expected.len()).unwrap()), b.get_size());
+    assert_eq!(
+        Some(i64::try_from(expected.len()).unwrap()),
+        b.get_size().unwrap()
+    );
 }
 
 #[test]
@@ -855,7 +858,10 @@ fn test_preserves_all_whitespace_final_custom_part_header_value() {
     ]
     .concat();
     assert_eq!(expected, string(&b));
-    assert_eq!(Some(i64::try_from(expected.len()).unwrap()), b.get_size());
+    assert_eq!(
+        Some(i64::try_from(expected.len()).unwrap()),
+        b.get_size().unwrap()
+    );
 }
 
 /// A part with the header `X-Test` set to `value`.

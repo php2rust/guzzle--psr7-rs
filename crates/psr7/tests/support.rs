@@ -5,12 +5,20 @@
 
 use std::fs;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
 
-use guzzle_psr7::exception;
-use php_value::json::decode_assoc;
-use php_value::object::StdClass;
-use php_value::stream::{CustomStream, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, error_handler};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::stream::{CustomStream, Resource};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, error_handler,
+};
+use php2rs_guzzle_psr7::exception;
 
 /// One data set of a provider: its key and its arguments.
 pub struct Case {
@@ -253,4 +261,162 @@ pub fn assert_thrown<T>(result: Result<T, Thrown>, class: &str, message: &str) {
         "message {:?} lacks {message:?}",
         self::message(&thrown)
     );
+}
+
+/// A stream that cannot seek, such as the pipe of `popen()`, or any other
+/// stream that PHP opens with a `mode` of its own (`gzopen()`).
+pub struct ModeStream {
+    pub mode: &'static str,
+    pub seekable: bool,
+    /// What is still to read.
+    pub contents: Vec<u8>,
+}
+
+impl ModeStream {
+    /// `popen("echo $output", 'r')`.
+    pub fn popen(output: &str) -> Resource {
+        Resource::custom(Self {
+            mode: "r",
+            seekable: false,
+            contents: format!("{output}\n").into_bytes(),
+        })
+    }
+
+    /// `gzopen('php://temp', $mode)`.
+    pub fn gzopen(mode: &'static str) -> Resource {
+        Resource::custom(Self {
+            mode,
+            seekable: true,
+            contents: Vec::new(),
+        })
+    }
+}
+
+impl CustomStream for ModeStream {
+    fn read(&mut self, length: usize) -> Result<Option<Vec<u8>>, Thrown> {
+        let end = length.min(self.contents.len());
+        Ok(Some(self.contents.drain(..end).collect()))
+    }
+
+    fn write(&mut self, _data: &[u8]) -> Result<Option<i64>, Thrown> {
+        Ok(None)
+    }
+
+    fn eof(&mut self) -> Result<bool, Thrown> {
+        Ok(self.contents.is_empty())
+    }
+
+    fn tell(&mut self) -> Option<i64> {
+        None
+    }
+
+    fn seek(&mut self, _offset: i64, _whence: i64) -> Result<i64, Thrown> {
+        Ok(-1)
+    }
+
+    fn contents(&mut self, length: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        self.read(length.unwrap_or(usize::MAX))
+    }
+
+    fn meta_data(&mut self) -> PhpArray {
+        let mut meta = PhpArray::new();
+        meta.insert("timed_out", Value::Bool(false));
+        meta.insert("mode", Value::from(self.mode));
+        meta.insert("seekable", Value::Bool(self.seekable));
+        meta
+    }
+}
+
+/// PHP's `\Fiber`, whose call stack is that of a thread: only one of the two
+/// runs at a time.
+pub struct Fiber<T> {
+    resume: Sender<()>,
+    suspended: Receiver<()>,
+    thread: JoinHandle<T>,
+}
+
+/// `Fiber::suspend()` of the fiber that owns it.
+pub struct Suspend(Mutex<(Sender<()>, Receiver<()>)>);
+
+impl Suspend {
+    /// `Fiber::suspend()`: returns when the fiber is resumed.
+    pub fn suspend(&self) {
+        let channels = self.0.lock().unwrap();
+        channels.0.send(()).unwrap();
+        channels.1.recv().unwrap();
+    }
+}
+
+impl<T: Send + 'static> Fiber<T> {
+    /// `new Fiber($callback)` and `start()`: runs until the first
+    /// `suspend()`.
+    pub fn start(callback: impl FnOnce(Suspend) -> T + Send + 'static) -> Self {
+        let (resume, resumed) = mpsc::channel();
+        let (suspend, suspended) = mpsc::channel();
+        let suspend = Suspend(Mutex::new((suspend, resumed)));
+        let fiber = Self {
+            resume,
+            suspended,
+            thread: thread::spawn(move || callback(suspend)),
+        };
+        fiber.suspended.recv().unwrap();
+        fiber
+    }
+
+    /// `resume()` until the fiber ends, and `getReturn()`.
+    pub fn finish(self) -> T {
+        self.resume.send(()).unwrap();
+        while self.suspended.recv().is_ok() {
+            self.resume.send(()).unwrap();
+        }
+        self.thread.join().unwrap()
+    }
+}
+
+/// A PHP object with a destructor that converts its `stream` to a string,
+/// and the table that lets `unserialize()` make it and a stream class.
+pub fn unserialize_in_an_object_with_a_destructor(
+    allow: fn(&mut Classes),
+    class: &str,
+    property: &str,
+    value: &Value,
+) -> (Result<Option<Value>, Thrown>, usize) {
+    #[derive(Debug)]
+    struct CastOnDestruct(PhpArray, Arc<AtomicUsize>);
+
+    impl Drop for CastOnDestruct {
+        fn drop(&mut self) {
+            self.1.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    impl PhpObject for CastOnDestruct {
+        fn class(&self) -> &'static str {
+            "StringCastOnDestruct"
+        }
+
+        fn properties(&self) -> PhpArray {
+            self.0.clone()
+        }
+    }
+
+    let of_value = serialize(value);
+    let stream = format!(
+        "O:{}:\"{class}\":1:{{s:{}:\"{property}\";{}}}",
+        class.len(),
+        property.len(),
+        String::from_utf8_lossy(of_value.as_bytes())
+    );
+    let payload = format!("O:20:\"StringCastOnDestruct\":1:{{s:6:\"stream\";{stream}}}");
+    let destructed = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&destructed);
+    let mut classes = Classes::new();
+    classes.allow_with(
+        "StringCastOnDestruct",
+        Arc::new(move |p| Arc::new(CastOnDestruct(p, Arc::clone(&count)))),
+    );
+    allow(&mut classes);
+    let constants = Registry::default();
+    let result = Unserializer::new(&classes, &constants).unserialize(payload.as_bytes());
+    (result, destructed.load(Ordering::SeqCst))
 }

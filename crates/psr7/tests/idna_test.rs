@@ -2,8 +2,8 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/IdnaTest.php
 
-use guzzle_psr7::{Uri, exception, idna};
-use php2rust_intl::idn::IDNA_NONTRANSITIONAL_TO_ASCII;
+use php2rs_compatibility_tools::intl::idn::IDNA_NONTRANSITIONAL_TO_ASCII;
+use php2rs_guzzle_psr7::{Uri, exception, idna};
 use symfony_deprecation_contracts::collect;
 
 use crate::support::{assert_thrown, provider};

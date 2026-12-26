@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, ptr};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, numeric, url};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, numeric, url};
 use psr_http_message::{Uri as PsrUri, UriInterface};
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -178,26 +178,6 @@ impl Uri {
             || Self::make(self.class, self.state.clone()),
             |this| this as UriRef,
         )
-    }
-
-    /// `withUserInfo()`, with the final state check that can throw.
-    pub fn try_with_user_info(
-        &self,
-        user: &[u8],
-        password: Option<&[u8]>,
-    ) -> Result<UriRef, Thrown> {
-        let mut info = filter_user_info_component(user);
-        if let Some(password) = password {
-            info.push(b':');
-            info.extend_from_slice(&filter_user_info_component(password));
-        }
-        if self.state.user_info == info {
-            return Ok(self.this());
-        }
-        let mut new = self.state.clone();
-        new.user_info = info;
-        new.validate()?;
-        Ok(self.with_state(new))
     }
 
     /// `$this->getAuthority()`.
@@ -699,12 +679,19 @@ impl UriInterface for Uri {
         Ok(self.with_state(new))
     }
 
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> UriRef {
-        // Adding user info cannot make the state invalid; removing it can
-        // (a path starting with "//" then lacks an authority), and PHP
-        // throws there: this keeps the URI as it is instead.
-        self.try_with_user_info(user, password)
-            .unwrap_or_else(|_| self.this())
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<UriRef, Thrown> {
+        let mut info = filter_user_info_component(user);
+        if let Some(password) = password {
+            info.push(b':');
+            info.extend_from_slice(&filter_user_info_component(password));
+        }
+        if self.state.user_info == info {
+            return Ok(self.this());
+        }
+        let mut new = self.state.clone();
+        new.user_info = info;
+        new.validate()?;
+        Ok(self.with_state(new))
     }
 
     fn with_host(&self, host: &[u8]) -> Result<UriRef, Thrown> {

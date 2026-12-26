@@ -11,13 +11,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, fs, process};
 
-use guzzle_psr7::exception;
-use guzzle_psr7::lazy_open_stream::LazyOpenStream;
-use guzzle_psr7::stream::Stream;
-use guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
-use guzzle_psr7::utils::{self, StreamSource};
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_guzzle_psr7::exception;
+use php2rs_guzzle_psr7::lazy_open_stream::LazyOpenStream;
+use php2rs_guzzle_psr7::stream::Stream;
+use php2rs_guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
+use php2rs_guzzle_psr7::utils::{self, StreamSource};
 use psr_http_message::{Stream as PsrStream, StreamInterface, UploadedFileInterface, Whence};
 
 use crate::support::{assert_thrown, provider};
@@ -92,10 +92,10 @@ struct NoSeek(PsrStream);
 
 impl StreamInterface for NoSeek {
     forward! {
-        to_php_string() -> PhpString;
-        close() -> ();
+        to_php_string() -> Result<PhpString, Thrown>;
+        close() -> Result<(), Thrown>;
         detach() -> Option<Resource>;
-        get_size() -> Option<i64>;
+        get_size() -> Result<Option<i64>, Thrown>;
         tell() -> Result<i64, Thrown>;
         eof() -> bool;
         is_writable() -> bool;
@@ -119,10 +119,10 @@ struct RewindFails(PsrStream);
 
 impl StreamInterface for RewindFails {
     forward! {
-        to_php_string() -> PhpString;
-        close() -> ();
+        to_php_string() -> Result<PhpString, Thrown>;
+        close() -> Result<(), Thrown>;
         detach() -> Option<Resource>;
-        get_size() -> Option<i64>;
+        get_size() -> Result<Option<i64>, Thrown>;
         tell() -> Result<i64, Thrown>;
         eof() -> bool;
         seek(offset: i64, whence: Whence) -> Result<(), Thrown>;
@@ -219,8 +219,8 @@ fn test_rejects_negative_size() {
 #[test]
 fn test_successful() {
     let stream = stream_for("Foo bar!");
-    let upload = upload(&stream, stream.get_size());
-    assert_eq!(stream.get_size(), upload.get_size());
+    let upload = upload(&stream, stream.get_size().unwrap());
+    assert_eq!(stream.get_size().unwrap(), upload.get_size());
     assert_eq!(
         Some(PhpString::from("filename.txt")),
         upload.get_client_filename()
@@ -233,7 +233,7 @@ fn test_successful() {
     let to = TempFile::new("successful");
     upload.move_to(&to.name()).unwrap();
     assert!(to.0.exists());
-    assert_eq!(stream.to_php_string().as_bytes(), to.contents());
+    assert_eq!(stream.to_php_string().unwrap().as_bytes(), to.contents());
 }
 
 #[test]
@@ -390,7 +390,7 @@ fn test_move_to_moves_complete_file_backed_upload_after_reading_stream() {
 #[test]
 fn test_move_to_leaves_upload_active_when_target_path_is_invalid() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     let result = uploaded_file.move_to(b"");
     assert!(result.is_err_and(|e| exception::instance_of(&e, "InvalidArgumentException")));
     assert!(!uploaded_file.is_moved());
@@ -400,7 +400,7 @@ fn test_move_to_leaves_upload_active_when_target_path_is_invalid() {
 #[test]
 fn test_move_to_leaves_upload_active_when_target_cannot_be_opened() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     let target = random_path(&env::temp_dir(), "/target.txt");
 
     let result = uploaded_file.move_to(target.to_str().unwrap().as_bytes());
@@ -433,7 +433,7 @@ fn test_move_to_copies_non_seekable_stream_backed_upload_from_current_position()
 #[test]
 fn test_move_to_copies_complete_seekable_stream_backed_upload_after_partial_read() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     assert_eq!(
         b"Foo ",
         uploaded_file
@@ -453,7 +453,7 @@ fn test_move_to_copies_complete_seekable_stream_backed_upload_after_partial_read
 #[test]
 fn test_move_to_copies_complete_seekable_stream_backed_upload_from_end() {
     let stream = stream_for("Foo bar!");
-    let uploaded_file = upload(&stream, stream.get_size());
+    let uploaded_file = upload(&stream, stream.get_size().unwrap());
     assert_eq!(
         b"Foo bar!",
         uploaded_file

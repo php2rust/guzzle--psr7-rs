@@ -5,11 +5,17 @@
 //! `__unserialize()` on an object made without its constructor; here they
 //! are [`serialize`](NonSerializableStreamTrait::serialize) and
 //! [`unserialize`](NonSerializableStreamTrait::unserialize), which throw
-//! the same `LogicException`.
+//! the same `LogicException`. php-value's `unserialize()` knows only the
+//! classes of its table:
+//! [`allow_class`](NonSerializableStreamTrait::allow_class) adds a stream
+//! class to it.
 //!
 //! Upstream: guzzlehttp/psr7 src/NonSerializableStreamTrait.php
 
-use php_value::{PhpArray, Thrown};
+use std::sync;
+
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown};
 
 use crate::exception;
 
@@ -35,5 +41,22 @@ pub trait NonSerializableStreamTrait {
             "LogicException",
             format!("{} should never be unserialized", Self::CLASS),
         ))
+    }
+
+    /// Declares the class for php-value's `unserialize()`, which then
+    /// throws what [`unserialize`](Self::unserialize) throws.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "php-value's class table shares its constructors"
+    )]
+    fn allow_class(classes: &mut Classes)
+    where
+        Self: Sized,
+    {
+        let constructor = |properties| {
+            let thrown = Self::unserialize(&properties).err();
+            Err(thrown.unwrap_or_else(|| exception::new("LogicException", Self::CLASS)))
+        };
+        classes.allow_with_try(Self::CLASS, sync::Arc::new(constructor));
     }
 }

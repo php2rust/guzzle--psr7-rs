@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, fs, ptr};
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, path};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, path};
 use psr_http_message::{
     Stream as PsrStream, UploadedFile as PsrUploadedFile, UploadedFileInterface,
 };

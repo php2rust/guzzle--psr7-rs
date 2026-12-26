@@ -5,11 +5,11 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/ServerRequestGlobalsFactoryTest.php
 
-use guzzle_psr7::server_request::ServerRequest;
-use guzzle_psr7::server_request_globals_factory::{from_arrays, get_uri_from_server_params};
-use guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_guzzle_psr7::server_request::ServerRequest;
+use php2rs_guzzle_psr7::server_request_globals_factory::{from_arrays, get_uri_from_server_params};
+use php2rs_guzzle_psr7::uploaded_file::{UPLOAD_ERR_OK, UploadedFile};
 use psr_http_message::{
     MessageInterface, RequestInterface, ServerRequestInterface, UploadedFileEntry,
 };

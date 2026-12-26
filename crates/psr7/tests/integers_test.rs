@@ -2,8 +2,8 @@
 //!
 //! Upstream: guzzlehttp/psr7 tests/IntegersTest.php
 
-use guzzle_psr7::integers;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_guzzle_psr7::integers;
 
 use crate::support::{assert_thrown, provider};
 

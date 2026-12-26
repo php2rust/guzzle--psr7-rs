@@ -15,9 +15,9 @@
 
 use std::sync::Arc;
 
-use php_value::stream::Resource;
-use php_value::url::bin2hex;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, path};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, path};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 use crate::append_stream::AppendStream;
@@ -63,11 +63,6 @@ impl MultipartStream {
     /// `getBoundary()`.
     pub fn get_boundary(&self) -> &[u8] {
         self.boundary.as_bytes()
-    }
-
-    /// `__toString()`, with what it throws.
-    pub fn try_to_string(&self) -> Result<PhpString, Thrown> {
-        self.decorated_to_string()
     }
 }
 
@@ -384,19 +379,23 @@ impl NonSerializableStreamTrait for MultipartStream {
 }
 
 impl StreamInterface for MultipartStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.decorated_to_string()
     }
 
-    fn close(&self) {
-        self.decorated_close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.decorated_close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.decorated_detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        self.decorated_detach_clone()
+    }
+
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         self.decorated_get_size()
     }
 

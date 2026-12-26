@@ -8,7 +8,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/ServerRequest.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, Headers, MessageInterface, RequestInterface, ServerRequestInterface,
     Stream as PsrStream, UploadedFileEntry, UploadedFiles, Uri as PsrUri,
@@ -117,21 +117,6 @@ impl ServerRequest {
         }
     }
 
-    /// `withProtocolVersion($version)`, with the check that can throw.
-    pub fn try_with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
-        Ok(self.with_request(self.request.try_with_protocol_version(version)?))
-    }
-
-    /// `withRequestTarget($requestTarget)`, with the check that can throw.
-    pub fn try_with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
-        Ok(self.with_request(self.request.try_with_request_target(request_target)?))
-    }
-
-    /// `withUri($uri, $preserveHost)`, with the checks that can throw.
-    pub fn try_with_uri(&self, uri: PsrUri, preserve_host: bool) -> Result<Self, Thrown> {
-        Ok(self.with_request(self.request.try_with_uri(uri, preserve_host)?))
-    }
-
     /// `withHeader($name, $value)` with any PHP value.
     pub fn with_header_value(&self, name: &[u8], value: &Value) -> Result<Self, Thrown> {
         Ok(self.with_request(self.request.with_header_value(name, value)?))
@@ -193,8 +178,8 @@ impl MessageInterface for ServerRequest {
         self.request.get_protocol_version()
     }
 
-    fn with_protocol_version(&self, version: &[u8]) -> Self {
-        self.with_request(self.request.with_protocol_version(version))
+    fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
+        Ok(self.with_request(self.request.with_protocol_version(version)?))
     }
 
     fn get_headers(&self) -> Headers {
@@ -239,8 +224,8 @@ impl RequestInterface for ServerRequest {
         self.request.get_request_target()
     }
 
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        self.with_request(self.request.with_request_target(request_target))
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(self.with_request(self.request.with_request_target(request_target)?))
     }
 
     fn get_method(&self) -> PhpString {
@@ -255,8 +240,8 @@ impl RequestInterface for ServerRequest {
         self.request.get_uri()
     }
 
-    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Self {
-        self.with_request(self.request.with_uri(uri, preserve_host))
+    fn with_uri(&self, uri: PsrUri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(self.with_request(self.request.with_uri(uri, preserve_host)?))
     }
 }
 

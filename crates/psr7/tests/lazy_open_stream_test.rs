@@ -1,19 +1,16 @@
 //! Port of tests/LazyOpenStreamTest.php.
 //!
-//! `testUnserializationCannotOpenFileFromDestructor` needs PHP's
-//! `unserialize()` of a nested object with a destructor.
-//!
 //! Upstream: guzzlehttp/psr7 tests/LazyOpenStreamTest.php
 
 use std::path::{Path, PathBuf};
 use std::{env, fs, process};
 
-use guzzle_psr7::lazy_open_stream::LazyOpenStream;
-use guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
-use php_value::{PhpArray, Value, stream};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, stream};
+use php2rs_guzzle_psr7::lazy_open_stream::LazyOpenStream;
+use php2rs_guzzle_psr7::non_serializable_stream_trait::NonSerializableStreamTrait;
 use psr_http_message::{StreamInterface, Whence};
 
-use crate::support::assert_thrown;
+use crate::support::{assert_thrown, unserialize_in_an_object_with_a_destructor};
 
 /// `setUp()`: a temporary file name, with no file; `tearDown()` removes
 /// the file.
@@ -53,7 +50,7 @@ fn test_opens_lazily() {
     assert!(matches!(l.get_metadata(None), Value::Array(_)));
     assert!(fname.path().exists());
     assert_eq!(b"foo", fs::read(fname.path()).unwrap().as_slice());
-    assert_eq!(b"foo", l.to_php_string().as_bytes());
+    assert_eq!(b"foo", l.to_php_string().unwrap().as_bytes());
 }
 
 #[test]
@@ -69,10 +66,10 @@ fn test_proxies_to_file() {
     assert!(!l.is_writable());
     l.seek(1, Whence::Set).unwrap();
     assert_eq!(b"oo", l.get_contents().unwrap().as_bytes());
-    assert_eq!(b"foo", l.to_php_string().as_bytes());
-    assert_eq!(Some(3), l.get_size());
+    assert_eq!(b"foo", l.to_php_string().unwrap().as_bytes());
+    assert_eq!(Some(3), l.get_size().unwrap());
     assert!(matches!(l.get_metadata(None), Value::Array(_)));
-    l.close();
+    l.close().unwrap();
 }
 
 #[test]
@@ -112,4 +109,24 @@ fn test_do_not_allow_unserialization() {
         "LogicException",
         "GuzzleHttp\\Psr7\\LazyOpenStream should never be unserialized",
     );
+}
+
+/// PHP destructs the outer object, whose stream was never set; here
+/// `unserialize()` throws before that object exists.
+#[test]
+fn test_unserialization_cannot_open_file_from_destructor() {
+    let fname = Fname::new("unserialize");
+    let (result, destructed) = unserialize_in_an_object_with_a_destructor(
+        LazyOpenStream::allow_class,
+        LazyOpenStream::CLASS,
+        "\0GuzzleHttp\\Psr7\\LazyOpenStream\0filename",
+        &Value::from(PhpString::from(fname.bytes())),
+    );
+    assert_thrown(
+        result,
+        "LogicException",
+        "GuzzleHttp\\Psr7\\LazyOpenStream should never be unserialized",
+    );
+    assert_eq!(0, destructed);
+    assert!(!fname.path().exists());
 }

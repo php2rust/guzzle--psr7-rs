@@ -6,7 +6,7 @@
 //!
 //! Upstream: guzzlehttp/psr7 src/Query.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, url};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, url};
 
 use crate::exception;
 
