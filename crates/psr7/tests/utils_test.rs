@@ -1151,6 +1151,7 @@ fn iterator_and_callable_objects_are_stream_sources() {
         panic!()
     };
     let mut iterator = position.iterator().unwrap().unwrap();
+    assert!(iterator.valid().unwrap());
     iterator.next().unwrap();
     let stream = object(generator.clone());
     assert_eq!(b"bc", stream.get_contents().unwrap().as_bytes());
