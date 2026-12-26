@@ -12,6 +12,7 @@ use std::{fmt, vec};
 
 use php2rs_compatibility_tools::hash::{Hasher, Output};
 use php2rs_compatibility_tools::value::error_handler::{E_ALL, E_DEPRECATED, E_USER_DEPRECATED};
+use php2rs_compatibility_tools::value::iteration::{Generator, PhpIterator};
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::stream::{self, Resource, StreamError};
 use php2rs_compatibility_tools::value::{
@@ -355,13 +356,14 @@ impl IteratorValues {
 
     /// One step of the `\Iterator`, whose object keeps the position.
     fn step(&self) -> Result<Option<Value>, Thrown> {
-        // A closed generator has `valid()`, but `foreach` refuses it.
-        let is_valid = self.object.call_method("valid", &[]).transpose()?;
-        if matches!(is_valid, Some(Value::Bool(false))) {
-            return Ok(None);
-        }
-        let Some(mut iterator) = self.object.iterator().transpose()? else {
-            return Ok(None);
+        // `foreach` refuses a closed generator, whose `valid()` is false.
+        let generator = self.object.downcast_ref::<Generator>();
+        let mut iterator: Box<dyn PhpIterator> = match generator {
+            Some(generator) => Box::new(generator.clone()),
+            None => match self.object.iterator().transpose()? {
+                Some(iterator) => iterator,
+                None => return Ok(None),
+            },
         };
         if !iterator.valid()? {
             return Ok(None);
