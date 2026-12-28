@@ -19,6 +19,42 @@ pub fn redact_user_info(uri: &PsrUri) -> Result<PsrUri, Thrown> {
     }
 }
 
+/// `UriRedactor::redactQueryValues($uri, $keys)`: the URI with the value of
+/// each query pair whose key is one of `keys` replaced by `***`.
+///
+/// Both keys are percent-decoded before they are compared, and a `+` is not
+/// read as a space. A key without `=` is left as it is.
+pub fn redact_query_values(uri: &PsrUri, keys: &[&[u8]]) -> Result<PsrUri, Thrown> {
+    let query = uri.get_query();
+    let query = query.as_bytes();
+    let decoded_keys: Vec<Vec<u8>> = keys.iter().map(|k| url::rawurldecode(k)).collect();
+    let redacted = query
+        .split(|&b| b == b'&')
+        .map(|pair| match pair.iter().position(|&b| b == b'=') {
+            Some(end) if decoded_keys.contains(&url::rawurldecode(&pair[..end])) => {
+                [&pair[..=end], b"***"].concat()
+            }
+            _ => pair.to_vec(),
+        })
+        .collect::<Vec<_>>()
+        .join(&b'&');
+    if redacted == query {
+        Ok(uri.clone())
+    } else {
+        uri.with_query(&redacted)
+    }
+}
+
+/// `UriRedactor::redactFragment($uri)`: the URI with its whole fragment
+/// replaced by `***`.
+pub fn redact_fragment(uri: &PsrUri) -> PsrUri {
+    if uri.get_fragment().as_bytes().is_empty() {
+        uri.clone()
+    } else {
+        uri.with_fragment(b"***")
+    }
+}
+
 /// `UriRedactor::redactUserInfoInString($subject, $uri)`: `$subject`
 /// with the user info of `$uri` replaced by `***`.
 pub fn redact_user_info_in_string(subject: &[u8], uri: &[u8]) -> Vec<u8> {

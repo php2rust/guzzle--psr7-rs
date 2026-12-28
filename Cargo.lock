@@ -563,7 +563,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-guzzle-psr7"
-version = "0.1.0+3.7.0"
+version = "0.1.0+3.8.0"
 dependencies = [
  "flate2",
  "getrandom 0.3.4",

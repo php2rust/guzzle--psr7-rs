@@ -1,4 +1,220 @@
 {
+    "redactFragmentProvider": [
+        {
+            "name": "fragment",
+            "args": [
+                "https://example.com/callback#***",
+                "https://example.com/callback#access_token=secret&token_type=bearer"
+            ]
+        },
+        {
+            "name": "rest of the uri preserved",
+            "args": [
+                "https://user:pass@example.com:8443/path?q=1#***",
+                "https://user:pass@example.com:8443/path?q=1#frag"
+            ]
+        },
+        {
+            "name": "already redacted",
+            "args": [
+                "http://localhost/#***",
+                "http://localhost/#***"
+            ]
+        },
+        {
+            "name": "no fragment",
+            "args": [
+                "http://localhost/?q=1",
+                "http://localhost/?q=1"
+            ]
+        }
+    ],
+    "redactQueryValuesProvider": [
+        {
+            "name": "one key",
+            "args": [
+                "http://localhost/?api_token=***&page=2",
+                "http://localhost/?api_token=secret&page=2",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "several keys in order",
+            "args": [
+                "https://example.com/callback?code=***&state=abc&signature=***",
+                "https://example.com/callback?code=secret&state=abc&signature=secret",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "signature"
+                        ],
+                        [
+                            1,
+                            "code"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "repeated key",
+            "args": [
+                "http://localhost/?token=***&next=%2f&token=***",
+                "http://localhost/?token=one&next=%2f&token=two",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "percent-encoded key",
+            "args": [
+                "http://localhost/?api%5Ftoken=***",
+                "http://localhost/?api%5Ftoken=secret",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "percent-encoded given key",
+            "args": [
+                "http://localhost/?api_token=***",
+                "http://localhost/?api_token=secret",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api%5Ftoken"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "literal plus is distinct from space",
+            "args": [
+                "http://localhost/?a+b=***&a%20b=keep&a%2Bb=***",
+                "http://localhost/?a+b=one&a%20b=keep&a%2Bb=two",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "a+b"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "empty value",
+            "args": [
+                "http://localhost/?api_token=***",
+                "http://localhost/?api_token=",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "key without value",
+            "args": [
+                "http://localhost/?api_token",
+                "http://localhost/?api_token",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "exact match only",
+            "args": [
+                "http://localhost/?api_token_id=5&Api_Token=x",
+                "http://localhost/?api_token_id=5&Api_Token=x",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "rest of the uri preserved",
+            "args": [
+                "https://user:pass@example.com:8443/path?api_token=***#frag",
+                "https://user:pass@example.com:8443/path?api_token=secret#frag",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "already redacted",
+            "args": [
+                "http://localhost/?api_token=***",
+                "http://localhost/?api_token=***",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "no query",
+            "args": [
+                "http://localhost/",
+                "http://localhost/",
+                {
+                    "__array": [
+                        [
+                            0,
+                            "api_token"
+                        ]
+                    ]
+                }
+            ]
+        }
+    ],
     "redactUriForMessageProvider": [
         {
             "name": "credentials and sensitive components",
