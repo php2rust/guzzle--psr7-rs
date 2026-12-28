@@ -1,6 +1,6 @@
 # guzzlehttp/psr7
 
-A port of `guzzlehttp/psr7` 3.7.0 (`97cc897a`). MIT; guzzlehttp/psr7 copyright Michael Dowling, Graham Campbell and the other
+A port of `guzzlehttp/psr7` 3.8.0 (`82a3b59c`). MIT; guzzlehttp/psr7 copyright Michael Dowling, Graham Campbell and the other
 authors in `LICENSE-UPSTREAM`. Unofficial, not affiliated with
 or endorsed by the Guzzle project.
 

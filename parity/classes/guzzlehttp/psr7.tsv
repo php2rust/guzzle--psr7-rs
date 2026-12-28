@@ -1,4 +1,4 @@
-# guzzlehttp/psr7 at 97cc897a292daba6e5d89d864d9012edb8d2d2f4: upstream file	classes	code lines	status	rust files
+# guzzlehttp/psr7 at 82a3b59c8ce7768139eb23cc8cf12749466f7252: upstream file	classes	code lines	status	rust files
 src/AppendStream.php	AppendStream	165	ported	crates/psr7/src/append_stream.rs
 src/BufferStream.php	BufferStream	94	ported	crates/psr7/src/buffer_stream.rs
 src/CachingStream.php	CachingStream	165	ported	crates/psr7/src/caching_stream.rs
@@ -42,6 +42,6 @@ src/Uri.php	Uri	528	ported	crates/psr7/src/uri.rs
 src/UriComparator.php	UriComparator	48	ported	crates/psr7/src/uri_comparator.rs
 src/UriNormalizer.php	UriNormalizer	180	ported	crates/psr7/src/uri_normalizer.rs
 src/UriParser.php	UriParser	99	ported	crates/psr7/src/uri_parser.rs
-src/UriRedactor.php	UriRedactor	91	ported	crates/psr7/src/uri_redactor.rs
+src/UriRedactor.php	UriRedactor	112	ported	crates/psr7/src/uri_redactor.rs
 src/UriResolver.php	UriResolver	158	ported	crates/psr7/src/uri_resolver.rs
 src/Utils.php	Utils	483	ported	crates/psr7/src/utils.rs

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 use php2rs_guzzle_psr7::{Uri, exception, uri_redactor};
 use psr_http_message::{Uri as PsrUri, UriInterface};
 
@@ -33,6 +33,58 @@ fn test_redact_user_info_returns_same_instance_without_user_info() {
         &uri,
         &uri_redactor::redact_user_info(&uri).unwrap()
     ));
+}
+
+#[test]
+fn test_redact_query_values() {
+    for case in provider(CLASS, "redactQueryValuesProvider") {
+        let uri = Uri::new(&case.bytes(1)).unwrap();
+        let Value::Array(keys) = &case.args[2] else {
+            panic!("the keys are an array");
+        };
+        let keys: Vec<&[u8]> = keys
+            .values()
+            .map(|key| match key {
+                Value::String(key) => key.as_bytes(),
+                _ => panic!("a key is a string"),
+            })
+            .collect();
+        let redacted = uri_redactor::redact_query_values(&uri, &keys).unwrap();
+        assert_eq!(
+            case.bytes(0),
+            redacted.to_php_string().as_bytes(),
+            "{}",
+            case.name
+        );
+    }
+}
+
+#[test]
+fn test_redact_query_values_returns_same_instance_without_matching_key() {
+    let uri = Uri::new(b"http://localhost/?page=2").unwrap();
+    let redacted = uri_redactor::redact_query_values(&uri, &[b"api_token"]).unwrap();
+    assert!(Arc::ptr_eq(&uri, &redacted));
+}
+
+#[test]
+fn test_redact_fragment() {
+    for case in provider(CLASS, "redactFragmentProvider") {
+        let uri = Uri::new(&case.bytes(1)).unwrap();
+        assert_eq!(
+            case.bytes(0),
+            uri_redactor::redact_fragment(&uri)
+                .to_php_string()
+                .as_bytes(),
+            "{}",
+            case.name
+        );
+    }
+}
+
+#[test]
+fn test_redact_fragment_returns_same_instance_without_fragment() {
+    let uri = Uri::new(b"http://localhost/").unwrap();
+    assert!(Arc::ptr_eq(&uri, &uri_redactor::redact_fragment(&uri)));
 }
 
 #[test]
